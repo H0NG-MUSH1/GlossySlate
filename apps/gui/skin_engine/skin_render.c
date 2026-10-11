@@ -93,6 +93,11 @@ static void draw_line_bars(struct skin_draw_info *info)
     info->nb_line_bars = 0;
 }
 
+/* True during a full refresh. The screen has been cleared, so every
+   conditional must draw its branch again, not only the ones whose value
+   changed since the last refresh. */
+static bool full_refresh;
+
 typedef bool (*skin_render_func)(struct skin_element* alternator, struct skin_draw_info *info);
 bool skin_render_alternator(struct skin_element* alternator, struct skin_draw_info *info);
 
@@ -820,7 +825,7 @@ static bool skin_render_line(struct skin_element* line, struct skin_draw_info *i
                 else if (se_child->type == LINE)
                     func = skin_render_line;
 
-                if (value != last_value)
+                if (value != last_value || full_refresh)
                 {
                     info->refresh_type = SKIN_REFRESH_ALL;
                     info->force_redraw = true;
@@ -1218,6 +1223,7 @@ void skin_render(struct gui_wps *gwps, unsigned refresh_mode)
         !strcmp(label,VP_DEFAULT_LABEL_STRING))
         refresh_mode = 0;
 
+    full_refresh = (old_refresh_mode&SKIN_REFRESH_ALL) == SKIN_REFRESH_ALL;
     for (viewport = SKINOFFSETTOPTR(skin_buffer, data->tree);
          viewport;
          viewport = SKINOFFSETTOPTR(skin_buffer, viewport->next))
@@ -1380,6 +1386,7 @@ void skin_render(struct gui_wps *gwps, unsigned refresh_mode)
          * to redraw itself */
         send_event(GUI_EVENT_NEED_UI_UPDATE, NULL);
     }
+    full_refresh = false;
     /* Restore the default viewport */
     display->set_viewport_ex(NULL, VP_FLAG_VP_SET_CLEAN);
 }
