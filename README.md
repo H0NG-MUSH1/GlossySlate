@@ -175,7 +175,16 @@ are guarded by `IPOD_6G` in the source.
 - **Popups** drawn as glossy panels with shadows (messages, progress,
   yes/no with "Center button" / "Other button").
 - **USB:** a second screen once the computer has ejected the drive.
-- **Headset remote** with double and triple clicks (can be switched off).
+- **Headset remote control:** the buttons of a wired headset with Apple's
+  three-button remote work as on the original iPod. One click on the center
+  button plays or pauses, two clicks skip to the next track, three clicks
+  to the previous one; the volume buttons change the volume and repeat when
+  held. A single click waits a moment, so that double and triple clicks can
+  be told apart. The remote does not switch the display on, and plugging in
+  the headphones never starts playback by itself. On by default, switched
+  off in *Settings › Playback Settings › Headset Remote Control*. Works on
+  the iPod Classic from 2008 (120 GB) and 2009 (160 GB); the 2007 models
+  (80 and 160 GB) lack the controller in the headphone jack.
 - **Boot screen** over the whole display with the Rockbox logo; the version
   is written below it at start.
 - Backlight fade-out, battery gauge that does not jump when the charger is
