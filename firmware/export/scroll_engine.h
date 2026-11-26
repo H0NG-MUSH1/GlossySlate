@@ -97,6 +97,16 @@ extern void lcd_scroll_stop(void);
 extern void lcd_scroll_stop_viewport(const struct viewport *vp);
 extern void lcd_scroll_stop_viewport_rect(const struct viewport *vp, int x, int y, int width, int height);
 extern bool lcd_scroll_now(struct scrollinfo *scroll);
+#ifdef IPOD_6G
+/* Fork: a skin's full update clears its viewports and writes all their
+ * lines again; cleared with clear_viewport() every scrolling line started
+ * from the beginning again. Held lines go on where they are when they get
+ * the same text again (puts_scroll_worker()); written with other text they
+ * start from the beginning. Release stops the lines of vp that were not
+ * written again. */
+extern void lcd_scroll_hold_viewport(const struct viewport *vp);
+extern void lcd_scroll_release_viewport(const struct viewport *vp);
+#endif
 
 #ifdef HAVE_REMOTE_LCD
 extern void lcd_remote_scroll_stop(void);
@@ -136,6 +146,10 @@ struct scrollinfo
      * (the custom scroller can release the userdata then) */
     void (*scroll_func)(struct scrollinfo *s);
     void *userdata;
+#ifdef IPOD_6G
+    /* held by lcd_scroll_hold_viewport() until written again */
+    bool held;
+#endif
 };
 
 struct scroll_screen_info

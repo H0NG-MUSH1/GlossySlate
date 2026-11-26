@@ -123,6 +123,15 @@ def statusbar_bg(label, w, dark=False):
     return ['%%Vl(%s,0,0,%d,22,%d)%%VB' % (label, w, DOT)] + [d % w for d in (STATUS_DR_DARK if dark else STATUS_DR)]
 
 
+# x of the status symbols, counted from the right edge of the bar (x = w - n):
+# battery, play/pause, lock with (A) and without (B) play/pause, loading
+# symbol after lock and play/pause (A), play/pause (B), lock (C), battery (D)
+ICON_X = {'Bat': 32, 'Ply': 45, 'LkA': 59, 'LkB': 46,
+          'SpA': 77, 'SpB': 63, 'SpC': 64, 'SpD': 50}
+TITLE_X = 8     # the status bar title starts here
+TITLE_GAP = 4   # from the title to the leftmost symbol, like between two symbols
+
+
 def status_icons(w, white=False, show_play=True, dark=False):
     """Labelled icon viewports for a status bar of width w. Order from the
     right edge: battery, play/pause, lock, spinner (design rule).
@@ -131,24 +140,43 @@ def status_icons(w, white=False, show_play=True, dark=False):
     s = str(w) + ('W' if white else '') + ('K' if dark else '')
     L = []
     if not dark:
-        L += ['%%Vl(Bat%s,%d,4,26,13,-)' % (s, w - 32),
+        L += ['%%Vl(Bat%s,%d,4,26,13,-)' % (s, w - ICON_X['Bat']),
               '%?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>']
     # centres at y 10.5 like the battery (build_quickmenu.status_icons()):
     # play 9 x 11 at y 5, lock 10 x 12 at y 4, loading symbol 14 x 15 at
     # y 3; 4 px apart, so with the play symbol (9 wide) the lock and the
     # loading symbol sit 1 px further left than without it
     if show_play:
-        L += ['%%Vl(Ply%s,%d,5,9,11,-)' % (s, w - 45),
+        L += ['%%Vl(Ply%s,%d,5,9,11,-)' % (s, w - ICON_X['Ply']),
               # stop, play, pause, fast forward, rewind, then recording and radio
               '%?mp<|%xd(Play,1)|%xd(Play,2)|%xd(Play,3)|%xd(Play,4)|%xd(Play,1)|%xd(Play,2)|%xd(Play,1)|%xd(Play,2)>']
     lock = 'LockW' if (white or dark) else 'Lock'
-    L += ['%%Vl(LkA%s,%d,4,10,12,-)%%xd(%s)' % (s, w - 59, lock),
-          '%%Vl(LkB%s,%d,4,10,12,-)%%xd(%s)' % (s, w - 46, lock)]
+    L += ['%%Vl(LkA%s,%d,4,10,12,-)%%xd(%s)' % (s, w - ICON_X['LkA'], lock),
+          '%%Vl(LkB%s,%d,4,10,12,-)%%xd(%s)' % (s, w - ICON_X['LkB'], lock)]
     spin = 'SpinK' if dark else 'Spin'
     anim = ';'.join('%%t(0.1)%%xd(%s,%d)' % (spin, i) for i in range(1, 13))
-    for k, x in (('A', w - 77), ('B', w - 63), ('C', w - 64), ('D', w - 50)):
-        L += ['%%Vl(Sp%s%s,%d,3,14,15,-)' % (k, s, x), anim]
+    for k in 'ABCD':
+        L += ['%%Vl(Sp%s%s,%d,3,14,15,-)' % (k, s, w - ICON_X['Sp' + k]), anim]
     return L
+
+
+def title_width(label, w):
+    """%Vw (fork): the title viewport ends TITLE_GAP before the leftmost
+    symbol that status_logic() shows, so a long title uses the room the
+    symbols leave. The same viewport all the time: its scrolling text goes
+    on where it is when a symbol comes or goes, only its range changes
+    (skin_render.c, lcd-bitmap-common.c)."""
+    def vw(icon):
+        return '%%Vw(%s,%d)' % (label, w - ICON_X[icon] - TITLE_GAP - TITLE_X)
+    # %?mp<stopped|playing, paused, ...>, %?mh<locked|not>, %?lh<disk access|not>
+    return ('%%?lh<%%?mp<%%?mh<%s|%s>|%%?mh<%s|%s>>|%%?mh<%%?mp<%s|%s>|%%?mp<%s|%s>>>'
+            % (vw('SpC'), vw('SpD'), vw('SpA'), vw('SpB'),
+               vw('LkB'), vw('LkA'), vw('Bat'), vw('Ply')))
+
+
+def title_max(w):
+    """width of the title viewport with the battery alone"""
+    return w - ICON_X['Bat'] - TITLE_GAP - TITLE_X
 
 
 def status_logic(w, white=False, show_play=True, dark=False):
@@ -488,12 +516,12 @@ def build_sbs():
     main_side = ('%%?mp<%s%%Vd(TileMain)|'
                  '%%?%s<%%Vd(SideCover)%%Vd(Cover)%%Vd(CoverText)|%s%%Vd(TileMain)>>'
                  % (main_sidebar(), any_of('%LT', [sx('Now Playing'), sx('Resume Playback')]), main_sidebar()))
-    # long title (104 px, up to the play icon) unless lock or spinner need the room
+    # one title viewport, as wide as the visible status symbols allow (%Vw)
     # Menus use the firmware list: since the fork it draws the gloss bar,
     # arrows (%Lo) and values (%LV) itself, in one line that can scroll.
     # Own rows (%Lb) cannot show a value in a second colour: every row
     # viewport clears its line, and only the last one may scroll.
-    half = ('%VI(Half)%Vd(SbHalf)%?or(%mh,%lh)<%Vd(TitleHalf)|%Vd(TitleHalfL)>'
+    half = ('%VI(Half)%Vd(SbHalf)%Vd(TitleHalf)' + title_width('TitleHalf', 160)
             + status_logic(160))
     half_opt = half.replace('%VI(Half)', '%VI(Half)%Lb(OptRow,160,24)')
     is_art = any_of('%LT', [sx('Album Art Corners'), sx('Volume Display')])
@@ -509,7 +537,8 @@ def build_sbs():
     opt_side = ('%%?%s<%%?%s<%%Vd(SideArtS)|%%Vd(SideArtR)>%%Vd(TileArtOpt)|'
                 '%%?%s<%%?%s<%%Vd(SideLockN)|%%Vd(SideLockS)>%%Vd(TileLockOpt)|%%Vd(SideTile)%%Vd(TileOpt)>>'
                 % (is_art_page, opt_square, is_lock_page, OPT_NORMAL))
-    full = '%VI(Full)%Vd(SbFull)%Vd(TitleFull)' + status_logic(320)
+    full = ('%VI(Full)%Vd(SbFull)%Vd(TitleFull)' + title_width('TitleFull', 320)
+            + status_logic(320))
     # key lock "Lock Screen" (battery display = graphic) covers every
     # menu screen except USB; "Normal" only adds the lock to the status bar.
     # A UI viewport change makes Rockbox redraw the list (sb_skin_get_info_vp),
@@ -576,8 +605,11 @@ def build_sbs():
 
     # ------------- status bar text + icons -------------
     L += ['#--- status bar ---#']
-    L += (title_vp('TitleHalf', 72, '%Lt') + title_vp('TitleHalfL', 104, '%Lt')
-          + title_vp('TitleFull', 232, '%Lt'))
+    # declared as wide as with the battery alone; title_width() narrows them.
+    # Before the symbols: the narrowed viewport clears the strip it gave up
+    # when it is drawn, the symbols then go over it.
+    L += (title_vp('TitleHalf', title_max(160), '%Lt')
+          + title_vp('TitleFull', title_max(320), '%Lt'))
     # USB: light title "iPod" on the black bar, centred on the screen (Fork:
     # the viewport is symmetric about x 160 and ends before the icons at 244)
     L += ['%%Vl(TitleUsb,76,3,168,16,%d)%%Vf(%s)' % (B13, D.TEXT_STATUS_LIGHT[1:].lower()), '%s%aciPod']

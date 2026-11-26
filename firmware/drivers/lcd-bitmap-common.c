@@ -697,6 +697,20 @@ static bool LCDFN(puts_scroll_worker)(int x, int y, const unsigned char *string,
         height = vp->height - y;
     s = find_scrolling_line(x, y);
     restart = !s;
+#ifdef IPOD_6G
+    if (s && s->held)
+    {
+        /* written again after a full update of the skin (see
+         * scroll_engine.h): other text starts from the beginning */
+        s->held = false;
+        if (strncmp(s->linebuffer, string, sizeof(s->linebuffer) - 1))
+        {
+            s->offset = x_offset;
+            s->backward = false;
+            s->start_tick = current_tick + LCDFN(scroll_info).delay;
+        }
+    }
+#endif
 
     /* Remove any previously scrolling line at the same location. If
      * the string width is too small to scroll the scrolling line is
@@ -710,6 +724,34 @@ static bool LCDFN(puts_scroll_worker)(int x, int y, const unsigned char *string,
         /* else restarting: prepare scroll line */
         s = &LCDFN(scroll_info).scroll[LCDFN(scroll_info).lines];
     }
+#ifdef IPOD_6G
+    else if (width != s->width)
+    {
+        /* The viewport became narrower or wider (skin tag %Vw, e.g. a
+         * status bar title next to a status symbol that came or went). The
+         * line goes on from where it is; only its range changes. Narrower:
+         * it scrolls on to the new end, also when it was waiting at the old
+         * one. Wider: beyond the new end it waits there, then goes back. */
+        if (s->bidir)
+        {
+            int end = w - width;
+            if (s->offset > end)
+            {
+                s->offset = end;
+                s->backward = true;
+                s->start_tick = current_tick + LCDFN(scroll_info).delay;
+            }
+            else if (width < s->width && s->backward &&
+                     s->offset >= (int)s->line_stringsize - s->width)
+            {
+                s->backward = false;
+                s->start_tick = current_tick;
+            }
+        }
+        s->width = width;
+        s->height = height;
+    }
+#endif
 
     /* copy contents to the line buffer */
     strmemccpy(s->linebuffer, string, sizeof(s->linebuffer));
@@ -733,6 +775,9 @@ static bool LCDFN(puts_scroll_worker)(int x, int y, const unsigned char *string,
         s->height = height;
         s->vp = vp;
         s->start_tick = current_tick + LCDFN(scroll_info).delay;
+#ifdef IPOD_6G
+        s->held = false;
+#endif
         LCDFN(scroll_info).lines++;
     } else {
         /* not restarting, however we are about to assign new userdata;

@@ -743,6 +743,25 @@ static int parse_drawrectangle( struct skin_element *element,
     return 0;
 }
 
+#ifdef IPOD_6G
+/* %Vw(label,width) */
+static int parse_viewport_width(struct skin_element *element,
+                                struct wps_token *token,
+                                struct wps_data *wps_data)
+{
+    (void)wps_data;
+    struct viewport_width *vw = skin_buffer_alloc(sizeof(*vw));
+    if (!vw)
+        return -1;
+    vw->label = get_param(element, 0)->data.text;
+    vw->width = get_param(element, 1)->data.number;
+    if (vw->width < 1)
+        return -1;
+    token->value.data = PTRTOSKINOFFSET(skin_buffer, vw);
+    return 0;
+}
+#endif
+
 static int parse_viewportcolour(struct skin_element *element,
                                 struct wps_token *token,
                                 struct wps_data *wps_data)
@@ -2447,6 +2466,9 @@ static int convert_viewport(struct wps_data *data, struct skin_element* element)
         first_viewport = element;
 
     viewport_set_defaults(&skin_vp->vp, curr_screen);
+#ifdef IPOD_6G
+    skin_vp->drawn_width = skin_vp->vp.width;
+#endif
 
 #if (LCD_DEPTH > 1) || (defined(HAVE_REMOTE_LCD) && (LCD_REMOTE_DEPTH > 1))
     skin_vp->output_to_backdrop_buffer = false;
@@ -2550,6 +2572,9 @@ static int convert_viewport(struct wps_data *data, struct skin_element* element)
     /* Fix x position for RTL languages */
     if (follow_lang_direction && lang_is_rtl())
         skin_vp->vp.x = display->lcdwidth - skin_vp->vp.x - skin_vp->vp.width;
+#ifdef IPOD_6G
+    skin_vp->drawn_width = skin_vp->vp.width;
+#endif
 
     return CALLBACK_OK;
 }
@@ -2698,6 +2723,11 @@ static int skin_element_callback(struct skin_element* element, void* data)
                 case SKIN_TOKEN_UIVIEWPORT_ENABLE:
                     token->value.data = get_param(element, 0)->data.text;
                     break;
+#ifdef IPOD_6G
+                case SKIN_TOKEN_VIEWPORT_WIDTH:
+                    function = parse_viewport_width;
+                    break;
+#endif
                 case SKIN_TOKEN_IMAGE_PRELOAD_DISPLAY:
                 case SKIN_TOKEN_IMAGE_DISPLAY_9SEGMENT:
                     function = parse_image_display;
@@ -2816,9 +2846,14 @@ static void intern_vd_labels(struct skin_element *e, struct skin_element *tree)
         if (e->type == TAG)
         {
             struct wps_token *token = SKINOFFSETTOPTR(skin_buffer, e->data);
-            if (token && token->type == SKIN_TOKEN_VIEWPORT_ENABLE)
+            /* %Vw the same way */
+            struct viewport_width *vw = NULL;
+            if (token && token->type == SKIN_TOKEN_VIEWPORT_WIDTH)
+                vw = SKINOFFSETTOPTR(skin_buffer, token->value.data);
+            if (token && (token->type == SKIN_TOKEN_VIEWPORT_ENABLE || vw))
             {
-                const char *label = SKINOFFSETTOPTR(skin_buffer, token->value.data);
+                OFFSETTYPE(char*) *ref = vw ? &vw->label : &token->value.data;
+                const char *label = SKINOFFSETTOPTR(skin_buffer, *ref);
                 for (struct skin_element *vp = tree; vp && label;
                      vp = SKINOFFSETTOPTR(skin_buffer, vp->next))
                 {
@@ -2826,7 +2861,7 @@ static void intern_vd_labels(struct skin_element *e, struct skin_element *tree)
                     const char *l = vp_label(svp);
                     if (l && !strcmp(l, label))
                     {
-                        token->value.data = svp->label;
+                        *ref = svp->label;
                         break;
                     }
                 }

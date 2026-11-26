@@ -596,3 +596,58 @@ outside the UI viewport; inside it the UI draws itself. So the old picture
 stays until the new list is there. A viewport hidden during that repaint is
 still cleared at once. Settings and System keep the sidebar and were not
 affected.
+
+## Status bar title next to the status symbols (26 November 2026)
+
+**Bug.** When the loading symbol came, the end of a long status bar title
+stood still right of the scrolling part ("ral Settingstings"). The theme
+then had two title viewports, 104 px (`TitleHalfL`) and 72 px
+(`TitleHalf`), and switched from the long to the short one. Since the
+change above a hidden foreground viewport is no longer cleared at once, and
+with that clear `clear_viewport()` had also stopped its scrolling lines. So
+the scroller of the long title went on drawing over the short one, and the
+area 80–112 showed its text. `skin_render.c` now stops the scrolling lines
+of such a viewport when it is hidden.
+
+**Title as wide as the symbols allow.** At most four symbols stand on the
+right (battery, play/pause, lock, loading symbol). The title now ends 4 px
+before the leftmost visible one (`GlossySlate/DESIGN.md` 5.1), in one
+viewport whose width the skin sets with the new tag `%Vw(label,width)`:
+
+- `lib/skin_parser/tag_table.c/.h`: `%Vw`, parameters `SI`.
+- `apps/gui/skin_engine/skin_parser.c`: `struct viewport_width` (label,
+  width); the label is interned at load like those of `%Vd`.
+- `apps/gui/skin_engine/skin_render.c`: `%Vw` sets `vp.width` of the
+  viewports with that label (the left edge stays, at most to the screen
+  edge). `skin_render_viewport()` compares the width with the one its lines
+  were drawn with (`drawn_width`, `wps_internals.h`): narrower, it clears
+  the strip it gave up; in both cases it writes every line again. The
+  theme declares the title before the symbols, so they are drawn over that
+  strip afterwards.
+- `firmware/drivers/lcd-bitmap-common.c` (`puts_scroll_worker()`): a
+  scrolling line written again at the same place takes the new width and
+  keeps its offset. Narrower, it scrolls on to the new end, also when it was
+  waiting at the old one; wider and beyond the new end, it waits there and
+  then goes back. If the text fits now, it stops and stands still from the
+  start, as before.
+
+**Full updates keep scrolling text.** A full update of a skin clears every
+viewport and writes all lines again; `clear_viewport()` stopped the
+scrolling lines, so they started from the beginning: at every track change
+and every start of playback (the status bar is updated completely then), on
+unlocking, and after a status symbol went away (the repaint after hiding).
+`skin_render()` now holds the lines of a foreground viewport instead
+(`lcd_scroll_hold_viewport()`, `firmware/drivers/lcd-scroll.c`) and fills
+it like `clear_viewport()` without stopping them. A held line written again
+with the same text goes on where it is; with other text it starts from the
+beginning; lines not written again stop afterwards
+(`lcd_scroll_release_viewport()`). Backdrop viewports are cleared as
+before. On the WPS the same holds: a line whose text stays the same over a
+track change (e.g. the album) keeps scrolling. Leaving and entering the
+WPS stops all scrolling as before.
+
+Cost: about 1.0 KB code, 128 bytes RAM (one flag per scrolling line), no
+IRAM. `%Vw` runs once per status bar update (one branch of the
+conditional, a loop over the viewports comparing interned labels); holding
+and releasing look at the at most 32 scrolling lines of a full update. The
+status bar skin grows by 147 elements (about 5 KB of the skin buffer).

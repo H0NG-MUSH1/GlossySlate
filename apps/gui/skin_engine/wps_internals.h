@@ -204,6 +204,10 @@ struct skin_viewport {
     struct frame_buffer_t framebuf; /* holds reference to current framebuffer */
     OFFSETTYPE(char*) label;
     int16_t parsed_fontid;
+#ifdef IPOD_6G
+    /* the width the lines were last drawn with; %Vw changes vp.width */
+    int16_t drawn_width;
+#endif
     char hidden_flags;
     bool is_infovp;
 #if (LCD_DEPTH > 1) || (defined(HAVE_REMOTE_LCD) && (LCD_REMOTE_DEPTH > 1))
@@ -217,6 +221,13 @@ struct skin_viewport {
 struct viewport_colour {
     unsigned colour;
 };
+#ifdef IPOD_6G
+/* %Vw(label,width) (fork): the viewports with that label get that width */
+struct viewport_width {
+    OFFSETTYPE(char*) label;
+    int width;
+};
+#endif
 
 #ifdef HAVE_TOUCHSCREEN
 struct touchregion {

@@ -211,8 +211,8 @@ popups (already dark panels), the album pictures, the boot screen.
   rounded per font so that German and English texts are as wide as in the
   mockup (deviation 0.2–2.6 %). The baseline of bold 13 and regular 13 is in
   row 12, of bold 17 in row 15 (before 13 and 16). So the titles of the
-  status bar (`TitleHalf`, `TitleHalfL`, `TitleFull`, "Now playing" in the
-  `.wps`) start at y 3.
+  status bar (`TitleHalf`, `TitleFull`, "Now playing" in the `.wps`) start
+  at y 3.
 - More styles of the mockups (regular 12, bold 9, regular 9, bold 14.5) are
   written by `build_fonts.py` to `out/GlossySlate/fonts-extra/`; the theme
   does not load them. The theme loads 10 fonts; with the UI font 11 of the
@@ -261,9 +261,16 @@ Rockbox (the line height), not the font size.
 - Height 22, gradient and line as in 3.2. The same on every screen; USB mode
   has a black version (6.8). On the lock screen it is replaced by a lock at
   the top left and the battery at the top right, directly on the blue field.
-- **Title** always left-aligned from x 8, 13 px bold `#14171C`. At half
-  width (menus with the sidebar) 104 wide; 72 wide when the lock or the
-  loading symbol is visible.
+- **Title** always left-aligned from x 8, 13 px bold `#14171C`. It ends
+  4 px before the leftmost visible symbol, the spacing between two symbols:
+  with the battery alone at x 124 (half width, menus with the sidebar) or
+  284 (full width), with all four symbols at x 79 or 239. One viewport per
+  width (`TitleHalf`, `TitleFull`), declared as wide as with the battery
+  alone; the fork's tag `%Vw` narrows it to the symbols shown
+  (`build_skin.title_width()`, positions in `ICON_X`, gap `TITLE_GAP`).
+  When a symbol comes or goes, a scrolling title keeps its position and
+  only its range changes: it scrolls on to the new end, or back as far as
+  the wider area needs.
 - **Symbols on the right**, from the outside in, 4 px apart, 6 px from the
   edge:
 

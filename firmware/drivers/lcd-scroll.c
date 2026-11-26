@@ -93,6 +93,44 @@ void LCDFN(scroll_stop_viewport)(const struct viewport *vp)
     LCDFN(scroll_stop_viewport_rect)(vp, 0, 0, vp->width, vp->height);
 }
 
+#ifdef IPOD_6G
+/* see scroll_engine.h */
+void LCDFN(scroll_hold_viewport)(const struct viewport *vp)
+{
+    for (int i = 0; i < LCDFN(scroll_info).lines; i++)
+    {
+        struct scrollinfo *s = &LCDFN(scroll_info).scroll[i];
+        if (s->vp == vp)
+            s->held = true;
+    }
+}
+
+void LCDFN(scroll_release_viewport)(const struct viewport *vp)
+{
+    int i = 0;
+    while (i < LCDFN(scroll_info).lines)
+    {
+        struct scrollinfo *s = &LCDFN(scroll_info).scroll[i];
+        if (s->vp == vp && s->held)
+        {
+            /* as in scroll_stop_viewport_rect() */
+            s->line = NULL;
+            s->scroll_func(s);
+            if ((i + 1) != LCDFN(scroll_info).lines)
+            {
+                LCDFN(scroll_info).scroll[i] =
+                    LCDFN(scroll_info).scroll[LCDFN(scroll_info).lines-1];
+            }
+            LCDFN(scroll_info).lines--;
+        }
+        else
+        {
+            i++;
+        }
+    }
+}
+#endif
+
 void LCDFN(scroll_speed)(int speed)
 {
     LCDFN(scroll_info).ticks = scroll_tick_table[speed];

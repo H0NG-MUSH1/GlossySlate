@@ -26,12 +26,16 @@ device; the theme itself runs on the iPod Classic 6G with this fork.
   is the same in both.
 - **Sidebar tiles** for Appearance, Night Mode (the moon) and Back Button.
 - **Status bar:** all symbols on the centre of the battery (y 10.5),
-  play/pause 9 × 11; the lock screen's lock on the same centre.
+  play/pause 9 × 11; the lock screen's lock on the same centre. The title
+  reaches up to 4 px before the leftmost visible symbol (with the battery
+  alone up to x 124 or 284) and keeps scrolling where it is when a symbol
+  comes or goes (`%Vw`, section 4).
 - **Quick menu:** volume and brightness values 5 px further left, so that
   "Level 32" is no longer cut off.
 
 Theme 1.1 needs the firmware of this repository from 26 November 2026 on:
-its skins ask for the settings of night mode and back button (`%Sv`).
+its skins ask for the settings of night mode and back button (`%Sv`) and
+set the width of the status bar title (`%Vw`).
 
 ## 0. What changed on the way to theme 1.0
 
@@ -83,7 +87,7 @@ its skins ask for the settings of night mode and back button (`%Sv`).
 3. The pictures of the album list are built into the fork (section 6).
 
 Theme 1.1 needs the fork in this repository. A Rockbox without its changes
-does not know `%LV`, `%Lo`, `%Mc`, `%Sv`, `%cD` and `%Cd(…)` with
+does not know `%LV`, `%Lo`, `%Mc`, `%Sv`, `%Vw`, `%cD` and `%Cd(…)` with
 parameters, rejects the skins and falls back to the default theme.
 
 ---
@@ -273,6 +277,15 @@ covers are sure to match.
 - **`%Sv(name)`:** the value of a setting as its option list shows it
   ("10s", "Always On", "Album"); empty for text settings. The theme uses it
   for backlight, second line and scroll bar under the tile.
+- **`%Vw(label,width)`:** gives the viewports with that label a new width
+  from this update on; the left edge stays. The theme picks the width of
+  the status bar title (`TitleHalf`, `TitleFull`) with `%?lh`, `%?mp` and
+  `%?mh` from the symbols that are visible (`build_skin.title_width()`).
+  The viewport clears the strip it gives up, and its scrolling text keeps
+  its position: narrower, it scrolls on to the new end; wider, it goes back
+  as far as needed. Full updates of a skin (track change, unlocking, a
+  symbol going away) no longer start scrolling text from the beginning
+  when its text stayed the same (`docs/ipod6g-more-changes.md`).
 - **Gradients:** `%dr` with two colours is computed from the skin's 24 bit
   colours and dithered to RGB565 (4 × 4). Before, the firmware interpolated
   the end colours already rounded and truncated every row: flat gradients

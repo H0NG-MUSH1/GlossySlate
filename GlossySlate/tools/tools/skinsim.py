@@ -14,7 +14,7 @@ import numpy as np
 from tools.fntread import load as load_font
 from tools.bmpread import read as read_bmp
 
-TAGS = sorted(set('''ac al ar s t Vf Vb VB Vd VI Vi Vl V xd xl dr Cl Cd C Fl wd we mp mh mv lh bl bp bc
+TAGS = sorted(set('''ac al ar s t Vf Vb VB Vd VI Vi Vl Vw V xd xl dr Cl Cd C Fl wd we mp mh mv lh bl bp bc
 ps mm cs St Sx Sv LT Lt LR LN Lc LV Lo Lb Mc Vs Vg if and or cu cw cd ce cm cY cy cH ck cl cI cM cS cf ca cb cD cP cp
 it ia id iA ig in fn fm fp fc fk ff fb pc pr pt pe pp pv pb d ss bs QT'''.split()), key=lambda t: -len(t))
 
@@ -330,7 +330,7 @@ class Sim:
                     self.exec_seq(el[2][k], ctx, st)
             else:
                 _, name, p = el
-                if name in ('xl', 'Vf', 'Vb', 'VB', 'Fl', 'Cl', 'we', 'wd', 'Vg'):
+                if name in ('xl', 'Vf', 'Vb', 'VB', 'Fl', 'Cl', 'we', 'wd', 'Vg', 'Vw'):
                     st['nobreak'] = True
                 if name in ('al', 'ac', 'ar'):
                     st['align'] = name
@@ -342,6 +342,8 @@ class Sim:
                     st['show'].add(p[0])
                 elif name == 'VI':
                     st['ui'] = p[0]
+                elif name == 'Vw':                 # fork: width of the viewports with that label
+                    st.setdefault('widths', {})[p[0]] = int(p[1])
                 elif name == 'Lb':
                     st.setdefault('lbh', {})['v'] = (p[0], int(p[1]), int(p[2]))
                 elif name == 'Vs':
@@ -382,16 +384,20 @@ class Sim:
         ctx = Ctx(state, self.sx)
         back = np.zeros((240, 320, 3)) + np.array(self.CFG['bg'], float)
         # pass 1: logic (default viewport + 1x1 logic viewport + unlabeled)
-        show, ui, lbh = set(), None, {}
+        show, ui, lbh, widths = set(), None, {}, {}
         for vp in self.vps:
             if vp['kind'] in ('default', 'V'):
                 for seq in vp['lines']:
                     st = {'buf': {'al': '', 'ac': '', 'ar': ''}, 'align': 'al', 'fg': None, 'vp': vp,
-                          'show': show, 'ui': ui, 'ops': [], 'imgs': [], 'art': False, 'lbh': lbh}
+                          'show': show, 'ui': ui, 'ops': [], 'imgs': [], 'art': False, 'lbh': lbh,
+                          'widths': widths}
                     self.exec_seq(seq, ctx, st)
                     ui = st['ui']
         # pass 2: backdrop viewports, then foreground
         layers = [v for v in self.vps if v['kind'] == 'Vl' and v['label'] in show]
+        # %Vw: the left edge stays, the width as the logic set it
+        layers = [dict(v, w=min(widths[v['label']], 320 - v['x'])) if v['label'] in widths else v
+                  for v in layers]
         fg_canvas = None
         for want_bg in (True, False):
             if not want_bg:

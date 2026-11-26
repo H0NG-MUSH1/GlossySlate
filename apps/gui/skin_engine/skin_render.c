@@ -334,6 +334,28 @@ static bool do_non_text_tags(struct gui_wps *gwps, struct skin_draw_info *info,
             }
         }
         break;
+#ifdef IPOD_6G
+        case SKIN_TOKEN_VIEWPORT_WIDTH:
+        {
+            /* Only the width changes here; the viewport clears what it no
+             * longer covers and writes its lines again when it is drawn
+             * (skin_render_viewport()). The left edge stays. */
+            struct viewport_width *vw = SKINOFFSETTOPTR(skin_buffer, token->value.data);
+            if (!vw)
+                return false;
+            struct skin_element *viewport = SKINOFFSETTOPTR(skin_buffer, gwps->data->tree);
+            for (; viewport; viewport = SKINOFFSETTOPTR(skin_buffer, viewport->next))
+            {
+                struct skin_viewport *skinvp = SKINOFFSETTOPTR(skin_buffer, viewport->data);
+                /* labels interned at load (skin_parser.c) */
+                if (!skinvp || skinvp->is_infovp || skinvp->label != vw->label)
+                    continue;
+                skinvp->vp.width = MIN(vw->width,
+                                       gwps->display->lcdwidth - skinvp->vp.x);
+            }
+        }
+        break;
+#endif
         case SKIN_TOKEN_LIST_ITEM_CFG:
             skinlist_set_cfg(gwps->display->screen_type,
                                 SKINOFFSETTOPTR(skin_buffer, token->value.data));
@@ -626,9 +648,16 @@ static void do_tags_in_hidden_conditional(struct skin_element* branch,
                              * where the sidebar's title, tile and value had
                              * been, until the list drew (seen while the
                              * database loads after a start). Hidden only
-                             * while repainting, nothing clears it later. */
-                            if (skin_viewport->output_to_backdrop_buffer ||
-                                repainting_after_hide)
+                             * while repainting, nothing clears it later.
+                             * Its scrolling lines stop now (clear_viewport()
+                             * did that before): they went on drawing over
+                             * the viewport shown in its place, e.g. the end
+                             * of the long status bar title stood still right
+                             * of the short one when the loading symbol came. */
+                            if (!skin_viewport->output_to_backdrop_buffer &&
+                                !repainting_after_hide)
+                                gwps->display->scroll_stop_viewport(&skin_viewport->vp);
+                            else
 #endif
                             {
                                 gwps->display->set_viewport_ex(&skin_viewport->vp, VP_FLAG_VP_SET_CLEAN);
@@ -1020,6 +1049,29 @@ void skin_render_viewport(struct skin_element* viewport, struct gui_wps *gwps,
     /* fix font ID's */
     if (skin_viewport->parsed_fontid == 1)
         skin_viewport->vp.font = display->getuifont();
+#ifdef IPOD_6G
+    /* %Vw changed the width since the lines were drawn: clear what the
+     * viewport no longer covers (the status symbols next to the title come
+     * after it in the skin) and write every line again. A scrolling line
+     * then takes the new width and goes on where it is
+     * (puts_scroll_worker()). */
+    if (refresh_type && skin_viewport->drawn_width != skin_viewport->vp.width)
+    {
+        struct viewport *vp = &skin_viewport->vp;
+        int w = vp->width;
+        if (skin_viewport->drawn_width > w)
+        {
+            unsigned mode = vp->drawmode;
+            vp->width = skin_viewport->drawn_width;
+            display->set_drawmode(DRMODE_SOLID|DRMODE_INVERSEVID);
+            display->fillrect(w, 0, vp->width - w, vp->height);
+            display->set_drawmode(mode);
+            vp->width = w;
+        }
+        skin_viewport->drawn_width = w;
+        update_all = true;
+    }
+#endif
 
     while (line)
     {
@@ -1219,14 +1271,42 @@ void skin_render(struct gui_wps *gwps, unsigned refresh_mode)
 
         display->set_viewport_ex(&skin_viewport->vp, VP_FLAG_VP_SET_CLEAN);
 
+#ifdef IPOD_6G
+        bool held = false;
+#endif
         if ((vp_refresh_mode&SKIN_REFRESH_ALL) == SKIN_REFRESH_ALL)
         {
+#ifdef IPOD_6G
+            /* Every line is written again now. clear_viewport() stopped
+             * the scrolling lines, so they started from the beginning at
+             * every full update: every track change, when the key lock
+             * went off, after a status symbol went away. Held, the same
+             * text goes on where it is (scroll_engine.h). */
+            if (!skin_viewport->output_to_backdrop_buffer &&
+                display->screen_type == SCREEN_MAIN)
+            {
+                struct viewport *vp = &skin_viewport->vp;
+                unsigned mode = vp->drawmode;
+                lcd_scroll_hold_viewport(vp);
+                held = true;
+                /* what clear_viewport() does apart from that */
+                display->set_drawmode(DRMODE_SOLID|DRMODE_INVERSEVID);
+                display->fillrect(0, 0, vp->width, vp->height);
+                display->set_drawmode(mode);
+                vp->flags &= ~VP_FLAG_VP_SET_CLEAN;
+            }
+            else
+#endif
             display->clear_viewport();
         }
         /* render */
         if (viewport->children_count)
             skin_render_viewport(get_child(viewport->children, 0), gwps,
                                  skin_viewport, vp_refresh_mode);
+#ifdef IPOD_6G
+        if (held)
+            lcd_scroll_release_viewport(&skin_viewport->vp);
+#endif
         refresh_mode = old_refresh_mode;
     }
     if (hidden_viewport_cleared && !repainting_after_hide)

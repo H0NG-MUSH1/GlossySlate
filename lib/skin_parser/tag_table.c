@@ -77,6 +77,10 @@ static const struct tag_info legal_tags[] =
     TAG(SKIN_TOKEN_VIEWPORT_TEXTSTYLE,     "Vs" , "S|s", SKIN_REFRESH_STATIC),
     TAG(SKIN_TOKEN_VIEWPORT_GRADIENT_SETUP,"Vg" , "SS|s", SKIN_REFRESH_STATIC|NOBREAK),
     TAG(SKIN_TOKEN_VIEWPORT_DRAWONBG,      "VB" , "", SKIN_REFRESH_STATIC|NOBREAK),
+    /* fork (iPod 6G): sets the width of the viewports with that label from
+     * this update on (skin_render.c), e.g. a title up to the leftmost
+     * status symbol that is visible */
+    TAG(SKIN_TOKEN_VIEWPORT_WIDTH,         "Vw" , "SI", SKIN_REFRESH_STATIC|NOBREAK),
 
     TAG(SKIN_TOKEN_VIEWPORT_CONDITIONAL,   "Vl" , "S[IP][IP][ip][ip]i", 0),
     TAG(SKIN_TOKEN_UIVIEWPORT_LOAD,        "Vi" , "s[IP][IP][ip][ip]i", 0),
