@@ -10,16 +10,21 @@ The values come from the Glossy Slate design canvas. Where the finished
 theme deviates on purpose because Rockbox cannot do something, this is noted
 in section 9 and in `ROCKBOX-CHANGES.md`.
 
-State: theme 1.0 of 16 November 2026, built for the fork after its firmware
-update (gloss bars, values and arrows in lists, tilted and mirrored covers),
-with translatable texts since 12 November 2026.
+State: theme 1.1 of 26 November 2026: a dark variant (3.5) next to the
+light one, tiles for Appearance, Night Mode and Back Button, the symbols of
+the status bar on one centre (5.1). Theme 1.0 of 16 November 2026 was built
+for the fork after its firmware update (gloss bars, values and arrows in
+lists, tilted and mirrored covers), with translatable texts since
+12 November 2026.
 
 ---
 
 ## 1. Principles
 
-- **Light only.** There is no dark theme. White lists on the left, a blue
-  sidebar on the right, dark glossy tiles as picture carriers.
+- **Light, and dark as its own theme.** White lists on the left, a blue
+  sidebar on the right, dark glossy tiles as picture carriers. The dark
+  variant (`glossyslate_dark`, 3.5) is the same design at night: dark lists,
+  a dark status bar, a darker blue field; tiles and accent stay.
 - **Glass and gloss, but calm.** Areas have soft vertical gradients.
   Highlighted elements (selection, tiles, clock box) carry a gloss edge in
   the middle: lighter at the top, clearly darker from about 50 %.
@@ -143,6 +148,50 @@ theme's own rows), `status_play.bmp`, `wps_fill.bmp`, `wps_vfill.bmp`,
 `wps_repeat.bmp` (the dot of repeat "One": `ACCENT` in
 `build_wps_repeat.py`).
 
+### 3.5 Dark mode
+
+A second theme, `glossyslate_dark` (cfg, skins and bitmap folder of its
+own), made by the same tools with `GS_MODE=dark` (`tools/design.py`, end of
+the file). Only one of the two themes is loaded at a time; the dark one has
+the same bitmaps in the same sizes, so it needs exactly as much memory.
+Pictures delivered for dark mode lie in `tools/dark/` in the same places as
+the light ones (`design.src()`).
+
+Light or dark is chosen in *Settings › Theme Settings › Appearance* (fork):
+an option page *Light* / *Dark*; the sidebar shows the palette tile with
+the variant of the loaded skin. The fork takes only the skins and colours
+of the other cfg, so the user's other theme settings stay. What the
+firmware draws itself (scroll knob, podcast dot, default cover of the album
+lists, Cover Flow, tempo, EQ) follows the cfg `background color`
+(`docs/ipod6g-dark-mode.md`).
+
+| Name | light | dark |
+| --- | --- | --- |
+| list ground (cfg `background color`) | `#FFFFFF` | `#121418` |
+| list text (cfg `foreground color`) | `#0D0F13` | `#E8ECF2` |
+| secondary (cfg `list secondary color`) | `#5B6371` | `#8F98A7` |
+| arrow (cfg `list arrow color`) | `#1D2847` | `#8A97AE` |
+| value in the row (cfg `list value color`) | `#5677B0` | `#7EA4E6` |
+| status bar | `#FFFFFF` → `#979797`, line `#1E1E1E` | `#3A3E46` → `#16181D`, line `#000000` |
+| status bar title / lock, spinner | `#14171C` / `#2E3644` | `#EEF3F5` / `#E6EAF0` |
+| battery (status bar) | frame `#505153`, inside `#46474B` → `#8F9396` | the same as light, from `graphics/battery_sprite.bmp` (no battery of its own since 26 Nov) |
+| blue field (sidebar, lock screen, USB) | `#B8D7F1` … `#273B3F` | `#5A7EA8` 0, `#4B74A6` 40, `#4D72A6` 80, `#3E6390` 120, `#2F4C72` 160, `#213656` 200, `#121B2A` 240; darkening `rgb(6,10,22)` |
+| now playing ground | white, from row 139 → `#F4F6F8`, → `#EBEEF2` | `#1B1E24`, from row 139 → `#17191E`, → `#111317` |
+| title / artist, times / album | `#0D0F13` / `#2E3644` / `#5B6371` | `#F1F4F8` / `#C3CAD5` / `#8F98A7` |
+| progress track | `#AEB6C1` → `#D5DAE1` → `#F1F3F6` | `#08090C` → `#15181D` → `#23272E`, inner shadow 60 %, 1 px white 10 % below |
+| shuffle / repeat on, off | `#2160CB`, `#A9B0BA` | `#3D82E0`, `#5C6472` |
+| pills | `#FFFFFF` → `#DCE1E8`, border `#AEB5C0`, text `#3B4350` | `#3A3F48` → `#262A31`, border `#4B525E`, text `#CDD3DC` |
+| default cover | `#F6F7F9` → `#E6EAEF`, note `#B8C0CB` | `#2C3139` → `#1E2228`, note `#5D6674` |
+| calendar card | `#FFFFFF` → `#E6EDF7` | `#EEF2F7` → `#CFD8E4` |
+| quick menu, tempo, EQ field | `#F7F8FA` → `#EDEFF3` → `#DFE3E9` | `#272A31` → `#1F2227` → `#16181C` |
+| keys, capsules, switch off | `#FFFFFF` → `#EEF1F5` → `#D6DBE3`, border `#A7AFBB` | `#484E58` → `#373C44` → `#272B31`, border `#0C0E11`, light top 16 % |
+| texts there (dark / grey / black) | `#2E3644` / `#5B6371` / `#14171C` | `#E3E8EF` / `#A1AAB8` / `#F1F4F8`; limit red `#F0675B` |
+| scroll knob | black, 7/15 | white, 6/15 |
+
+Unchanged: tiles, symbols on tiles, the symbols without a tile, the accent
+blue (selection bar, fills, switch on), the USB status bar and logo, the
+popups (already dark panels), the album pictures, the boot screen.
+
 ---
 
 ## 4. Typography
@@ -221,13 +270,22 @@ Rockbox (the line height), not the font size.
 | Order | Symbol | Size | x (full width / half) | y | visible when |
 | --- | --- | --- | --- | --- | --- |
 | 1 | battery | 26 × 13 (body 24, pole 2) | 288 / 128 | 4 | always |
-| 2 | play/pause | 8 × 10 | 276 / 116 | 5 | playing or paused |
-| 3 | lock | 10 × 12 | 262 / 102 (without play 274 / 114) | 4 | key lock on |
-| 4 | loading symbol | 14 × 14 | moves up, 4 px left of the last symbol | 4 | disk access |
+| 2 | play/pause | 9 × 11 | 275 / 115 | 5 | playing or paused |
+| 3 | lock | 10 × 12 | 261 / 101 (without play 274 / 114) | 4 | key lock on |
+| 4 | loading symbol | 14 × 15 | moves up, 4 px left of the last symbol | 3 | disk access |
+
+All symbols have their centre at y 10.5, the middle of the battery (rows
+4–16): since 26 November 2026 play/pause 9 × 11 (the former 8 × 10 scaled by
+1.1), the lock drawn 0.6 px lower in its field (rows 5–15) and the loading
+symbol in a 14 × 15 field; before, play/pause and lock were half a pixel too
+high and the loading symbol half a pixel too low. Lock and loading symbol
+are drawn by `build_quickmenu.status_icons()`, like play/pause. The lock
+screen's lock (top left) and the recording dot of the recording screen
+share that centre.
 
 - **Play** is a triangle with the accent gradient (`#7DB4F0` → `#1F5FC8`)
   and a 0.8 px outline `#174A9E`; pause two bars in the same style with a
-  2 px gap, fast forward and rewind two triangles each in the same 8 × 10
+  3 px gap, fast forward and rewind two triangles each in the same 9 × 11
   field.
 - **Lock** `#2E3644`: shackle 1.6 px stroke, body 8.4 × 6.4, radius 1.2.
   White on blue.
@@ -340,7 +398,7 @@ Variants of the sidebar:
   x 36, y 51 (a dark glossy tile with three list rows, the middle one a blue
   selection bar with an arrow), without a reflection and without a title
   above it. Below it "Glossy Slate" 17 px bold white (y 151) and
-  "Version 1.0" 13 px bold `#DCE6F2` (y 173; the word from the language,
+  "Version 1.1" 13 px bold `#DCE6F2` (y 173; the word from the language,
   `%Sx(Version)`). The tile is a finished picture
   (`tools/sources/glossyslate_logo.png`, 480 × 480); `tools/build_system_logo.py`
   scales it down and puts it onto the sidebar, opaque and dithered
@@ -428,7 +486,10 @@ original iPod firmware does. The motifs are finished glyphs from the
 designer (`tools/sources/tiles/<name>.png`, 78 × 113, white with alpha),
 put into the tile font at U+E022–U+E052 by `tools/build_tile_glyphs.py`
 (with the speaker of Sound Settings/Volume at U+E00E and the playlist note
-at U+E006). Revised on the evening of 17 November: bass and treble show the
+at U+E006). The moon of the night mode (Display › Night Mode, fork) at
+U+E053 is not the designer's: a filled crescent drawn by
+`tools/build_moon_glyph.py` in the measured style of the delivered glyphs
+(same box, symbol height and reflection). Revised on the evening of 17 November: bass and treble show the
 speaker with a slow wave and with three quick waves (no clefs), the dynamic
 range compressor and its entries the wave with an arrow from above and one
 from below (the tile of the first delivery, the owner's wish), and
@@ -542,7 +603,9 @@ places in `parts.json`, rules in `README.md`):
   now playing screen: a fixed round left end (`qs_fill_l.bmp`, 5 px), behind
   it the fill (`qs_fill_r.bmp`) and as the slider the round right end of the
   fill (`qs_cap.bmp`, 10 px), all from `slider_fill`. Value 12 px bold
-  `#2E3644` right-aligned in 46 px from x 260 ("−24 dB", "Level 9").
+  `#2E3644` right-aligned in 51 px from x 250, so ending at x 300 ("−24 dB",
+  "Level 9"; until 26 November 46 px from x 260, which cut off "Level 32",
+  48 px wide; the two values moved 5 px left together).
 - Switches 140 × 66 at 14 / 166, y 148 (picture 142 × 68 with the shadow):
   on in the accent with a white symbol, title white, value `#E4ECF8`; off
   light with a dark symbol, title `#2E3644`, value `#5B6371`. Symbol 22 × 16
@@ -921,6 +984,7 @@ The iPod stays in USB mode until the cable is pulled.
 | File | Content |
 | --- | --- |
 | `.rockbox/themes/glossyslate.cfg` | theme settings |
+| `.rockbox/themes/glossyslate_dark.cfg`, `.rockbox/wps/glossyslate_dark*` | the dark theme (3.5): the same files in dark |
 | `.rockbox/wps/glossyslate.sbs` | status bar skin: all menus, sidebar, lock screen, USB, quick menu |
 | `.rockbox/wps/glossyslate.wps` | now playing, volume, lock screen over the now playing screen |
 | `.rockbox/wps/glossyslate.wrs` | recording screen |
@@ -933,7 +997,10 @@ The iPod stays in USB mode until the cable is pulled.
 | `firmware-assets/` | pictures for the fork's album list and popups, the boot screen in full colour (`rockboxlogo_320x240.png`) |
 | `graphics/` | the battery sprite all battery bitmaps are made from |
 | `previews/` | previews from the skin simulator (English) |
+| `previews-dark/` | the same for the dark theme (`GS_MODE=dark python3 preview.py`) |
 | `tools/` | the generator that makes all files above from the design values |
+| `tools/dark/` | the pictures of the boards in dark (quick menu, tempo, EQ, Cover Flow, key lock preview) |
+| `firmware-assets-dark/` | the default cover of the album list in dark |
 
 ### 8.2 Settings in the cfg
 
@@ -1052,6 +1119,7 @@ python3 build_side_reflections.py     # mini player default cover and album art 
 python3 build_recording.py            # recording screen (wrs and its bitmaps)
 python3 build_system_logo.py          # logo tile of the System menu opaque on the sidebar (from sources/glossyslate_logo.png)
 python3 build_bootlogo.py             # boot screen of the fork dithered to RGB565 (into apps/bitmaps/native/rockboxlogo.320x240x16.bmp)
+python3 build_moon_glyph.py           # the moon of the night mode tile into sources/tiles/moon.png
 python3 build_tile_glyphs.py          # tile glyphs delivered as pictures (sources/tiles/) into the tile font, after build_fonts.py
 python3 build_tempo.py                # parts of the tempo screen (tempo/) dithered into .rockbox/wps/glossyslate/tempo/
 python3 build_eq.py                   # parts of the graphical EQ (eq/) dithered into .rockbox/wps/glossyslate/eq/
@@ -1060,6 +1128,8 @@ python3 build_pictureflow.py          # colour rows of the back of the cover in 
                                       # and the default cover of Cover Flow (.rockbox/wps/glossyslate/cover_flow.bmp)
 python3 preview.py                    # previews (skin simulator) of .rockbox/ into previews/
 python3 preview.py --lang deutsch --out /tmp/de   # the same in another language of apps/lang
+python3 build_all.py both             # all of the above in order, light and dark (GS_MODE)
+GS_MODE=dark python3 preview.py       # previews of the dark theme into previews-dark/
 ```
 
 `build_assets.py`, `build_fonts.py` and `build_skin.py` write into

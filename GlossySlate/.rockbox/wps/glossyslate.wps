@@ -1,4 +1,4 @@
-#  Glossy Slate 1.0 for Rockbox – iPod Classic 6G/7G (fork, 320 x 240)
+#  Glossy Slate 1.1 for Rockbox – iPod Classic 6G/7G (fork, 320 x 240)
 #  Playback skin (.wps). Built from the Glossy Slate design canvas.
 #  Layering notes: see DESIGN.md, section "Skin technique".
 #
@@ -66,7 +66,7 @@
 %dr(0,210,320,15,22354d,1c2b3d)
 %dr(0,225,320,15,1c2b3c,16222d)
 %xd(LockBox)
-%Vl(LkTop,10,6,10,12,-)%xd(LockW)
+%Vl(LkTop,10,4,10,12,-)%xd(LockW)
 %Vl(LkTop,288,4,26,13,-)
 %?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>
 %Vl(LkTop,10,23,300,20,3)%Vf(ffffff)
@@ -82,17 +82,17 @@
 %al%Sx(Now playing)
 %Vl(Bat320,288,4,26,13,-)
 %?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>
-%Vl(Ply320,276,5,8,10,-)
+%Vl(Ply320,275,5,9,11,-)
 %?mp<|%xd(Play,1)|%xd(Play,2)|%xd(Play,3)|%xd(Play,4)|%xd(Play,1)|%xd(Play,2)|%xd(Play,1)|%xd(Play,2)>
-%Vl(LkA320,262,4,10,12,-)%xd(Lock)
+%Vl(LkA320,261,4,10,12,-)%xd(Lock)
 %Vl(LkB320,274,4,10,12,-)%xd(Lock)
-%Vl(SpA320,244,4,14,14,-)
+%Vl(SpA320,243,3,14,15,-)
 %t(0.1)%xd(Spin,1);%t(0.1)%xd(Spin,2);%t(0.1)%xd(Spin,3);%t(0.1)%xd(Spin,4);%t(0.1)%xd(Spin,5);%t(0.1)%xd(Spin,6);%t(0.1)%xd(Spin,7);%t(0.1)%xd(Spin,8);%t(0.1)%xd(Spin,9);%t(0.1)%xd(Spin,10);%t(0.1)%xd(Spin,11);%t(0.1)%xd(Spin,12)
-%Vl(SpB320,258,4,14,14,-)
+%Vl(SpB320,257,3,14,15,-)
 %t(0.1)%xd(Spin,1);%t(0.1)%xd(Spin,2);%t(0.1)%xd(Spin,3);%t(0.1)%xd(Spin,4);%t(0.1)%xd(Spin,5);%t(0.1)%xd(Spin,6);%t(0.1)%xd(Spin,7);%t(0.1)%xd(Spin,8);%t(0.1)%xd(Spin,9);%t(0.1)%xd(Spin,10);%t(0.1)%xd(Spin,11);%t(0.1)%xd(Spin,12)
-%Vl(SpC320,256,4,14,14,-)
+%Vl(SpC320,256,3,14,15,-)
 %t(0.1)%xd(Spin,1);%t(0.1)%xd(Spin,2);%t(0.1)%xd(Spin,3);%t(0.1)%xd(Spin,4);%t(0.1)%xd(Spin,5);%t(0.1)%xd(Spin,6);%t(0.1)%xd(Spin,7);%t(0.1)%xd(Spin,8);%t(0.1)%xd(Spin,9);%t(0.1)%xd(Spin,10);%t(0.1)%xd(Spin,11);%t(0.1)%xd(Spin,12)
-%Vl(SpD320,270,4,14,14,-)
+%Vl(SpD320,270,3,14,15,-)
 %t(0.1)%xd(Spin,1);%t(0.1)%xd(Spin,2);%t(0.1)%xd(Spin,3);%t(0.1)%xd(Spin,4);%t(0.1)%xd(Spin,5);%t(0.1)%xd(Spin,6);%t(0.1)%xd(Spin,7);%t(0.1)%xd(Spin,8);%t(0.1)%xd(Spin,9);%t(0.1)%xd(Spin,10);%t(0.1)%xd(Spin,11);%t(0.1)%xd(Spin,12)
 #--- cover 116 px, tilted, full reflection down to the progress bar (y 196), 13 px below the status bar ---#
 %Vl(Player,13,35,118,161,-)

@@ -71,6 +71,7 @@
 #define ART_DECODE_BUFFER (256 * 1024)
 
 #include "albumart_list_default.h"
+#include "albumart_list_default_dark.h"  /* GlossySlate dark (glossy_dark()) */
 #include "albumart_list_special.h"
 
 enum { ART_REQUEST = 1, ART_REFRESH };
@@ -1013,6 +1014,8 @@ void albumart_list_draw(const struct albumart_list_key *key, int x, int y)
     }
     mutex_unlock(&art_mutex);
     if (!drawn)
-        lcd_bitmap(albumart_list_default, x, y, ART_SIDE, ART_SIDE);
+        lcd_bitmap(glossy_dark() ? albumart_list_default_dark
+                                 : albumart_list_default,
+                   x, y, ART_SIDE, ART_SIDE);
 }
 #endif /* IPOD_6G */

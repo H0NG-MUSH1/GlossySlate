@@ -64,6 +64,9 @@ tagtree.c
 albumart_list.c
 #endif
 #endif
+#ifdef IPOD_6G
+night_mode.c
+#endif
 filetree.c
 #ifdef IPOD_ACCESSORY_PROTOCOL
 iap/iap-core.c

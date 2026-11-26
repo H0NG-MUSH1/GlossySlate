@@ -14,6 +14,7 @@ build_skin.py). The quick menu parts come from the design board
 README.md); they are only rearranged into frames here. Pure Python.
 """
 import json
+import math
 import os
 import struct
 import sys
@@ -21,11 +22,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from tools import raster as R  # noqa: E402
+import design as D  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(HERE), '.rockbox', 'wps', 'glossyslate')
+OUT = D.WPS_DIR
 SYM = json.load(open(os.path.join(HERE, 'sym.json')))['Settings']
 
-DARK = R.hexc('2E3644')
+DARK = R.hexc(D.hx(D.QS_TEXT).upper())     # symbols of the switches when off
 GREY = R.hexc('5B6371')
 BORDER = R.hexc('A7AFBB')
 WHITE = (255, 255, 255)
@@ -41,17 +43,32 @@ def save(name, frames):
 
 
 # ---------------------------------------------------------------- status bar
+# All symbols of the status bar have their centre at y 10.5, as the battery
+# (rows 4-16 of the bar, 13 px): play/pause, lock and loading symbol were
+# half a pixel off (26 November 2026). Play/pause/FF/REW are 9 x 11 (the
+# former 8 x 10 scaled by 1.1, same proportions) at y 5; the lock is drawn
+# 0.6 px lower in its 10 x 12 field (rows 5-15 at y 4, sharp at top and
+# bottom); the loading symbol has a 14 x 15 field at y 3 with its centre at
+# 7, 7.5. Lock and loading symbol are drawn here, no longer by the browser.
+PLAY_W, PLAY_H = 9, 11
+
+
+def _p(x, y):
+    """a point of the former 8 x 10 drawing in the 9 x 11 field"""
+    return (x * 1.1 + .1, y * 1.1)
+
+
 def status_frame(fills, outline):
     """fills: inside tests; outline: polylines for the 0.8 px contour"""
-    c = R.Canvas(8, 10)
-    fill = R.coverage(8, 10, lambda x, y: any(f(x, y) for f in fills), 8)
-    c.paint(fill, R.vgrad([(0, P1), (1, P2)], 0.6, 9.4))
-    c.paint(R.coverage(8, 10, outline, 8), BLUE_EDGE)
+    c = R.Canvas(PLAY_W, PLAY_H)
+    fill = R.coverage(PLAY_W, PLAY_H, lambda x, y: any(f(x, y) for f in fills), 8)
+    c.paint(fill, R.vgrad([(0, P1), (1, P2)], .66, 10.34))
+    c.paint(R.coverage(PLAY_W, PLAY_H, outline, 8), BLUE_EDGE)
     return c
 
 
 def tri(points):
-    return [(points, True)]
+    return [([_p(x, y) for x, y in points], True)]
 
 
 def rect_band(x0, y0, x1, y1, r, w):
@@ -60,18 +77,55 @@ def rect_band(x0, y0, x1, y1, r, w):
     return lambda x, y: outer(x, y) and not inner(x, y)
 
 
+LOCK_SHACKLE = 'M2.6 5.2V3.6A2.4 2.4 0 0 1 7.4 3.6V5.2'   # 1.6 px stroke, flat ends
+LOCK_DY = .6
+
+
+def lock_frame(colour):
+    """the lock 10 x 12: shackle and body 8.4 x 6.4, radius 1.2 (DESIGN.md
+    5.1), 0.6 px lower than drawn before: from y 1 to 12 exactly"""
+    shackle = R.stroke_inside(R._transform(R.path_polylines(LOCK_SHACKLE), 1, 0, LOCK_DY), 1.6, cap='butt')
+    body = R.rrect(.8, 5 + LOCK_DY, 9.2, 11.4 + LOCK_DY, 1.2)
+    c = R.Canvas(10, 12)
+    c.paint(R.coverage(10, 12, lambda x, y: shackle(x, y) or body(x, y), 8), colour)
+    return c
+
+
+SPIN_OPACITY = [1, .2, .2, .2, .2, .2, .2, .28, .36, .48, .62, .8]
+
+
+def spinner_frames(colour):
+    """12 phases, one step of 30 degrees each: 12 spokes from radius 3.3 to
+    6.2, 1.5 px with round ends, the brightest one turning clockwise"""
+    frames = []
+    for k in range(12):
+        c = R.Canvas(14, 15)
+        for i in range(12):
+            a = math.radians((i + k) * 30)
+            sx, sy = math.sin(a), -math.cos(a)
+            spoke = [([(7 + 3.3 * sx, 7.5 + 3.3 * sy), (7 + 6.2 * sx, 7.5 + 6.2 * sy)], False)]
+            cov = R.coverage(14, 15, R.stroke_inside(spoke, 1.5, cap='round'), 8)
+            c.paint(R.scaled_cov(cov, SPIN_OPACITY[i]), colour)
+        frames.append(c)
+    return frames
+
+
 def status_icons():
     play = tri([(.6, .6), (7.4, 5), (.6, 9.4)])
     frames = [status_frame([R.fill_inside(play)], R.stroke_inside(play, .8))]
-    # pause: two bars with a clear 2 px gap (columns 3 and 4)
-    bars = [(.4, .6, 2.6, 9.4), (5.4, .6, 7.6, 9.4)]
-    frames.append(status_frame([R.rrect(*b, .6) for b in bars],
-                               lambda x, y: any(rect_band(*b, .6, .8)(x, y) for b in bars)))
+    # pause: two bars with a clear gap (columns 3 to 5)
+    bars = [_p(.4, .6) + _p(2.6, 9.4), _p(5.4, .6) + _p(7.6, 9.4)]
+    frames.append(status_frame([R.rrect(*b, .66) for b in bars],
+                               lambda x, y: any(rect_band(*b, .66, .8)(x, y) for b in bars)))
     ff = [tri([(.4, 1.2), (3.8, 5), (.4, 8.8)]), tri([(4.2, 1.2), (7.6, 5), (4.2, 8.8)])]
-    for t in (ff, [[([(8 - x, y) for x, y in p[0][0]], True)] for p in ff]):
+    for t in (ff, [[([(PLAY_W - x, y) for x, y in p[0][0]], True)] for p in ff]):
         frames.append(status_frame([R.fill_inside(p) for p in t],
                                    lambda x, y, t=t: any(R.stroke_inside(p, .8)(x, y) for p in t)))
     save('status_play.bmp', frames)
+    save('status_lock.bmp', [lock_frame(R.hexc(D.hx(D.STATUS_ICON).upper()))])
+    save('status_lock_white.bmp', [lock_frame(R.hexc('FFFFFF'))])
+    save('status_spinner.bmp', spinner_frames(R.hexc(D.hx(D.STATUS_ICON).upper())))
+    save('status_spinner_light.bmp', spinner_frames(R.hexc(D.hx(D.ICON_LIGHT).upper())))
 
 
 def battery_from_sprite():
@@ -81,6 +135,7 @@ def battery_from_sprite():
     status_charge.bmp, 25 (charged, plug) -> status_charged.bmp. Three
     files, because %xd(..., %bl) spreads the levels over all frames of an
     image. Skins: %?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>"""
+    # the same sprite for the light and the dark theme (owner, 26 November 2026)
     sprite = R.read_bmp(os.path.join(os.path.dirname(HERE), 'graphics', 'battery_sprite.bmp'))
     assert len(sprite[0]) == 26 and len(sprite) == 25 * 13
     for name, a, b in (('status_battery.bmp', 0, 12), ('status_charge.bmp', 12, 24),
@@ -93,7 +148,7 @@ def battery_from_sprite():
 # The parts come from the design board "Quick menu" (tools/quickmenu,
 # README.md and parts.json: place = top left on the screen). The
 # variant "free assignment" is not used.
-QS = os.path.join(HERE, 'quickmenu', 'bmp')
+QS = D.src('quickmenu', 'bmp')
 
 
 def _rows(name):
@@ -289,7 +344,7 @@ def quickmenu_art():
 
 # ---------------------------------------------------------------- skin code
 B13, B17, B11, DOT, B12, UIF = 2, 3, 4, 9, 10, 1
-SWITCH_BG = 'e6e9ee'   # the field under the switches (y 148-216), see backdrop
+SWITCH_BG = D.hx(D.QS_SWITCH_BG)   # the field under the switches (y 148-216), see backdrop
 
 
 def quickmenu_fonts():
@@ -329,8 +384,8 @@ def quickmenu_backdrop():
     """%VB: the field (#F7F8FA -> #EDEFF3 at 55 % -> #DFE3E9, dithered by
     the fork), capsules, back button, rule and slider symbols"""
     return ['%%Vl(QsField,0,0,320,240,%d)%%VB' % DOT,
-            '%dr(0,0,320,132,f7f8fa,edeff3)',
-            '%dr(0,132,320,108,edeff3,dfe3e9)',
+            '%%dr(0,0,320,132,%s,%s)' % (D.hx(D.QS_FIELD[0]), D.hx(D.QS_FIELD[1])),
+            '%%dr(0,132,320,108,%s,%s)' % (D.hx(D.QS_FIELD[1]), D.hx(D.QS_FIELD[2])),
             '%xd(QsKapB)%xd(QsKapT)%xd(QsMoon)%xd(QsBack)%xd(QsLine)%xd(QsVol)%xd(QsBri)%xd(QsTrk1)%xd(QsTrk2)']
 
 
@@ -340,7 +395,7 @@ def switch_vps(label, x, on, icon, name, value, arrow):
     symbol, value 11 px bold under the title (README.md), 2 px lower than on
     the board: the value line clears its area, and from y 187 on it leaves
     the descenders of the title (g, p, y reach y 186) alone."""
-    fg, sub = ('ffffff', 'e4ecf8') if on else ('2e3644', '5b6371')
+    fg, sub = (D.hx(D.QS_ON_TEXT), D.hx(D.QS_ON_SUB)) if on else (D.hx(D.QS_TEXT), D.hx(D.QS_SUB))
     frame = (1 if on else 2) + (0 if arrow == 'L' else 2)
     # %Vb: the viewport clears its area to it, the switch shadow blends with it
     return ['%%Vl(%s,%d,148,142,68,%d)%%VB%%Vb(%s)%%xd(QsSw,%d)%s%%xd(QsArr%s,%d)'
@@ -357,9 +412,12 @@ def quickmenu_viewports():
     # before the capsule's right edge (x 89), as the battery begins 10 px
     # after its left edge (x 14); shorter values stay left-aligned
     L += ['%Vl(QsTop,25,22,18,9,-)', '%xd(QsMini,%bl)',
-          '%%Vl(QsTop,47,18,40,16,%d)%%Vf(2e3644)' % B13, '%al%bl%%',
-          '%%Vl(QsTop,126,18,42,16,%d)%%Vf(2e3644)' % B13, '%s%al%?bs<%bs|%Sx(Off)>',
+          '%%Vl(QsTop,47,18,40,16,%d)%%Vf(%s)' % (B13, D.hx(D.QS_TEXT)), '%al%bl%%',
+          '%%Vl(QsTop,126,18,42,16,%d)%%Vf(%s)' % (B13, D.hx(D.QS_TEXT)), '%s%al%?bs<%bs|%Sx(Off)>',
           '%Vl(QsLock,178,20,10,12,-)%xd(QsLockI)']
+    # values right-aligned in x 250-300 (right edge 5 px left of the board's
+    # 306: "Level 32" is 48 px, wider than the board's 46 px box, and was
+    # cut off; 26 November 2026), the box starts where the track ends
     # volume (wheel) and brightness (MENU brighter, PLAY darker) on the
     # tracks at y 78 and 114 (x 40-250): fixed left end, then fill and cap
     # (as the progress bar of the now playing screen); value 12 px bold right in 46 px
@@ -367,11 +425,11 @@ def quickmenu_viewports():
     L += ['%Vl(QsMain,40,78,5,9,-)%xd(QsFillL)',
           '%Vl(QsMain,45,78,205,9,-)',
           '%pv(0,0,205,9,qs_fill_r.bmp,slider,QsCap)',
-          '%%Vl(QsMain,260,74,46,16,%d)%%Vf(2e3644)' % B12, '%ar%pv dB',
+          '%%Vl(QsMain,250,74,51,16,%d)%%Vf(%s)' % (B12, D.hx(D.QS_TEXT)), '%ar%pv dB',
           '%Vl(QsMain,40,114,5,9,-)%xd(QsFillL)',
           '%Vl(QsMain,45,114,205,9,-)',
           '%St(0,0,205,9,qs_fill_r.bmp,slider,QsCap,setting,brightness)',
-          '%%Vl(QsMain,260,110,46,16,%d)%%Vf(2e3644)' % B12, '%ar%Sx(Level) %St(brightness)']
+          '%%Vl(QsMain,250,110,51,16,%d)%%Vf(%s)' % (B12, D.hx(D.QS_TEXT)), '%ar%Sx(Level) %St(brightness)']
     # shuffle (LEFT) and repeat (RIGHT)
     # texts from the language (%Sx): titles of their own for the quick menu
     # (the key names the place after '@', the firmware shows the word before

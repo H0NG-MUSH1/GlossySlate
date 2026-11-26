@@ -22,8 +22,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_quickmenu as QM  # noqa: E402  (_dither_rows, _write)
+import design as D  # noqa: E402
 
-SRC = os.path.join(HERE, 'tempo')
+SRC = D.src('tempo')          # dark: tools/dark/tempo
 OUT = 'tempo'                     # below .rockbox/wps/glossyslate/
 
 # name: place of the part on the screen (top left), the anchor of the dither

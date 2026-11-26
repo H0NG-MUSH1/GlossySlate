@@ -262,6 +262,13 @@ void update_runtime(void);
 void zero_runtime(void);
 void settings_load(void) INIT_ATTR;
 bool settings_load_config(const char* file, bool apply);
+#ifdef IPOD_6G
+/* GlossySlate light or dark (GlossySlate/DESIGN.md 3.5): true when the
+ * theme's background colour is dark */
+bool glossy_dark(void);
+/* only the skins and the colours of a theme cfg, the other settings stay */
+bool settings_load_theme_look(const char *file);
+#endif
 
 void status_save(bool force);
 int settings_save(void);
@@ -980,6 +987,16 @@ struct user_settings
     /* fonts of popups (gui/popup.c): text and key hints; "-": the UI font */
     unsigned char popup_font_file[MAX_FILENAME+1];
     unsigned char popup_hint_font_file[MAX_FILENAME+1];
+    /* night mode (night_mode.c): on, daily schedule from start to end
+     * (minutes after midnight), warmth in percent */
+    bool night_mode;
+    bool night_mode_schedule;
+    int night_mode_start;
+    int night_mode_end;
+    int night_mode_warmth;
+    /* single clicks in lists and menus (keymap-ipod.c): 0 Rockbox (back on
+     * previous track, next track confirms), 1 Original (back on MENU) */
+    int back_button;
 #endif
 };
 

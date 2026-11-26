@@ -5,6 +5,8 @@
 #
 #   python3 tools/ipod6g_albumart_header.py apps/albumart_list_default.h \
 #       albumart_list_default=GlossySlate/firmware-assets/albumart_list_default_512.png
+#   python3 tools/ipod6g_albumart_header.py apps/albumart_list_default_dark.h \
+#       albumart_list_default_dark=GlossySlate/firmware-assets-dark/albumart_list_default_512.png
 #   python3 tools/ipod6g_albumart_header.py apps/albumart_list_special.h \
 #       albumart_list_by_album=GlossySlate/firmware-assets/albumart_list_by_album_512.png \
 #       albumart_list_all_tracks=GlossySlate/firmware-assets/albumart_list_all_tracks_512.png \

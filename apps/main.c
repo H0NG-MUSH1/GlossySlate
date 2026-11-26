@@ -125,6 +125,9 @@
 #ifdef HAVE_HARDWARE_CLICK
 #include "piezo.h"
 #endif
+#ifdef IPOD_6G
+#include "night_mode.h"
+#endif
 
 #if (CONFIG_PLATFORM & PLATFORM_NATIVE)
 #define MAIN_NORETURN_ATTR NORETURN_ATTR
@@ -767,6 +770,9 @@ static void init(void)
     CHART(">settings_apply(true)");
     settings_apply(true);
     CHART("<settings_apply(true)");
+#ifdef IPOD_6G
+    night_mode_init();      /* the schedule decides at every start */
+#endif
 #ifdef HAVE_DIRCACHE
     CHART(">init_dircache(false)");
     init_dircache(false);

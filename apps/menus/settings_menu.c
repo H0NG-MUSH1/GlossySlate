@@ -338,6 +338,11 @@ MENUITEM_SETTING(volume_adjust_mode, &global_settings.volume_adjust_mode, NULL);
 MENUITEM_SETTING(volume_adjust_norm_steps, &global_settings.volume_adjust_norm_steps, NULL);
 #endif
 
+#ifdef IPOD_6G
+/* back button: Rockbox or Original (keymap-ipod.c) */
+MENUITEM_SETTING(back_button_item, &global_settings.back_button, NULL);
+#endif
+
 /* Keyclick menu */
 MENUITEM_SETTING(keyclick, &global_settings.keyclick, NULL);
 MENUITEM_SETTING(keyclick_repeats, &global_settings.keyclick_repeats, NULL);
@@ -469,6 +474,9 @@ MAKE_MENU(system_menu, ID2P(LANG_SYSTEM),
 #endif
 #ifdef HAVE_BUTTONLIGHT_BRIGHTNESS
             &buttonlight_brightness,
+#endif
+#ifdef IPOD_6G
+            &back_button_item,
 #endif
             &keyclick_menu,
 #ifdef HAVE_TOUCHPAD_SENSITIVITY_SETTING

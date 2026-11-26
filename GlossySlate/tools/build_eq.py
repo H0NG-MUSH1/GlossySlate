@@ -16,8 +16,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_tempo import write_parts  # noqa: E402
+import design as D  # noqa: E402
 
-SRC = os.path.join(HERE, 'eq')
+SRC = D.src('eq')          # dark: tools/dark/eq
 OUT = 'eq'                        # below .rockbox/wps/glossyslate/
 
 # name: place on the screen (top left), the anchor of the dither; parts that

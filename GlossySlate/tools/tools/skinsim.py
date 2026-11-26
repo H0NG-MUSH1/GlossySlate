@@ -219,6 +219,22 @@ class Ctx:
         return iv - 1
 
 
+def cfg_colours(path):
+    """list colours of a theme cfg for Sim.CFG (fork keys, see DESIGN.md 8.2)"""
+    keys = {'foreground color': 'fg', 'background color': 'bg', 'list secondary color': 'secondary',
+            'list arrow color': 'arrow', 'list value color': 'value', 'line selector start color': 'start',
+            'line selector end color': 'end', 'line selector text color': 'text',
+            'line selector gloss top color': 'top', 'line selector gloss bottom color': 'bottom',
+            'line selector gloss edge color': 'edge'}
+    out = {}
+    for line in open(path, encoding='utf-8'):
+        k, _, v = line.partition(':')
+        if k.strip() in keys:
+            v = v.strip()
+            out[keys[k.strip()]] = tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+    return out
+
+
 class Sim:
     def __init__(self, skin_path, bmpdir, fontdir, ui_font, sx):
         self.vps = parse_skin(open(skin_path, encoding='utf-8').read())
@@ -364,7 +380,7 @@ class Sim:
 
     def render(self, state, list_items=None, art=None):
         ctx = Ctx(state, self.sx)
-        back = np.zeros((240, 320, 3)) + 255
+        back = np.zeros((240, 320, 3)) + np.array(self.CFG['bg'], float)
         # pass 1: logic (default viewport + 1x1 logic viewport + unlabeled)
         show, ui, lbh = set(), None, {}
         for vp in self.vps:
@@ -386,7 +402,7 @@ class Sim:
                     else:
                         self.draw_list(fg_canvas, back, ui, list_items, state)
             for vp in layers:
-                st = {'buf': {'al': '', 'ac': '', 'ar': ''}, 'align': 'al', 'fg': (13, 15, 19), 'vp': vp,
+                st = {'buf': {'al': '', 'ac': '', 'ar': ''}, 'align': 'al', 'fg': self.CFG['fg'], 'vp': vp,
                       'show': set(), 'ui': None, 'ops': [], 'imgs': [], 'art': False}
                 is_bg = any(el[0] == 'tag' and el[1] == 'VB' for seq in vp['lines'] for el in seq)
                 if is_bg != want_bg:
@@ -394,7 +410,7 @@ class Sim:
                 canvas = back if want_bg else fg_canvas
                 clip = (vp['x'], vp['y'], vp['x'] + vp['w'], vp['y'] + vp['h'])
                 font = self.fonts[vp['font']]
-                fg = (13, 15, 19)
+                fg = self.CFG['fg']
                 line_no = 0
                 for ln, seq in enumerate(vp['lines']):
                     st.update(buf={'al': '', 'ac': '', 'ar': ''}, align='al', ops=[], nobreak=False)
@@ -458,7 +474,8 @@ class Sim:
 
 
     # --- fork features ---------------------------------------------------
-    CFG = {'start': (0x58, 0x96, 0xE6), 'end': (0x1A, 0x55, 0xBE), 'text': (255, 255, 255),
+    CFG = {'fg': (13, 15, 19), 'bg': (255, 255, 255), 'value': (0x5B, 0x63, 0x71), 'knob': ((0, 0, 0), 7),
+           'start': (0x58, 0x96, 0xE6), 'end': (0x1A, 0x55, 0xBE), 'text': (255, 255, 255),
            'top': (0x35, 0x77, 0xD9), 'bottom': (0x21, 0x60, 0xCB), 'edge': (0x17, 0x4A, 0x9E),
            'secondary': (0x5B, 0x63, 0x71), 'arrow': (0x1D, 0x28, 0x47), 'inset': 8, 'arrows': True}
 
@@ -542,8 +559,9 @@ class Sim:
             x0 = vp['x'] + cover_w
             if sel:
                 canvas[y:y + rh, x0:right] = self.gloss(rh)[:, None, :]
-            fg = c['text'] if sel else (13, 15, 19)
+            fg = c['text'] if sel else c['fg']
             sub = c['text'] if sel else c['secondary']
+            valc = c['text'] if sel else c['value']
             if 'cover' in extra:
                 cov = extra['cover'].resize((cover_w, cover_w))
                 self.blit(canvas, cov, vp['x'], y + (rh - cover_w) // 2, (vp['x'], y, right, y + rh))
@@ -559,7 +577,7 @@ class Sim:
                 name_end = text_end
                 if val:
                     vw = self.text_width(font, val)
-                    self.draw_text(canvas, text_end - vw, ty, val, font, sub, (tx, y, text_end, y + rh))
+                    self.draw_text(canvas, text_end - vw, ty, val, font, valc, (tx, y, text_end, y + rh))
                     name_end = text_end - vw - 8
                 self.draw_text(canvas, tx, ty, text, font, fg, (tx, y, name_end, y + rh))
             if c['arrows'] and extra.get('arrow'):
@@ -569,7 +587,9 @@ class Sim:
         if state.get('scrollknob'):
             ky, kh = state['scrollknob']
             x = right - 7
-            canvas[vp['y'] + ky:vp['y'] + ky + kh, x:x + 5] = canvas[vp['y'] + ky:vp['y'] + ky + kh, x:x + 5] * (8 / 15)
+            kc, ka = c['knob']
+            part = canvas[vp['y'] + ky:vp['y'] + ky + kh, x:x + 5]
+            canvas[vp['y'] + ky:vp['y'] + ky + kh, x:x + 5] = part + (np.array(kc, float) - part) * (ka / 15)
 
     def draw_skinned_list(self, canvas, ui, items, state, lb):
         """%Lb: every viewport labelled like the list config is drawn per item,
@@ -578,7 +598,7 @@ class Sim:
         parent = next(v for v in self.vps if v['kind'] == 'Vi' and v['label'] == ui)
         label, iw, ih = lb
         rows = [v for v in self.vps if v['kind'] == 'Vl' and v['label'] == label]
-        canvas[parent['y']:parent['y'] + parent['h'], parent['x']:parent['x'] + parent['w']] = 255
+        canvas[parent['y']:parent['y'] + parent['h'], parent['x']:parent['x'] + parent['w']] = self.CFG['bg']
         for n, (text, sel, extra) in enumerate(items):
             oy = parent['y'] + n * ih
             if oy + ih > parent['y'] + parent['h']:
@@ -589,10 +609,10 @@ class Sim:
                 x0, y0 = parent['x'] + rv['x'], oy + rv['y']
                 clip = (x0, y0, x0 + rv['w'], y0 + rv['h'])
                 font = self.fonts[rv['font']]
-                st = {'buf': {'al': '', 'ac': '', 'ar': ''}, 'align': 'al', 'fg': (13, 15, 19), 'vp': rv,
+                st = {'buf': {'al': '', 'ac': '', 'ar': ''}, 'align': 'al', 'fg': self.CFG['fg'], 'vp': rv,
                       'show': set(), 'ui': None, 'ops': [], 'imgs': [], 'art': False}
                 line_no = 0
-                fg = (13, 15, 19)
+                fg = self.CFG['fg']
                 for seq in rv['lines']:
                     st.update(buf={'al': '', 'ac': '', 'ar': ''}, align='al', ops=[], nobreak=False,
                               style=None, grad=None)
@@ -617,7 +637,7 @@ class Sim:
                             canvas[i, clip[0]:clip[2]] = np.array(c0) * (1 - t) + np.array(c1) * t
                         col = tc or fg
                     else:
-                        canvas[ya:yb, clip[0]:clip[2]] = 255
+                        canvas[ya:yb, clip[0]:clip[2]] = self.CFG['bg']
                     for al, s in st['buf'].items():
                         if s:
                             w = self.text_width(font, s)

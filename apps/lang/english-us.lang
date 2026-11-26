@@ -18692,3 +18692,157 @@
     *: "Text Crossfade"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_APPEARANCE
+  desc: in theme settings: GlossySlate light or dark, the other theme cfg (iPod 6G)
+  user: core
+  <source>
+    *: "Appearance"
+  </source>
+  <dest>
+    *: "Appearance"
+  </dest>
+  <voice>
+    *: "Appearance"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_APPEARANCE_LIGHT
+  desc: in theme settings: appearance light, the theme glossyslate (iPod 6G)
+  user: core
+  <source>
+    *: "Light"
+  </source>
+  <dest>
+    *: "Light"
+  </dest>
+  <voice>
+    *: "Light"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_APPEARANCE_DARK
+  desc: in theme settings: appearance dark, the theme glossyslate_dark (iPod 6G)
+  user: core
+  <source>
+    *: "Dark"
+  </source>
+  <dest>
+    *: "Dark"
+  </dest>
+  <voice>
+    *: "Dark"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_NIGHT_MODE
+  desc: in display settings: night mode, a warmer picture (iPod 6G); also its sub menu
+  user: core
+  <source>
+    *: "Night Mode"
+  </source>
+  <dest>
+    *: "Night Mode"
+  </dest>
+  <voice>
+    *: "Night Mode"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_NIGHT_MODE_SCHEDULE
+  desc: in display settings, night mode: switch on and off at daily times (iPod 6G)
+  user: core
+  <source>
+    *: "Scheduled"
+  </source>
+  <dest>
+    *: "Scheduled"
+  </dest>
+  <voice>
+    *: "Scheduled"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_NIGHT_MODE_START
+  desc: in display settings, night mode: daily time it switches on (iPod 6G)
+  user: core
+  <source>
+    *: "Start Time"
+  </source>
+  <dest>
+    *: "Start Time"
+  </dest>
+  <voice>
+    *: "Start Time"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_NIGHT_MODE_END
+  desc: in display settings, night mode: daily time it switches off (iPod 6G)
+  user: core
+  <source>
+    *: "End Time"
+  </source>
+  <dest>
+    *: "End Time"
+  </dest>
+  <voice>
+    *: "End Time"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_NIGHT_MODE_WARMTH
+  desc: in display settings, night mode: strength, how warm the picture gets (iPod 6G)
+  user: core
+  <source>
+    *: "Warmth"
+  </source>
+  <dest>
+    *: "Warmth"
+  </dest>
+  <voice>
+    *: "Warmth"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BACK_BUTTON
+  desc: in general settings > system: which button goes back in lists and menus (iPod 6G)
+  user: core
+  <source>
+    *: "Back Button"
+  </source>
+  <dest>
+    *: "Back Button"
+  </dest>
+  <voice>
+    *: "Back Button"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BACK_BUTTON_ROCKBOX
+  desc: back button: as in Rockbox, previous track goes back, next track confirms (iPod 6G)
+  user: core
+  <source>
+    *: "Rockbox"
+  </source>
+  <dest>
+    *: "Rockbox"
+  </dest>
+  <voice>
+    *: "Rockbox"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BACK_BUTTON_ORIGINAL
+  desc: back button: as on the original iPod, MENU goes back (iPod 6G)
+  user: core
+  <source>
+    *: "Original"
+  </source>
+  <dest>
+    *: "Original"
+  </dest>
+  <voice>
+    *: "Original"
+  </voice>
+</phrase>

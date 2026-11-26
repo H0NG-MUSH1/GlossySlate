@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 #include <limits.h>
 #include "config.h"
 #include "lang.h"
@@ -43,7 +44,14 @@
 #include "statusbar-skinned.h"
 #include "skin_engine/skin_engine.h"
 #include "splash.h"
+#include "talk.h"
 #include "icons.h"
+#ifdef IPOD_6G
+#include "option_select.h"          /* option_screen_set_changed_hook() */
+#ifndef SIMULATOR
+#include "lcd-target.h"             /* lcd_freeze() */
+#endif
+#endif
 #ifdef HAVE_LCD_COLOR
 #include "filetypes.h"
 #endif
@@ -414,6 +422,111 @@ MENUITEM_SETTING(show_icons, &global_settings.show_icons, showicons_callback);
 #endif
 MENUITEM_FUNCTION_W_PARAM(browse_themes, 0, ID2P(LANG_CUSTOM_THEME),
                           browse_folder, (void*)&themes, NULL, Icon_Config);
+
+#ifdef IPOD_6G
+/* GlossySlate: Appearance, light or dark (GlossySlate/DESIGN.md 3.5). Both
+ * are themes of their own; choosing the other one takes its skins and
+ * colours (settings_load_theme_look()) and keeps every other setting. The
+ * entry is there while one of the two is the base skin. */
+#define GLOSSY_LIGHT "glossyslate"
+#define GLOSSY_DARK  "glossyslate_dark"
+
+/* While the skins change, the screen goes through states that must not
+ * show: leaving the option page, the status bar skin redraws for the menu
+ * behind it and clears the page's rows with the old ground (white going
+ * dark, black going light), the colours change before the skins, and
+ * viewportmanager_theme_changed() clears the status bar and the sidebar
+ * with the old backdrop. So the popup is drawn while the option page is
+ * still on the screen, when it is left with the other value
+ * (option_screen_set_changed_hook()), and the panel keeps that picture
+ * (lcd_freeze()) while everything changes behind it. When the menu leaves
+ * the entry (ACTION_EXIT_MENUITEM, with its list), the status bar skin
+ * draws its new backdrop, the list clears from it and draws, the skin draws
+ * again for the list's selection, and the complete frame goes to the panel
+ * at once. */
+#define GLOSSY_FREEZE_MAX (10 * HZ) /* also a cold disk: the safety limit */
+static bool glossy_frozen, glossy_switched;
+
+static void glossy_appearance_freeze(void)
+{
+    splash(0, ID2P(LANG_WAIT));     /* over the page, as on the panel */
+#ifndef SIMULATOR
+    lcd_freeze(true, GLOSSY_FREEZE_MAX);
+#endif
+    glossy_frozen = true;
+}
+
+static void glossy_appearance_thaw(void)
+{
+#ifndef SIMULATOR
+    lcd_freeze(false, 0);
+#endif
+    glossy_frozen = false;
+}
+
+static void glossy_appearance_show(struct gui_synclist *list)
+{
+    glossy_switched = false;
+    FOR_NB_SCREENS(i)
+        sb_skin_update(i, true);
+    if (list)
+        gui_synclist_draw(list);
+    FOR_NB_SCREENS(i)
+        sb_skin_update(i, true);
+    glossy_appearance_thaw();
+    lcd_update();
+}
+
+static int glossy_appearance_callback(int action,
+                                      const struct menu_item_ex *this_item,
+                                      struct gui_synclist *this_list)
+{
+    (void)this_item;
+    const char *sbs = (const char *)global_settings.sbs_file;
+    if (action == ACTION_REQUEST_MENUITEM &&
+        strcmp(sbs, GLOSSY_LIGHT) && strcmp(sbs, GLOSSY_DARK))
+        return ACTION_EXIT_MENUITEM;
+    if (action == ACTION_EXIT_MENUITEM && glossy_switched)
+        glossy_appearance_show(this_list);
+    return action;
+}
+
+static int glossy_appearance(void)
+{
+    static const struct opt_items names[] = {
+        { STR(LANG_APPEARANCE_LIGHT) },
+        { STR(LANG_APPEARANCE_DARK) },
+    };
+    const bool dark = glossy_dark();
+    int choice = dark ? 1 : 0;
+
+    glossy_frozen = false;
+    option_screen_set_changed_hook(glossy_appearance_freeze);
+    bool usb = set_option(str(LANG_APPEARANCE), &choice, RB_INT, names,
+                          ARRAYLEN(names), NULL);
+    option_screen_set_changed_hook(NULL);
+    if (usb || (choice == 1) == dark)
+    {
+        if (glossy_frozen)          /* not expected: the hook ran */
+            glossy_appearance_thaw();
+        return usb ? 1 : 0;
+    }
+    if (!glossy_frozen)             /* not expected either */
+        glossy_appearance_freeze();
+    if (!settings_load_theme_look(choice ? THEME_DIR "/" GLOSSY_DARK ".cfg"
+                                         : THEME_DIR "/" GLOSSY_LIGHT ".cfg"))
+    {
+        glossy_appearance_thaw();
+        splash(HZ, ID2P(LANG_FAILED));
+        return 0;
+    }
+    /* shown when the menu leaves the entry (glossy_appearance_callback()) */
+    glossy_switched = true;
+    return 0;
+}
+MENUITEM_FUNCTION(glossy_appearance_item, 0, ID2P(LANG_APPEARANCE),
+                  glossy_appearance, glossy_appearance_callback, Icon_NOICON);
+#endif
 MENUITEM_SETTING(cursor_style, &global_settings.cursor_style, NULL);
 #if LCD_DEPTH > 1
 MENUITEM_SETTING(sep_menu, &global_settings.list_separator_height, NULL);
@@ -421,6 +534,9 @@ MENUITEM_SETTING(sep_menu, &global_settings.list_separator_height, NULL);
 
 MAKE_MENU(theme_menu, ID2P(LANG_THEME_MENU),
             NULL, Icon_Wps,
+#ifdef IPOD_6G
+            &glossy_appearance_item,
+#endif
             &browse_themes,
             &browse_fonts,
             &browse_wps,

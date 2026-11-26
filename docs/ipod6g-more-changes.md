@@ -4,7 +4,9 @@ This file describes the changes of the fork outside the album list, the
 database media types and the popups. Those are described in
 [ipod6g-album-list-covers.md](ipod6g-album-list-covers.md),
 [ipod6g-database-media-types.md](ipod6g-database-media-types.md) and
-[ipod6g-popups.md](ipod6g-popups.md). The Glossy Slate theme lives in
+[ipod6g-popups.md](ipod6g-popups.md); the dark mode of the theme in
+[ipod6g-dark-mode.md](ipod6g-dark-mode.md), the night mode in
+[ipod6g-night-mode.md](ipod6g-night-mode.md). The Glossy Slate theme lives in
 `GlossySlate/`.
 
 ## Files
@@ -538,3 +540,59 @@ screen (GlossySlate/DESIGN.md 5.14).
 | `GlossySlate/tools/build_pictureflow.py` | also writes `.rockbox/wps/glossyslate/cover_flow.bmp`: the default cover from `firmware-assets/albumart_list_default_512.png`, 128 × 128 (PictureFlow's slide width at 320 × 240), scaled in full precision and dithered to RGB565 once (helpers of `build_wps_cover.py`). |
 | `GlossySlate/.rockbox/wps/glossyslate/cover_flow.bmp` | new, 24 bit, opaque. |
 | `manual/plugins/pictureflow.tex` | albums without album art show the theme's default cover. |
+
+## Back button: Rockbox or Original (26 November 2026)
+
+*General Settings › System › Back Button* (`back button: rockbox|original`,
+`global_settings.back_button`) chooses which button goes back in lists and
+menus, for single clicks only:
+
+| Button, single click | Rockbox (default) | Original |
+| --- | --- | --- |
+| previous track | back | nothing |
+| next track | confirm, like the centre button | nothing |
+| MENU | to the main menu | back |
+
+Held buttons keep their functions in both: MENU opens the quick menu,
+SELECT the context menu, PLAY goes back, and in the database and file lists
+(with "hold L/R for scroll in list") the track buttons page and jump to the
+root. `apps/keymaps/keymap-ipod.c` returns two tables of their own for
+Original (`button_context_standard_original`,
+`button_context_tree_scroll_lr_original`) for the list contexts
+(`CONTEXT_STD`, `CONTEXT_LIST`, `CONTEXT_TREE`, `CONTEXT_MAINMENU`); every
+context that falls back on them follows (bookmarks, yes/no: MENU answers
+"No"). Unchanged: now playing (the track buttons skip, MENU leaves), option
+pages (MENU goes back there anyway, the track buttons move), quick menu,
+tempo, EQ, keyboard, Cover Flow and the other plugins with key maps of
+their own. The mapping is read on every `get_action()`, so the choice holds
+at once. With Original, MENU no longer jumps to the main menu from deep in
+a list; going back level by level, or holding the previous track button in
+the database lists, gets there. Cost: two small tables (about 0.3 KB) and
+one comparison per key.
+
+The sidebar shows the iPod tile with the chosen value (`setting_tiles()` in
+`GlossySlate/tools/build_skin.py`). Texts: `LANG_BACK_BUTTON` (*Zurück-Taste*,
+*Botón Atrás*), `LANG_BACK_BUTTON_ROCKBOX`, `LANG_BACK_BUTTON_ORIGINAL`.
+
+The quick menu (`CONTEXT_QUICKSCREEN`) is the same in both: MENU makes the
+screen brighter (`qs top: brightness`), the previous track button switches
+shuffle (`qs left`), SELECT leaves. Releasing MENU, PLAY or a track button
+is mapped to nothing there, so it never falls through to `CONTEXT_STD`
+(with Original a released MENU went back there and closed the quick menu).
+
+## No white rectangles when a full width screen opens (26 November 2026)
+
+Going from the main menu (list on the left, sidebar) to a list over the
+whole width (Music, Playlists, Podcasts, Audiobooks, Recent Bookmarks),
+the status bar skin hides the sidebar: its backdrop viewport fills its area
+of the backdrop buffer with the background colour, and the hidden
+foreground viewports (title, tile, value) were cleared on the screen at
+once from that buffer. Until the list drew over them, white rectangles
+stood on the old sidebar: visible when the list took a moment, after a
+start while the database loads. `apps/gui/skin_engine/skin_render.c` now
+clears a hidden foreground viewport only at the end of the frame (the
+repaint after hiding), from the finished backdrop, and on a full update only
+outside the UI viewport; inside it the UI draws itself. So the old picture
+stays until the new list is there. A viewport hidden during that repaint is
+still cleared at once. Settings and System keep the sidebar and were not
+affected.

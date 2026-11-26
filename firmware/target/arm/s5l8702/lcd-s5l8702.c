@@ -131,7 +131,88 @@ void lcd_hold_frame_for_backlight(bool hold)
 {
     lcd_hold_frame = hold;
 }
+
+/* lcd_freeze() (lcd-target.h): apart from the backlight's hold, so that
+ * neither releases the other */
+static volatile bool lcd_frozen;
+static volatile long lcd_frozen_until;
+
+void lcd_freeze(bool freeze, long max_ticks)
+{
+    lcd_frozen_until = current_tick + max_ticks;
+    lcd_frozen = freeze;
+}
+
+static inline bool lcd_is_frozen(void)
+{
+    return lcd_frozen && TIME_BEFORE(current_tick, lcd_frozen_until);
+}
+
+/* Night mode (apps/night_mode.c, docs/ipod6g-night-mode.md): a warmer
+ * picture by scaling green and blue on the way to the panel, in the copy
+ * into lcd_dblbuf that every update makes anyway. The frame buffer keeps
+ * the true colours (screenshots, skins). Off (256, 256) the copy stays the
+ * plain memcpy(). Two pixels per 32 bit word: a channel times a gain of at
+ * most 256 plus the rounding half fits into its 16 bit half, so one
+ * multiply-accumulate scales the channel of both pixels. The aligned bulk
+ * runs in lcd_night_words() (lcd-asm-s5l8702.S, about 7.5 cycles a pixel
+ * against about 1 of memcpy(): a whole frame about 9 ms more at 54 MHz,
+ * 2.3 ms at 216 MHz), night_px() takes the odd pixels at the edges. */
+static unsigned night_kg = 256, night_kb = 256;
+static bool night_on;
+
+extern void lcd_night_words(uint32_t *out, const uint32_t *in, int words,
+                            unsigned gains);
+
+void lcd_set_night_gains(unsigned green, unsigned blue)
+{
+    night_kg = MIN(green, 256u);
+    night_kb = MIN(blue, 256u);
+    night_on = night_kg < 256 || night_kb < 256;
+}
+
+/* one pixel, as lcd_night_words() does it */
+static FORCE_INLINE uint16_t night_px(uint32_t p, uint32_t kg, uint32_t kb)
+{
+    uint32_t g = ((p >> 5) & 0x3f) * kg + 0x80;
+    uint32_t b = (p & 0x1f) * kb + 0x80;
+    return (p & 0xf800) | ((g >> 3) & 0x07e0) | (b >> 8);
+}
+
+/* n pixels from in to out, both 2 byte aligned */
+static void night_copy(uint16_t *out, const uint16_t *in, int n) ICODE_ATTR;
+static void night_copy(uint16_t *out, const uint16_t *in, int n)
+{
+    const uint32_t kg = night_kg, kb = night_kb;
+    if (((uintptr_t)out ^ (uintptr_t)in) & 2)
+    {
+        /* one of them odd: pixel by pixel (short updates of odd places) */
+        while (n--)
+            *out++ = night_px(*in++, kg, kb);
+        return;
+    }
+    if (((uintptr_t)out & 2) && n > 0)
+    {
+        *out++ = night_px(*in++, kg, kb);
+        n--;
+    }
+    lcd_night_words((uint32_t *)out, (const uint32_t *)in, n >> 1,
+                    kg | kb << 16);
+    if (n & 1)
+        out[n - 1] = night_px(in[n - 1], kg, kb);
+}
 #endif
+
+/* the copy of n pixels of the frame buffer for the panel */
+static inline void lcd_copy_px(uint16_t *out, const fb_data *in, int n)
+{
+#ifdef IPOD_6G
+    if (night_on)
+        night_copy(out, (const uint16_t *)in, n);
+    else
+#endif
+        memcpy(out, in, n * 2);
+}
 
 /* TODO: there is no info about these specific drivers,
    some useful info on similar HW such as ILI9320, ILI9326, ILI9340 and */
@@ -433,7 +514,7 @@ void lcd_update_rect(int x, int y, int width, int height)
     mutex_lock(&lcd_mutex);
     if (lcd_ispowered
 #ifdef IPOD_6G
-        && !lcd_hold_frame
+        && !lcd_hold_frame && !lcd_is_frozen()
 #endif
        )
     {
@@ -450,11 +531,11 @@ void lcd_update_rect(int x, int y, int width, int height)
         /* Copy display bitmap to hardware */
         if (LCD_WIDTH == width) {
             /* Write all lines at once */
-            memcpy(out, p, pixels * 2);
+            lcd_copy_px(out, p, pixels);
         } else {
             do {
                 /* Write a single line */
-                memcpy(out, p, width * 2);
+                lcd_copy_px(out, p, width);
                 p += LCD_WIDTH;
                 out += width;
             } while (--height);
@@ -513,7 +594,7 @@ void lcd_blit_yuv(unsigned char * const src[3],
     mutex_lock(&lcd_mutex);
     if (lcd_ispowered
 #ifdef IPOD_6G
-        && !lcd_hold_frame
+        && !lcd_hold_frame && !lcd_is_frozen()
 #endif
        )
     {
@@ -538,6 +619,10 @@ void lcd_blit_yuv(unsigned char * const src[3],
             yuv_src[2] += stride >> 1;
             out += width << 1;
         } while (--height);
+#ifdef IPOD_6G
+        if (night_on)               /* video in night mode: in place */
+            night_copy(lcd_dblbuf[0], lcd_dblbuf[0], pixels);
+#endif
 
 #if defined(HAVE_COMPOSITE_VIDEO_OUT) && !defined(BOOTLOADER)
         if (!videoout_yuv_mirrored)

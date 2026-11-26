@@ -23,6 +23,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from tools import raster as R  # noqa: E402
+import design as D  # noqa: E402
 from build_side_reflections import PKG, SRC, SIDE_X, dither565, write_bmp24  # noqa: E402
 
 SIZE = 88                        # like the USB logo
@@ -41,7 +42,7 @@ def area_weights(n_in, n_out):
 
 
 def main():
-    src = np.asarray(Image.open(os.path.join(SRC, 'glossyslate_logo.png')).convert('RGBA'), dtype=np.float64)
+    src = np.asarray(Image.open(D.src('sources', 'glossyslate_logo.png')).convert('RGBA'), dtype=np.float64)
     alpha = src[..., 3] / 255.0
     pre = src[..., :3] * alpha[..., None]
     wy = area_weights(src.shape[0], SIZE)

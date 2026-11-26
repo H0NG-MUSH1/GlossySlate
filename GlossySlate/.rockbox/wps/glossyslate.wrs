@@ -1,4 +1,4 @@
-#  Glossy Slate 1.0 for Rockbox - recording screen (.wrs)
+#  Glossy Slate 1.1 for Rockbox - recording screen (.wrs)
 #  made by tools/build_recording.py
 %wd
 %Fl(2,16-GlossySlate-Bold13.fnt,160)
@@ -13,7 +13,7 @@
 %xl(Charge,status_charge.bmp,0,0,12)
 %xl(Charged,status_charged.bmp,0,0)
 %xl(Lock,status_lock.bmp,0,0)
-%xl(RecDot,rec_dot.bmp,0,0)
+%xl(RecDot,rec_dot.bmp,0,0,2)
 %xl(RecTrack,rec_track.bmp,0,0)
 #--- settings list of the recording screen ---#
 %Vi(-,0,47,160,193,-)
@@ -33,8 +33,8 @@
 %s%al%Sx(Recording)
 %V(102,4,10,12,-)
 %?mh<%xd(Lock)>
-%V(115,6,8,8,-)
-%?Rr<%xd(RecDot)>
+%V(115,6,8,9,-)
+%?Rr<%xd(RecDot,1)>
 %V(128,4,26,13,-)
 %?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>
 #--- peak meters ---#
@@ -51,8 +51,8 @@
 %s%ac%Ri
 %V(201,79,78,113,7)%Vf(dfe6f3)
 %al
-%V(208,190,8,8,-)
-%?Rr<%xd(RecDot)>
+%V(208,190,8,9,-)
+%?Rr<%xd(RecDot,2)>
 %V(220,186,92,16,2)%Vf(ffffff)
 %al%Rh:%Rn:%Rs
 %V(165,203,150,16,2)%Vf(ffffff)

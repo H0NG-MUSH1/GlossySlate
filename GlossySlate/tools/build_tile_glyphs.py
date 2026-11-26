@@ -8,7 +8,8 @@ of "Sound Settings"/"Volume", the playlist note redrawn after the owner's
 icon (17 November 2026; playlist.png is that glyph of the designer's font)
 and the 49 motifs of the RetailOS tiles for the settings in
 SETTINGS-WITHOUT-TILE.md (one motif for related settings; which setting
-shows which tile is in setting_tiles() of build_skin.py). This script puts
+shows which tile is in setting_tiles() of build_skin.py), and the moon of
+the night mode (build_moon_glyph.py). This script puts
 them into .rockbox/fonts/113-GlossySlate-Tiles.fnt at the code points of the
 designer's font: the speaker and the playlist note replace the canvas ones,
 the motifs follow the canvas glyphs (U+E022 on). Glyphs of the font above
@@ -83,6 +84,7 @@ TILE_GLYPHS = {
     'clip_light': 0xE050,
     'trigger': 0xE051,
     'meter': 0xE052,
+    'moon': 0xE053,               # night mode (fork), build_moon_glyph.py
 }
 
 

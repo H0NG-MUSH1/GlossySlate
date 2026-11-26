@@ -256,6 +256,12 @@ rb.system.global_settings = {
 	list_secondary_font_file = "0x7d8, 33, str",
 	popup_font_file = "0x7f9, 33, str",
 	popup_hint_font_file = "0x81a, 33, str",
+	night_mode = "0x83b, 1, b",
+	night_mode_schedule = "0x83c, 1, b",
+	night_mode_start = "0x840, 4, i",
+	night_mode_end = "0x844, 4, i",
+	night_mode_warmth = "0x848, 4, i",
+	back_button = "0x84c, 4, i",
 }
 
 rb.system.replaygain_settings = {

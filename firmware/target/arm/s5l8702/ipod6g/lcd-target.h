@@ -30,6 +30,19 @@
 /* Keep the last complete frame on the panel while the backlight fades. */
 void lcd_hold_frame_for_backlight(bool hold);
 
+/* Keep the picture on the panel while the frame buffer goes through
+ * intermediate states (theme_menu.c: the switch between light and dark,
+ * where the old skin's ground shows while the new one loads). Updates go
+ * only into the frame buffer; false lets them through again (the caller
+ * then sends the whole frame). max_ticks: after that the panel updates
+ * again by itself, so a missed release cannot freeze the screen. */
+void lcd_freeze(bool freeze, long max_ticks);
+
+/* Night mode (apps/night_mode.c): green and blue of every pixel sent to the
+ * panel are scaled by green/256 and blue/256; 256, 256 is off and costs
+ * nothing. Takes effect with the next update. */
+void lcd_set_night_gains(unsigned green, unsigned blue);
+
 /* define this to include support for LCD read ID command */
 // #define S5L_LCD_WITH_READID
 

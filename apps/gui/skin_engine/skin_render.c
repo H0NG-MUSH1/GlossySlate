@@ -614,9 +614,27 @@ static void do_tags_in_hidden_conditional(struct skin_element* branch,
                                 skin_backdrop_show(-1);
                             }
 
-                            gwps->display->set_viewport_ex(&skin_viewport->vp, VP_FLAG_VP_SET_CLEAN);
-                            gwps->display->clear_viewport();
-                            gwps->display->set_viewport_ex(&info->skin_vp->vp, VP_FLAG_VP_SET_CLEAN);
+#ifdef IPOD_6G
+                            /* A foreground viewport is not cleared here but
+                             * at the end of the frame (repaint after hiding),
+                             * from the finished backdrop, and on a full
+                             * update only outside the UI viewport, where the
+                             * UI does not draw itself. Cleared here, it took
+                             * the colour of a backdrop viewport hidden in the
+                             * same frame onto the screen: going from the main
+                             * menu to a full width list, white rectangles
+                             * where the sidebar's title, tile and value had
+                             * been, until the list drew (seen while the
+                             * database loads after a start). Hidden only
+                             * while repainting, nothing clears it later. */
+                            if (skin_viewport->output_to_backdrop_buffer ||
+                                repainting_after_hide)
+#endif
+                            {
+                                gwps->display->set_viewport_ex(&skin_viewport->vp, VP_FLAG_VP_SET_CLEAN);
+                                gwps->display->clear_viewport();
+                                gwps->display->set_viewport_ex(&info->skin_vp->vp, VP_FLAG_VP_SET_CLEAN);
+                            }
 
                             if (skin_viewport->output_to_backdrop_buffer)
                             {

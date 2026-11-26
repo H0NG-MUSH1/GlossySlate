@@ -11,6 +11,7 @@ simulator is not the firmware: check the result on the device.
 import argparse
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -18,12 +19,13 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from tools.skinsim import Sim  # noqa: E402
+from tools.skinsim import Sim, cfg_colours  # noqa: E402
 from tools.rblang import Language  # noqa: E402
+import design as D  # noqa: E402  (GS_MODE=dark: the dark theme)
 
 GS = os.path.dirname(HERE)
 RB = os.path.join(GS, '.rockbox')
-ASSETS = os.path.join(GS, 'firmware-assets')
+ASSETS = D.FW_DIR
 
 # Monday, 9 November 2026, 20:51
 TIME = (20, 51, 1, 9, 11, 2026)      # hour, minute, weekday (1 = Monday), day, month, year
@@ -58,6 +60,20 @@ def demo_cover(size=232):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
+def night_tint(im, warmth):
+    """the picture as the panel shows it in night mode: green and blue
+    scaled by the gains of apps/night_mode.c (night_gains[warmth / 10]), as
+    lcd-s5l8702.c does on the way to the panel"""
+    src = open(os.path.join(os.path.dirname(GS), 'apps', 'night_mode.c'), encoding='utf-8').read()
+    body = re.search(r'night_gains\[11\]\[2\] = \{(.*?)\};', src, re.S).group(1)
+    gains = [tuple(int(v) for v in m) for m in re.findall(r'\{\s*(\d+),\s*(\d+)\s*\}', body)]
+    kg, kb = gains[warmth // 10]
+    a = np.asarray(im.convert('RGB')).astype(np.int64)
+    a[..., 1] = (a[..., 1] * kg + 128) >> 8
+    a[..., 2] = (a[..., 2] * kb + 128) >> 8
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def items(names, sel, arrows=True):
     """Menu entries; an entry is a name or (name, value). Entries with a
     value switch directly (no arrow), the others open a level."""
@@ -71,9 +87,9 @@ def items(names, sel, arrows=True):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--lang', default='english', help='name of a file in apps/lang, without .lang')
-    ap.add_argument('--out', default=None, help='output folder (default GlossySlate/previews)')
+    ap.add_argument('--out', default=None, help='output folder (default GlossySlate/previews, dark: previews-dark)')
     args = ap.parse_args()
-    out_dir = args.out or os.path.join(GS, 'previews')
+    out_dir = args.out or os.path.join(GS, 'previews-dark' if D.DARK else 'previews')
     os.makedirs(out_dir, exist_ok=True)
 
     lang = Language(args.lang)
@@ -108,10 +124,11 @@ def main():
 
     art = demo_cover()
     font = '24-GlossySlate-Bold14.fnt'
-    sbs = Sim(os.path.join(RB, 'wps', 'glossyslate.sbs'), os.path.join(RB, 'wps', 'glossyslate'),
-              os.path.join(RB, 'fonts'), font, sx)
-    wps = Sim(os.path.join(RB, 'wps', 'glossyslate.wps'), os.path.join(RB, 'wps', 'glossyslate'),
-              os.path.join(RB, 'fonts'), font, sx)
+    # list colours of the firmware from the theme's cfg, the scroll knob from design.py
+    Sim.CFG = dict(Sim.CFG, knob=(tuple(int(D.hx(D.SCROLL_KNOB[0])[i:i + 2], 16) for i in (0, 2, 4)), D.SCROLL_KNOB[1]),
+                   **cfg_colours(os.path.join(RB, 'themes', D.THEME + '.cfg')))
+    sbs = Sim(os.path.join(RB, 'wps', D.THEME + '.sbs'), D.WPS_DIR, os.path.join(RB, 'fonts'), font, sx)
+    wps = Sim(os.path.join(RB, 'wps', D.THEME + '.wps'), D.WPS_DIR, os.path.join(RB, 'fonts'), font, sx)
     shots = []
 
     def shot(name, sim, state, entries=None):
@@ -143,8 +160,14 @@ def main():
     shot('settings_repeat', sbs, st(cs=6, Lt=playback, LT=repeat, LV=tr('All'), mm=1), items(play, repeat))
     shot('settings_shuffle', sbs, st(cs=6, Lt=playback, LT=shuffle, LV=tr('On')), items(play, shuffle))
     corners, second, keylock = tr('Album Art Corners'), tr('Second Line in Player'), tr('Key Lock')
-    theme = [tr('Browse Theme Files'), corners, (second, tr('Album and Artist')), (tr('Scroll Bar'), tr('Right')),
-             keylock, tr('Colours')]
+    appearance = tr('Appearance')
+    theme = [appearance, tr('Browse Theme Files'), corners, (second, tr('Album and Artist')),
+             (tr('Scroll Bar'), tr('Right')), keylock, tr('Colours')]
+    # Appearance (fork, Theme Settings): light or dark, the option of this theme checked
+    looks = [tr('Light'), tr('Dark')]
+    look = looks[1 if D.DARK else 0]
+    shot('settings_appearance', sbs, st(cs=6, Lt=theme_s, LT=appearance), items(theme, appearance))
+    shot('option_appearance', sbs, st(cs=12, Lt=appearance, LT=look), items(looks, look, False))
     shot('settings_second_line', sbs, st(cs=6, Lt=theme_s, LT=second, LV=tr('Album and Artist')), items(theme, second))
     shot('settings_corners_rounded', sbs, st(cs=6, Lt=theme_s, LT=corners), items(theme, corners))
     shot('settings_corners_square', sbs, st(cs=6, Lt=theme_s, LT=corners, settings={'volume display': 'numeric'}), items(theme, corners))
@@ -156,6 +179,29 @@ def main():
     lockscr, normal = tr('Lock Screen'), tr('Normal')
     shot('option_key_lock_screen', sbs, st(cs=12, Lt=keylock, LT=lockscr), items([lockscr, normal], lockscr, False))
     shot('option_key_lock_normal', sbs, st(cs=12, Lt=keylock, LT=normal), items([lockscr, normal], normal, False))
+
+    # ---- night mode (fork, LCD Settings > Night Mode): on by schedule
+    # 22:00-07:00, warmth 50 %; the warmth page shows the picture as the
+    # panel does (night_tint(), the firmware's gains)
+    night, sched, start, end, warmth = (tr('Night Mode'), tr('Scheduled'), tr('Start Time'), tr('End Time'),
+                                        tr('Warmth'))
+    nv = {'night mode': tr('On'), 'night mode schedule': tr('Yes'), 'night mode start': '22:00',
+          'night mode end': '07:00', 'night mode warmth': '50 %'}
+    nst = lambda **kw: dict(st(**kw), setting_values=dict(base['setting_values'], **nv))
+    lcd = [tr('Backlight'), tr('Backlight on Lock'), (tr('Caption Backlight'), tr('Off')),
+           tr('Backlight Exemptions'), tr('Brightness'), night]
+    shot('display_night_mode', sbs, nst(cs=6, Lt=tr('LCD Settings'), LT=night), items(lcd, night))
+    nmenu = [(night, tr('On')), (sched, tr('Yes')), start, end, warmth]
+    shot('night_mode_start', sbs, nst(cs=6, Lt=night, LT=start), items(nmenu, start))
+    pct = ['%d %%' % p for p in range(10, 101, 10)]
+    # ---- back button (fork, General Settings > System): Original
+    back, orig = tr('Back Button'), tr('Original')
+    bst = lambda **kw: dict(st(**kw), setting_values=dict(base['setting_values'], **{'back button': orig}))
+    sysset = [tr('Battery'), tr('Disk'), tr('Limits'), tr('Volume Adjustment Mode'), back, tr('Keyclick'), tr('USB')]
+    shot('settings_back_button', sbs, bst(cs=6, Lt=tr('System'), LT=back), items(sysset, back))
+    shot('option_back_button', sbs, bst(cs=12, Lt=back, LT=orig), items(['Rockbox', orig], orig, False))   # LANG_BACK_BUTTON_ROCKBOX, the same in every language
+    shots.append(('option_night_mode_warmth',
+                  night_tint(sbs.render(nst(cs=12, Lt=warmth, LT='50 %'), items(pct, '50 %', False), art), 50)))
 
     # ---- system (%cs 16): logo tile, name and theme version
     sysmenu = [tr(n) for n in ('Rockbox Info', 'Credits', 'Running Time', 'Legal Notices', 'Debug (Keep Out!)')]

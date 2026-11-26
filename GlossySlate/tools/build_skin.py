@@ -16,10 +16,10 @@ import build_quickmenu as QM  # status icons and quick menu (pure Python)
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.join(HERE, 'out', 'GlossySlate', '.rockbox')
 FM = json.load(open(os.path.join(HERE, 'cache', 'fontmap.json')))['tiles']
-BANDS = json.load(open(os.path.join(HERE, 'cache', 'field_bands.json')))
-MAN = json.load(open(os.path.join(HERE, 'cache', 'manifest.json')))
+BANDS = json.load(open(os.path.join(D.CACHE, 'field_bands.json')))
+MAN = json.load(open(os.path.join(D.CACHE, 'manifest.json')))
 FX = MAN['cover_fx']
-VERSION = '1.0'
+VERSION = '1.1'
 
 from build_tile_glyphs import TILE_GLYPHS  # glyphs delivered as pictures
 
@@ -113,7 +113,7 @@ def any_of(tag, texts):
 
 # ---------------------------------------------------------------- status bar
 # status bar (design 1.4): 21 px white -> grey, then a 1 px dark line
-STATUS_DR = ['%%dr(0,0,%d,21,ffffff,979797)', '%%dr(0,21,%d,1,1e1e1e)']
+STATUS_DR = ['%%%%dr(0,0,%%d,21,%s,%s)' % tuple(D.hx(c) for c in D.STATUS_GRAD), '%%%%dr(0,21,%%d,1,%s)' % D.hx(D.LINE)]
 # USB mode: black bar like RetailOS (values from the template)
 STATUS_DR_DARK = ['%%%%dr(0,0,%%d,21,%s,%s)' % (D.STATUS_DARK[0][1:].lower(), D.STATUS_DARK[1][1:].lower()),
                   '%%%%dr(0,21,%%d,1,%s)' % D.STATUS_DARK_LINE[1:].lower()]
@@ -133,17 +133,21 @@ def status_icons(w, white=False, show_play=True, dark=False):
     if not dark:
         L += ['%%Vl(Bat%s,%d,4,26,13,-)' % (s, w - 32),
               '%?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>']
+    # centres at y 10.5 like the battery (build_quickmenu.status_icons()):
+    # play 9 x 11 at y 5, lock 10 x 12 at y 4, loading symbol 14 x 15 at
+    # y 3; 4 px apart, so with the play symbol (9 wide) the lock and the
+    # loading symbol sit 1 px further left than without it
     if show_play:
-        L += ['%%Vl(Ply%s,%d,5,8,10,-)' % (s, w - 44),
+        L += ['%%Vl(Ply%s,%d,5,9,11,-)' % (s, w - 45),
               # stop, play, pause, fast forward, rewind, then recording and radio
               '%?mp<|%xd(Play,1)|%xd(Play,2)|%xd(Play,3)|%xd(Play,4)|%xd(Play,1)|%xd(Play,2)|%xd(Play,1)|%xd(Play,2)>']
     lock = 'LockW' if (white or dark) else 'Lock'
-    L += ['%%Vl(LkA%s,%d,4,10,12,-)%%xd(%s)' % (s, w - 58, lock),
+    L += ['%%Vl(LkA%s,%d,4,10,12,-)%%xd(%s)' % (s, w - 59, lock),
           '%%Vl(LkB%s,%d,4,10,12,-)%%xd(%s)' % (s, w - 46, lock)]
     spin = 'SpinK' if dark else 'Spin'
     anim = ';'.join('%%t(0.1)%%xd(%s,%d)' % (spin, i) for i in range(1, 13))
-    for k, x in (('A', w - 76), ('B', w - 62), ('C', w - 64), ('D', w - 50)):
-        L += ['%%Vl(Sp%s%s,%d,4,14,14,-)' % (k, s, x), anim]
+    for k, x in (('A', w - 77), ('B', w - 63), ('C', w - 64), ('D', w - 50)):
+        L += ['%%Vl(Sp%s%s,%d,3,14,15,-)' % (k, s, x), anim]
     return L
 
 
@@ -160,7 +164,7 @@ def status_logic(w, white=False, show_play=True, dark=False):
 def title_vp(label, w, text):
     # 13 px bold, CSS top 0 / line-height 21 -> baseline at y 15; the 16 px
     # font has its baseline at row 12, so the viewport starts at y 3
-    return ['%%Vl(%s,8,3,%d,16,%d)%%Vf(14171c)' % (label, w, B13), '%s%al' + text]
+    return ['%%Vl(%s,8,3,%d,16,%d)%%Vf(%s)' % (label, w, B13, D.hx(D.TEXT_STATUS)), '%s%al' + text]
 
 
 # ---------------------------------------------------------------- shared art
@@ -176,16 +180,18 @@ def lock_screen(prefix):
     # the clock box is drawn into the field: as its own %VB viewport its
     # clear covered the blue field and the rounded corners turned white
     L = field_bg(prefix + 'Field') + ['%xd(LockBox)']
-    L += ['%%Vl(%sTop,10,6,10,12,-)%%xd(LockW)' % prefix]
+    # lock and battery stand for the status bar here: the same centre
+    # (y 10.5, build_quickmenu.status_icons()), so the lock at y 4 as well
+    L += ['%%Vl(%sTop,10,4,10,12,-)%%xd(LockW)' % prefix]
     L += ['%%Vl(%sTop,288,4,26,13,-)' % prefix,
           '%?bp<%?bc<%xd(Charge,%bl)|%xd(Charged)>|%xd(Batt,%bl)>']
-    L += ['%%Vl(%sTop,10,23,300,20,%d)%%Vf(ffffff)' % (prefix, B17),
+    L += ['%%Vl(%sTop,10,23,300,20,%d)%%Vf(%s)' % (prefix, B17, D.hx(D.ON_BLUE)),
           '%ac' + DATE_LONG]
-    L += ['%%Vl(%sTop,60,72,200,70,%d)%%Vf(dfe6f3)' % (prefix, CLOCK),
+    L += ['%%Vl(%sTop,60,72,200,70,%d)%%Vf(%s)' % (prefix, CLOCK, D.hx(D.SYMBOL)),
           '%ac%?cf<%cH:%cM|%cl:%cM>']
-    L += ['%%Vl(%sTrack,10,190,300,16,%d)%%Vf(ffffff)' % (prefix, B13),
+    L += ['%%Vl(%sTrack,10,190,300,16,%d)%%Vf(%s)' % (prefix, B13, D.hx(D.ON_BLUE)),
           '%s%ac%?mp<|► |||>%?it<%it|%fn>',
-          '%%Vl(%sTrack,10,208,300,14,%d)%%Vf(dce6f2)' % (prefix, B11),
+          '%%Vl(%sTrack,10,208,300,14,%d)%%Vf(%s)' % (prefix, B11, D.hx(D.SUBLINE)),
           SECOND_LINE]
     return L
 
@@ -283,6 +289,7 @@ SUBMENU_TILES = [
     ('LCD Settings', 'timer'),
     ('Backlight Exemptions', 'timer'),
     ('Display', 'sun'),
+    ('Night Mode', 'moon'),
     ('Scrolling', 'sun'),
     ('Peak Meter', 'meter'),
     ('System', 'ipod'),
@@ -341,6 +348,13 @@ def setting_tiles(tag, opt=False):
         ([sx('Scroll Bar')], scroll, '%Sv(scrollbar)'),
         ([sx('Album Art')], G('art_round'), ''),
         ([sx('Display'), sx('LCD Settings')], G('sun'), ''),
+        # night mode (fork, Display > Night Mode): its entries and option
+        # pages show the moon, the value as the option list shows it
+        ([sx('Night Mode')], G('moon'), '%Sv(night mode)'),
+        ([sx('Scheduled')], G('moon'), '%Sv(night mode schedule)'),
+        ([sx('Start Time')], G('moon'), '%Sv(night mode start)'),
+        ([sx('End Time')], G('moon'), '%Sv(night mode end)'),
+        ([sx('Warmth')], G('moon'), '%Sv(night mode warmth)'),
         # RetailOS tiles of the settings without a tile of their own
         # (SETTINGS-WITHOUT-TILE.md, T001-T224; one motif for related settings,
         # sub menus show the tile of the entry that opens them). '%LV': the
@@ -381,6 +395,8 @@ def setting_tiles(tag, opt=False):
         ([sx('Playlists'), sx('Sort Playlists'), sx('Playlist Viewer Settings'), sx('Recursively Insert Directories'), sx('Current Playlist'), sx('Show Icons'), sx('Show Indices'), sx('Track Display'), sx('Warn When Erasing Dynamic Playlist'), sx('Keep Current Track When Replacing Playlist'), sx('Show Shuffled Adding Options'), sx('Show Queue Options')], G('playlist'), '%LV'),
         ([sx('File View'), sx('Sort Case Sensitive'), sx('Sort Directories'), sx('Sort Files'), sx('Interpret numbers when sorting'), sx('Show Files'), sx('Show Filename Extensions'), sx('Follow Playlist'), sx('Show Path'), sx('Always remember last folder'), sx('Start File Browser at /'), sx('File Browser Hotkey')], G('folder'), '%LV'),
         ([sx('System'), sx('Battery'), sx('Disk'), sx('Limits'), sx('Volume Adjustment Mode'), sx('Number of Volume Steps'), sx('Use Shortcuts Menu Instead of Quick Screen'), sx('Use Morse Code Input'), sx('Car Adapter Mode'), sx('Serial Bitrate'), sx('Accessory Power Supply'), sx('Line Out'), sx('Keyclick'), sx('USB'), sx('Battery Capacity'), sx('Charge During USB Connection'), sx('Disk Spindown'), sx('Directory Cache'), sx('Max Entries in File Browser'), sx('Max Playlist Size'), sx('Glyphs To Cache'), sx('Delay Before Resume'), sx('Headphone Keyclick'), sx('Speaker Keyclick'), sx('Keyclick Repeats'), sx('USB HID'), sx('USB Keypad Mode'), sx('USB-DAC'), sx('USB Mode')], G('ipod'), '%LV'),
+        # fork, General Settings > System: Rockbox or Original
+        ([sx('Back Button')], G('ipod'), '%Sv(back button)'),
         ([sx('Startup/Shutdown'), sx('Show Shutdown Message'), sx('Start Screen'), sx('Idle Poweroff'), sx('Default Sleep Timer Duration'), sx('Start Sleep Timer on Boot'), sx('Restart Sleep Timer on Keypress'), sx('Clear settings when hold switch is on during startup')], G('power'), '%LV'),
         ([sx('Automatic Resume'), sx('Automatic Track Change Only')], G('resume'), '%LV'),
         ([sx('Language')], G('globe'), '%LV'),
@@ -390,6 +406,9 @@ def setting_tiles(tag, opt=False):
         ([sx('Peak Meter'), sx('Peak Release'), sx('Peak Hold Time'), sx('Clip Hold Time'), sx('Clip Counter'), sx('Scale'), sx('Minimum of Range'), sx('Maximum of Range')], G('meter'), '%LV'),
         ([sx('Bookmark on Stop'), sx('Update on Stop'), sx('Load Last Bookmark'), sx('Maintain a List of Recent Bookmarks?')], G('bookmark'), '%LV'),
         ([sx('Voice Menus'), sx('Voice Directories'), sx('Use Directory .talk Clips'), sx('Voice Filenames'), sx('Use File .talk Clips'), sx('Say File Type'), sx('Announce Battery Level'), sx('Voice Prompt Volume')], G('voice'), '%LV'),
+        # light or dark (3.5, fork: Theme Settings > Appearance): every
+        # theme has its own skin, so the value is the one of this theme
+        ([sx('Appearance')], G('palette'), sx('Dark') if D.DARK else sx('Light')),
         ([sx('Browse Theme Files')], G('brush'), '%LV'),
         ([sx('Font')], G('font'), '%LV'),
         ([sx('Recording Screen')], G('rec_screen'), '%LV'),
@@ -421,9 +440,9 @@ def setting_tiles(tag, opt=False):
 def tile_block(label, title, glyph, value):
     """Sidebar tile: frame in the backdrop, symbol as a glyph of the tile
     font, title 17 px bold (CSS top 18 / lh 18), value 13 px bold (top 202)."""
-    return ['%%Vl(%s,201,79,78,113,%d)%%Vf(dfe6f3)' % (label, TILES), '%al' + glyph,
-            '%%Vl(%s,165,17,150,20,%d)%%Vf(ffffff)' % (label, B17), '%s%ac' + title,
-            '%%Vl(%s,165,202,150,16,%d)%%Vf(ffffff)' % (label, B13), '%s%ac' + value]
+    return ['%%Vl(%s,201,79,78,113,%d)%%Vf(%s)' % (label, TILES, D.hx(D.SYMBOL)), '%al' + glyph,
+            '%%Vl(%s,165,17,150,20,%d)%%Vf(%s)' % (label, B17, D.hx(D.ON_BLUE)), '%s%ac' + title,
+            '%%Vl(%s,165,202,150,16,%d)%%Vf(%s)' % (label, B13, D.hx(D.ON_BLUE)), '%s%ac' + value]
 
 
 # ---------------------------------------------------------------- SBS
@@ -523,7 +542,7 @@ def build_sbs():
     # copy of the screen when the skin loads, and firmware lists clear their
     # area with that buffer; without a base the old screen shows through.
     L += ['%s' % '# white base of the backdrop layer: the lists clear their area with it',
-          '%%V(0,0,320,240,%d)%%VB' % DOT, '%dr(0,0,320,240,ffffff)']
+          '%%V(0,0,320,240,%d)%%VB' % DOT, '%%dr(0,0,320,240,%s)' % D.hx(D.BG)]
     L += QM.quickmenu_backdrop()
     # USB field first: the status bar of the USB screen is drawn over it
     L += field_bg('UsbField')
@@ -553,7 +572,7 @@ def build_sbs():
     L += ['#--- list rows of the option pages ---#',
           '%%Vl(OptRow,0,0,8,24,%d)' % UI, SEL,
           '%%Vl(OptRow,140,0,20,24,%d)' % UI, SEL + '%?Lc<%xd(Check)>',
-          '%%Vl(OptRow,8,0,132,24,%d)%%Vf(0d0f13)' % UI, SEL + '%s%LT']
+          '%%Vl(OptRow,8,0,132,24,%d)%%Vf(%s)' % (UI, D.hx(D.TEXT)), SEL + '%s%LT']
 
     # ------------- status bar text + icons -------------
     L += ['#--- status bar ---#']
@@ -575,18 +594,18 @@ def build_sbs():
     hands = '%?cl<' + '|'.join(
         '%?cM<' + '|'.join(chr(0xE001 + (k % 12) * 60 + m) for m in list(range(1, 60)) + [0]) + '>'
         for k in range(1, 13)) + '>'
-    L += ['%%Vl(Home,198,66,84,84,%d)%%Vf(14161b)' % HANDS, '%al' + hands,
+    L += ['%%Vl(Home,198,66,84,84,%d)%%Vf(%s)' % (HANDS, D.hx(D.CLOCK_HANDS)), '%al' + hands,
           '%Vl(Home,237,105,6,6,-)%xd(ClockDot)',
-          '%%Vl(Home,165,184,150,14,%d)%%Vf(dce6f2)' % B11, '%ac' + DATE_WEEKDAY,
-          '%%Vl(Home,165,201,150,20,%d)%%Vf(ffffff)' % B17, '%ac' + DATE_SHORT]
+          '%%Vl(Home,165,184,150,14,%d)%%Vf(%s)' % (B11, D.hx(D.SUBLINE)), '%ac' + DATE_WEEKDAY,
+          '%%Vl(Home,165,201,150,20,%d)%%Vf(%s)' % (B17, D.hx(D.ON_BLUE)), '%ac' + DATE_SHORT]
     L += ['#--- main menu: now playing (cover 100 px) ---#',
           # cover 100 at 190,36, turned 24 deg like the playing screen
           # (perspective 420), reflection 36 px at 60 % on blue: 100 x 142 from y 33
           '%Vl(Cover,189,33,102,142,-)',
           '%%?%s<%%Cd(24,420,36,60,%d)|%%Cd(24,420,36,60,0)>%%?C<|%%?%s<%%xd(Cover100,1)|%%xd(Cover100,2)>>'
           % (ART_ROUND, D.COVER_RADIUS, ART_ROUND),
-          '%%Vl(CoverText,168,185,144,16,%d)%%Vf(ffffff)' % B13, '%s%ac%?it<%it|%fn>',
-          '%%Vl(CoverText,168,203,144,14,%d)%%Vf(dce6f2)' % B11, SECOND_LINE]
+          '%%Vl(CoverText,168,185,144,16,%d)%%Vf(%s)' % (B13, D.hx(D.ON_BLUE)), '%s%ac%?it<%it|%fn>',
+          '%%Vl(CoverText,168,203,144,14,%d)%%Vf(%s)' % (B11, D.hx(D.SUBLINE)), SECOND_LINE]
     L += ['#--- main menu: tiles ---#']
     glyph = select([(t, G(n) if n else '') for t, n, v in MAIN_TILES], '%LT', G('gear'))
     value = select([(t, v) for t, n, v in MAIN_TILES], '%LT', '')
@@ -597,9 +616,9 @@ def build_sbs():
     g, v = setting_tiles('%LT')
     L += tile_block('TileSet', '%LT', g, v)
     L += ['%%Vl(Cal,190,77,100,16,%d)%%Vf(ffffff)' % B13, '%ac' + DATE_MONTH,
-          '%%Vl(Cal,190,107,100,46,%d)%%Vf(0e1016)' % DAY, '%ac%cd',
-          '%%Vl(Cal,165,17,150,20,%d)%%Vf(ffffff)' % B17, '%s%ac%LT',
-          '%%Vl(Cal,165,207,150,20,%d)%%Vf(ffffff)' % B17, '%ac' + DATE_SHORT]
+          '%%Vl(Cal,190,107,100,46,%d)%%Vf(%s)' % (DAY, D.hx(D.CAL_DAY)), '%ac%cd',
+          '%%Vl(Cal,165,17,150,20,%d)%%Vf(%s)' % (B17, D.hx(D.ON_BLUE)), '%s%ac%LT',
+          '%%Vl(Cal,165,207,150,20,%d)%%Vf(%s)' % (B17, D.hx(D.ON_BLUE)), '%ac' + DATE_SHORT]
     L += ['#--- album art corners: default cover as preview ---#']
     L += tile_block('TileArt', '%LT', '', '%%?if(%%St(volume display),=,graphic)<%s|%s>' % (sx('Rounded'), sx('Square')))[2:]
     L += tile_block('TileArtOpt', '%Lt', '', '%LT')[2:]
@@ -613,8 +632,8 @@ def build_sbs():
     # the logo tile lies in the backdrop (SideSys, 88 px at 196,51), the name
     # 17 px bold and the version 13 px bold in a lighter blue below it
     L += ['#--- System: logo tile in the backdrop (SideSys), name and version below it ---#',
-          '%%Vl(TileSys,165,151,150,20,%d)%%Vf(ffffff)' % B17, '%s%acGlossy Slate',
-          '%%Vl(TileSys,165,173,150,16,%d)%%Vf(dce6f2)' % B13, '%s%ac' + sx('Version') + ' ' + VERSION]
+          '%%Vl(TileSys,165,151,150,20,%d)%%Vf(%s)' % (B17, D.hx(D.ON_BLUE)), '%s%acGlossy Slate',
+          '%%Vl(TileSys,165,173,150,16,%d)%%Vf(%s)' % (B13, D.hx(D.SUBLINE)), '%s%ac' + sx('Version') + ' ' + VERSION]
 
     # ------------- USB -------------
     # logo 88 px at 116,64 like the tile before, the bitmap has room for the shadow
@@ -622,15 +641,15 @@ def build_sbs():
     def logo_vp(label, frame):
         return '%%Vl(%s,%d,%d,%d,%d,-)%%xd(UsbLogo,%d)' % (label, 116 - pl, 64 - pt, pl + 88 + pr, pt + 88 + pb, frame)
     L += ['#--- USB mode: connected (%cs = 21) ---#',
-          '%%Vl(Usb,10,35,300,20,%d)%%Vf(ffffff)' % B17, '%ac' + sx('Connected'),
+          '%%Vl(Usb,10,35,300,20,%d)%%Vf(%s)' % (B17, D.hx(D.ON_BLUE)), '%ac' + sx('Connected'),
           logo_vp('Usb', 1),
-          '%%Vl(Usb,10,190,300,16,%d)%%Vf(ffffff)' % B13, '%ac' + sx('Do not disconnect.'),
-          '%%Vl(Usb,10,208,300,14,%d)%%Vf(dce6f2)' % B11, '%ac' + sx('Eject on the computer before disconnecting.')]
+          '%%Vl(Usb,10,190,300,16,%d)%%Vf(%s)' % (B13, D.hx(D.ON_BLUE)), '%ac' + sx('Do not disconnect.'),
+          '%%Vl(Usb,10,208,300,14,%d)%%Vf(%s)' % (B11, D.hx(D.SUBLINE)), '%ac' + sx('Eject on the computer before disconnecting.')]
     L += ['#--- USB mode: ejected by the computer (%cs = 22) ---#',
-          '%%Vl(UsbAus,10,35,300,20,%d)%%Vf(ffffff)' % B17, '%ac' + sx('Ejected'),
+          '%%Vl(UsbAus,10,35,300,20,%d)%%Vf(%s)' % (B17, D.hx(D.ON_BLUE)), '%ac' + sx('Ejected'),
           logo_vp('UsbAus', 2),
-          '%%Vl(UsbAus,10,190,300,16,%d)%%Vf(ffffff)' % B13, '%ac' + sx('The cable can now be disconnected.'),
-          '%%Vl(UsbAus,10,208,300,14,%d)%%Vf(dce6f2)' % B11, '%ac' + sx('Rockbox is ready again after disconnecting.')]
+          '%%Vl(UsbAus,10,190,300,16,%d)%%Vf(%s)' % (B13, D.hx(D.ON_BLUE)), '%ac' + sx('The cable can now be disconnected.'),
+          '%%Vl(UsbAus,10,208,300,14,%d)%%Vf(%s)' % (B11, D.hx(D.SUBLINE)), '%ac' + sx('Rockbox is ready again after disconnecting.')]
     L += ['#--- quick menu (%cs = 10) ---#'] + QM.quickmenu_viewports()
     return '\n'.join(L) + '\n'
 
@@ -640,7 +659,7 @@ def wps_bg_strip(label, kind):
     """Strip y 196..235 of the WPS page with its gradient, plus the track."""
     L = ['%%Vl(%s,0,196,320,44,%d)%%VB' % (label, DOT),
          # page gradient #FFFFFF (58 %) -> #EBEEF2 (100 %), rows 196..239
-         '%dr(0,0,320,44,f4f6f8,ebeef2)']
+         '%%dr(0,0,320,44,%s,%s)' % tuple(D.hx(c) for c in D.WPS_STRIP)]
     if kind == 'prog':
         L += ['%xd(Track)']
     else:
@@ -677,14 +696,15 @@ def build_wps():
     L += ['#--- backdrop layer ---#',
           '%%Vl(PageBg,0,0,320,196,%d)%%VB' % DOT,
           ] + [d % 320 for d in STATUS_DR] + [
-          '%dr(0,22,320,117,ffffff)', '%dr(0,139,320,57,ffffff,f4f6f8)',
+          ] + [('%%dr(0,%d,320,%d,%s)' % (y, n, D.hx(c0)) if c0 == c1 else '%%dr(0,%d,320,%d,%s,%s)' % (y, n, D.hx(c0), D.hx(c1)))
+               for y, n, c0, c1 in D.WPS_GROUND] + [
           '%xd(PillC)%xd(PillR)']
     # pills sit at x 144 / 192, y 120 -> relative to PageBg
     L[-1] = '%%Vl(PageBg,144,120,104,14,%d)%%VB%%xd(PillC)%%xd(PillR)' % DOT
     L += wps_bg_strip('ProgBg', 'prog') + wps_bg_strip('VolBg', 'vol')
     L += lock_screen('Lk')
     L += ['#--- status bar ---#']
-    L += ['%%Vl(Player,8,3,232,16,%d)%%Vf(14171c)' % B13, '%al' + sx('Now playing')]   # like title_vp
+    L += ['%%Vl(Player,8,3,232,16,%d)%%Vf(%s)' % (B13, D.hx(D.TEXT_STATUS)), '%al' + sx('Now playing')]   # like title_vp
     L += status_icons(320)
     # cover 116 at 14,39, tilted 24 deg (perspective 420) with a 36 px
     # reflection at 34 %: the image is 116 x 160 from y 35 (13 px under the
@@ -696,41 +716,41 @@ def build_wps():
           '%%?%s<%%Cd(24,420,36,34,%d)|%%Cd(24,420,36,34,0)>%%?C<|%%?%s<%%xd(Cover116,1)|%%xd(Cover116,2)>>'
           % (ART_ROUND, D.COVER_RADIUS, ART_ROUND)]
     L += ['#--- track info ---#',
-          '%%Vl(Player,144,36,164,14,%d)%%Vf(5b6371)' % B11, '%pp %Sx(of) %pe',
-          '%%Vl(Player,144,56,164,20,%d)%%Vf(0d0f13)' % B17, '%s%?it<%it|%fn>',
-          '%%Vl(Player,144,79,164,16,%d)%%Vf(2e3644)' % B13, '%s%?ia<%ia|%d(1)>',
-          '%%Vl(Player,144,98,164,16,%d)%%Vf(5b6371)' % R13, '%s%?id<%id|%d(2)>',
-          '%%Vl(Player,144,120,44,14,%d)%%Vf(3b4350)' % B11, '%ac%fc',
-          '%%Vl(Player,192,120,56,14,%d)%%Vf(3b4350)' % B11, '%ac%fk kHz']
+          '%%Vl(Player,144,36,164,14,%d)%%Vf(%s)' % (B11, D.hx(D.SECONDARY)), '%pp %Sx(of) %pe',
+          '%%Vl(Player,144,56,164,20,%d)%%Vf(%s)' % (B17, D.hx(D.WPS_TITLE)), '%s%?it<%it|%fn>',
+          '%%Vl(Player,144,79,164,16,%d)%%Vf(%s)' % (B13, D.hx(D.WPS_ARTIST)), '%s%?ia<%ia|%d(1)>',
+          '%%Vl(Player,144,98,164,16,%d)%%Vf(%s)' % (R13, D.hx(D.WPS_ALBUM)), '%s%?id<%id|%d(2)>',
+          '%%Vl(Player,144,120,44,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fc',
+          '%%Vl(Player,192,120,56,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fk kHz']
     L += ['#--- progress ---#',
           '%Vl(Prog,14,200,5,9,-)%xd(FillL)',
           '%Vl(Prog,19,200,287,9,-)', '%pb(0,0,287,9,wps_fill_r.bmp,slider,Cap)',
-          '%%Vl(Prog,14,214,80,16,%d)%%Vf(2e3644)' % B12, '%al%pc',
-          '%%Vl(Prog,226,214,80,16,%d)%%Vf(2e3644)' % B12, '%ar−%pr',
+          '%%Vl(Prog,14,214,80,16,%d)%%Vf(%s)' % (B12, D.hx(D.WPS_TIME)), '%al%pc',
+          '%%Vl(Prog,226,214,80,16,%d)%%Vf(%s)' % (B12, D.hx(D.WPS_TIME)), '%ar−%pr',
           '%Vl(Prog,142,217,36,10,-)%xd(WShuf,%ps)%xd(WRep,%mm)']
     L += ['#--- volume (while changing) ---#',
           '%Vl(Vol,34,200,5,9,-)%xd(VFillL)',
           '%Vl(Vol,39,200,247,9,-)', '%pv(0,0,247,9,wps_vfill_r.bmp,slider,Cap)',
-          '%%Vl(Vol,14,214,292,16,%d)%%Vf(2e3644)' % B12, '%ac%pv dB']
+          '%%Vl(Vol,14,214,292,16,%d)%%Vf(%s)' % (B12, D.hx(D.WPS_TIME)), '%ac%pv dB']
     return '\n'.join(L) + '\n'
 
 
 CFG = """#
 #   Glossy Slate {v} – Rockbox theme for iPod Classic 6G/7G (fork)
-#   Design: Glossy Slate (RetailOS look, light only)
+#   Design: Glossy Slate (RetailOS look, {look})
 #   Fonts: GlossySlate Sans, derived from Liberation Sans 2 (SIL OFL 1.1)
 #
-wps: /.rockbox/wps/glossyslate.wps
-sbs: /.rockbox/wps/glossyslate.sbs
-wrs: /.rockbox/wps/glossyslate.wrs
+wps: /.rockbox/wps/{theme}.wps
+sbs: /.rockbox/wps/{theme}.sbs
+wrs: /.rockbox/wps/{theme}.wrs
 font: /.rockbox/fonts/24-GlossySlate-Bold14.fnt
 iconset: -
 viewers iconset: -
 show icons: off
 ui viewport: -
 backdrop: -
-foreground color: 0D0F13
-background color: FFFFFF
+foreground color: {fg}
+background color: {bg}
 #
 #-- Selection bar with a gloss edge (fork): start -> 45 % -> 55 % -> end,
 #   top row 38 % lighter, bottom row in the edge colour --#
@@ -743,13 +763,13 @@ line selector gloss bottom color: 2160CB
 line selector gloss edge color: 174A9E
 #
 #-- Firmware lists (fork): second colour for artists and values, arrows, inset --#
-list secondary color: 5B6371
+list secondary color: {sec}
 list secondary font: /.rockbox/fonts/16-GlossySlate-Regular13.fnt
 popup font: /.rockbox/fonts/16-GlossySlate-Bold13.fnt
 popup hint font: /.rockbox/fonts/14-GlossySlate-Bold11.fnt
 list arrows: on
-list arrow color: 1D2847
-list value color: 5677B0
+list arrow color: {arrow}
+list value color: {value}
 list edge inset: 8
 #
 #-- Scroll bar: the fork's overlay knob, 6 = 5 px wide --#
@@ -776,15 +796,17 @@ qs right: repeat
 scroll speed: 14
 scroll delay: 1500
 scroll step: 1
-""".format(v=VERSION)
+""".format(v=VERSION, theme=D.THEME, look='dark' if D.DARK else 'light',
+           fg=D.hx(D.TEXT).upper(), bg=D.hx(D.BG).upper(), sec=D.hx(D.SECONDARY).upper(),
+           arrow=D.hx(D.ARROW).upper(), value=D.hx(D.VALUE).upper())
 
 
 def main():
     os.makedirs(os.path.join(PKG, 'wps'), exist_ok=True)
     os.makedirs(os.path.join(PKG, 'themes'), exist_ok=True)
-    open(os.path.join(PKG, 'wps', 'glossyslate.sbs'), 'w', encoding='utf-8').write(build_sbs())
-    open(os.path.join(PKG, 'wps', 'glossyslate.wps'), 'w', encoding='utf-8').write(build_wps())
-    open(os.path.join(PKG, 'themes', 'glossyslate.cfg'), 'w', encoding='utf-8').write(CFG)
+    open(os.path.join(PKG, 'wps', D.THEME + '.sbs'), 'w', encoding='utf-8').write(build_sbs())
+    open(os.path.join(PKG, 'wps', D.THEME + '.wps'), 'w', encoding='utf-8').write(build_wps())
+    open(os.path.join(PKG, 'themes', D.THEME + '.cfg'), 'w', encoding='utf-8').write(CFG)
     print('skins ok')
 
 

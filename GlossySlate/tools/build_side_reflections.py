@@ -25,9 +25,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from tools import raster as R  # noqa: E402
+import design as D  # noqa: E402
 
-PKG = os.path.join(os.path.dirname(HERE), '.rockbox', 'wps', 'glossyslate')
-SRC = os.path.join(HERE, 'sources')
+PKG = D.WPS_DIR
+SRC = os.path.dirname(D.src('sources', 'artprev.bmp'))    # dark: tools/dark/sources
 SIDE_X = 160                     # the sidebar starts at x 160 on the screen
 
 # name, cover height, reflection height, opacity, place on the sidebar

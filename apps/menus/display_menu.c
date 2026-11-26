@@ -45,6 +45,9 @@
 #include "viewport.h"
 #include "statusbar.h" /* statusbar_vals enum*/
 #include "rbunicode.h"
+#ifdef IPOD_6G
+#include "night_mode.h"
+#endif
 
 #ifdef HAVE_BACKLIGHT
 static int selectivebacklight_callback(int action,
@@ -180,6 +183,48 @@ MENUITEM_SETTING(lcd_sleep_after_backlight_off,
 #ifdef HAVE_BACKLIGHT_BRIGHTNESS
 MENUITEM_SETTING(brightness_item, &global_settings.brightness, NULL);
 #endif
+#ifdef IPOD_6G
+/* Night mode (night_mode.c): on/off and schedule switch in place, the
+ * times show only with the schedule; on the page of the warmth it is shown
+ * while choosing, also when the mode is off */
+static int night_times_callback(int action,
+                                const struct menu_item_ex *this_item,
+                                struct gui_synclist *this_list)
+{
+    (void)this_item;
+    (void)this_list;
+    if (action == ACTION_REQUEST_MENUITEM &&
+        !global_settings.night_mode_schedule)
+        return ACTION_EXIT_MENUITEM;
+    return action;
+}
+
+static int night_warmth_callback(int action,
+                                 const struct menu_item_ex *this_item,
+                                 struct gui_synclist *this_list)
+{
+    (void)this_item;
+    (void)this_list;
+    if (action == ACTION_ENTER_MENUITEM)
+        night_mode_preview(true);
+    else if (action == ACTION_EXIT_MENUITEM)
+        night_mode_preview(false);
+    return action;
+}
+
+MENUITEM_SETTING(night_mode_item, &global_settings.night_mode, NULL);
+MENUITEM_SETTING(night_schedule_item, &global_settings.night_mode_schedule,
+                 NULL);
+MENUITEM_SETTING(night_start_item, &global_settings.night_mode_start,
+                 night_times_callback);
+MENUITEM_SETTING(night_end_item, &global_settings.night_mode_end,
+                 night_times_callback);
+MENUITEM_SETTING(night_warmth_item, &global_settings.night_mode_warmth,
+                 night_warmth_callback);
+MAKE_MENU(night_mode_menu, ID2P(LANG_NIGHT_MODE), NULL, Icon_Display_menu,
+          &night_mode_item, &night_schedule_item, &night_start_item,
+          &night_end_item, &night_warmth_item);
+#endif
 #ifdef HAVE_COMPOSITE_VIDEO_OUT
 MENUITEM_SETTING(composite_video_output,
                  &global_settings.composite_video_output, NULL);
@@ -216,6 +261,9 @@ MAKE_MENU(lcd_settings,ID2P(LANG_LCD_MENU),
 # endif
 # ifdef HAVE_BACKLIGHT_BRIGHTNESS
             ,&brightness_item
+# endif
+# ifdef IPOD_6G
+            ,&night_mode_menu
 # endif
 #endif /* HAVE_BACKLIGHT */
 #ifdef HAVE_COMPOSITE_VIDEO_OUT

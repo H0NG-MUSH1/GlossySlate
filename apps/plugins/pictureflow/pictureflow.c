@@ -235,9 +235,11 @@ typedef fb_data pix_t;
 
 #if defined(IPOD_6G) && !defined(USEGSLIB) && defined(HAVE_LCD_COLOR) \
     && (LCD_PIXELFORMAT == RGB565) && (LCD_WIDTH == 320) && (LCD_HEIGHT == 240)
-/* GlossySlate: the track list on the back of the cover (pfg_*) */
+/* GlossySlate: the track list on the back of the cover (pfg_*), and what
+ * differs on it in the dark theme (pfg_*_dark, GlossySlate/DESIGN.md 3.5) */
 #define PF_GLOSSY
 #include "pictureflow_glossy.h"
+#include "pictureflow_glossy_dark.h"
 #endif
 
 #ifdef HAVE_LCD_COLOR
@@ -4346,10 +4348,43 @@ static int main_menu(void)
 #define PFG_FONT_GLYPHS 160         /* the glyph cache the skin loads them with */
 #define PFG_ELLIPSIS    "\xe2\x80\xa6"
 #define PFG_WHITE       LCD_RGBPACK(0xff, 0xff, 0xff)
-#define PFG_ARTIST      LCD_RGBPACK(0xdc, 0xe6, 0xf2)
-#define PFG_TITLE       LCD_RGBPACK(0x0d, 0x0f, 0x13)
-#define PFG_TIME        LCD_RGBPACK(0x2e, 0x36, 0x44)
-#define PFG_WAIT        LCD_RGBPACK(0x5b, 0x63, 0x71)
+#define PFG_RGB(c)      LCD_RGBPACK(((c) >> 16) & 0xff, ((c) >> 8) & 0xff, (c) & 0xff)
+
+/* light or dark (pfg_set_look()): the surface of the list, its stripes,
+ * the frame, the texts and the knob; head and selected row stay */
+struct pfg_look {
+    const unsigned char *list, *stripe, *frame;
+    unsigned artist, title, time, wait;
+    unsigned knob;
+    int knob_alpha, knob_end_alpha;     /* clear 0..15 */
+};
+static const unsigned char pfg_frame[4] = { 0x0d, 0x0f, 0x13, 61 }; /* 24 % */
+static const struct pfg_look pfg_looks[2] = {
+    { pfg_list, pfg_stripe, pfg_frame,
+      LCD_RGBPACK(0xdc, 0xe6, 0xf2), LCD_RGBPACK(0x0d, 0x0f, 0x13),
+      LCD_RGBPACK(0x2e, 0x36, 0x44), LCD_RGBPACK(0x5b, 0x63, 0x71),
+      LCD_RGBPACK(0, 0, 0), 8, 13 },
+    { pfg_list_dark, pfg_stripe_dark, pfg_frame_dark,
+      PFG_RGB(PFG_DARK_ARTIST_RGB), PFG_RGB(PFG_DARK_TITLE_RGB),
+      PFG_RGB(PFG_DARK_TIME_RGB), PFG_RGB(PFG_DARK_WAIT_RGB),
+      PFG_RGB(PFG_DARK_KNOB_RGB), PFG_DARK_KNOB_ALPHA,
+      PFG_DARK_KNOB_END_ALPHA },
+};
+static const struct pfg_look *pfg_look = &pfg_looks[0];
+
+/* dark when the theme's background colour is (glossy_dark() of the core) */
+static void pfg_set_look(void)
+{
+    unsigned c = rb->global_settings->bg_color;
+    bool dark = 299 * RGB_UNPACK_RED(c) + 587 * RGB_UNPACK_GREEN(c)
+              + 114 * RGB_UNPACK_BLUE(c) < 128 * 1000;
+    pfg_look = &pfg_looks[dark ? 1 : 0];
+}
+
+#define PFG_ARTIST      (pfg_look->artist)
+#define PFG_TITLE       (pfg_look->title)
+#define PFG_TIME        (pfg_look->time)
+#define PFG_WAIT        (pfg_look->wait)
 #define PFG_ALBUM_Y     32          /* text tops in the head */
 #define PFG_ARTIST_Y    52
 #define PFG_HEAD_TEXT_W (PFG_TIME_RIGHT - PFG_TEXT_X)
@@ -4480,14 +4515,14 @@ static void pfg_make_scene(void)
  * through) */
 static void pfg_make_panel(void)
 {
-    static const unsigned char frame[4] = { 0x0d, 0x0f, 0x13, 61 }; /* 24 % */
+    const unsigned char *frame = pfg_look->frame;
     const fb_data ground = (fb_data)pf_bg_color;
     for (int r = 0; r < PFG_CARD_H; r++)
     {
         int y = PFG_CARD_Y + r;
         fb_data *d = pfg_panel + r * PFG_CARD_W;
         const unsigned char *l = (y < PFG_LIST_Y) ? pfg_head[MAX(y - PFG_FIELD_Y, 0)]
-                                                  : pfg_list;
+                                                  : pfg_look->list;
         for (int c = 0; c < PFG_CARD_W; c++)
         {
             /* frame left, right and on top; open below */
@@ -4583,12 +4618,11 @@ static void pfg_shade(int x0, int y0, int w, int h, const unsigned char *l)
 
 /* The knob of the lists (apps/gui/scrollbar.c, gui_scrollbar_draw_overlay()
  * with apps/gui/list.c's timing), so that it looks and fades the same: black
- * with the firmware's 16 step blend, alpha 8 of 15 (ends: 13 at the sides),
- * as wide as the setting "scrollbar width" less one, 2 px from the field's
- * right edge, 3 px from the ends of the list. Shown when the selection
- * moves, for 1 s, then faded out in 7 steps within 0.35 s. */
-#define PFG_KNOB_ALPHA      8
-#define PFG_KNOB_END_ALPHA  13
+ * with the firmware's 16 step blend, alpha 8 of 15 (ends: 13 at the sides;
+ * dark theme: white, 9 and 13, pfg_look), as wide as the setting "scrollbar
+ * width" less one, 2 px from the field's right edge, 3 px from the ends of
+ * the list. Shown when the selection moves, for 1 s, then faded out in 7
+ * steps within 0.35 s. */
 #define PFG_KNOB_GAP        2
 #define PFG_KNOB_END_GAP    3
 #define PFG_KNOB_SHOW       (1 * HZ)
@@ -4613,12 +4647,14 @@ static int pfg_knob_fade(void)
     return 1 + (t - PFG_KNOB_SHOW) * (PFG_KNOB_STEPS - 1) / PFG_KNOB_FADE;
 }
 
-/* black over c at alpha v (0 opaque .. 15 clear), as blend_two_colors() */
-static inline fb_data pfg_darken(unsigned c, int v)
+/* colour k over c at alpha v (0 opaque .. 15 clear), as blend_two_colors()
+ * and lcd_alpha_bitmap_part() in DRMODE_FG; black: c * a / 16 */
+static inline fb_data pfg_knob_px(unsigned c, unsigned k, int v)
 {
-    unsigned a = v + (v >> 3);
-    return (fb_data)((((c >> 11) * a >> 4) << 11) |
-                     (((c >> 5 & 63) * a >> 4) << 5) | ((c & 31) * a >> 4));
+    unsigned a = v + (v >> 3), ia = 16 - a;
+    return (fb_data)(((((c >> 11) * a + (k >> 11) * ia) >> 4) << 11) |
+                     ((((c >> 5 & 63) * a + (k >> 5 & 63) * ia) >> 4) << 5) |
+                     (((c & 31) * a + (k & 31) * ia) >> 4));
 }
 
 static void pfg_scrollbar(int count, int first)
@@ -4628,9 +4664,10 @@ static void pfg_scrollbar(int count, int first)
         return;
     int knob_w = MIN(rb->global_settings->scrollbar_width - 1, 16);
     int len = PFG_ROWS * PFG_ROW_H - 2 * PFG_KNOB_END_GAP;
-    int knob_a = PFG_KNOB_ALPHA + (15 - PFG_KNOB_ALPHA) * fade / PFG_KNOB_STEPS;
-    int end_a = PFG_KNOB_END_ALPHA
-              + (15 - PFG_KNOB_END_ALPHA) * fade / PFG_KNOB_STEPS;
+    const int ka = pfg_look->knob_alpha, ea = pfg_look->knob_end_alpha;
+    const unsigned knob = pfg_look->knob;
+    int knob_a = ka + (15 - ka) * fade / PFG_KNOB_STEPS;
+    int end_a = ea + (15 - ea) * fade / PFG_KNOB_STEPS;
     int size, start;
     if (knob_w <= 0)
         return;
@@ -4658,7 +4695,7 @@ static void pfg_scrollbar(int count, int first)
         for (int c = 0; c < knob_w; c++)
         {
             bool side = end && knob_w > 2 && (c == 0 || c == knob_w - 1);
-            d[c] = pfg_darken(d[c], side ? end_a : knob_a);
+            d[c] = pfg_knob_px(d[c], knob, side ? end_a : knob_a);
         }
     }
 }
@@ -4726,7 +4763,7 @@ static void pfg_draw_back(bool loading)
                 rb->memcpy(LCD_BUF + (y + r) * LCD_WIDTH + PFG_FIELD_X,
                            pfg_selbar[r], PFG_FIELD_W * sizeof(fb_data));
         else if (t & 1)
-            pfg_shade(PFG_FIELD_X, y, PFG_FIELD_W, PFG_ROW_H, pfg_stripe);
+            pfg_shade(PFG_FIELD_X, y, PFG_FIELD_W, PFG_ROW_H, pfg_look->stripe);
     }
 
     /* head: album and artist */
@@ -5922,6 +5959,9 @@ static bool init(void)
     pf_lst_color = (pix_t)rb->global_settings->lst_color;
     pf_bg_rb = pf_bg_color & 0xf81f;
     pf_bg_g  = pf_bg_color & 0x7e0;
+#endif
+#ifdef PF_GLOSSY
+    pfg_set_look();
 #endif
 
 

@@ -15,12 +15,12 @@ from tools.bmp import write_bmp24, write_bmp32
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.join(HERE, 'out', 'GlossySlate')
-BMP = os.path.join(PKG, '.rockbox', 'wps', 'glossyslate')
-FW = os.path.join(PKG, 'firmware-assets')
+BMP = os.path.join(PKG, '.rockbox', 'wps', D.THEME)
+FW = os.path.join(PKG, os.path.basename(D.FW_DIR))
 GFX = os.path.join(PKG, 'graphics')
-CACHE = os.path.join(HERE, 'cache')
-GLY = os.path.join(CACHE, 'glyphs')
-for d in (BMP, FW, GFX, GLY):
+CACHE = D.CACHE
+GLY = os.path.join(HERE, 'cache', 'glyphs')     # white renders, the same in both modes
+for d in (BMP, FW, GFX, GLY, CACHE):
     os.makedirs(d, exist_ok=True)
 
 LOCKPREV_BOX = (15, 61, 145, 192)   # sidebar coords: preview 128 x 96 at 16,62, 1 px edge, reflection to 192
@@ -167,7 +167,7 @@ def main():
         # ---------------- calendar card (time & date) ----------------------
         cal = r.shot('<div style="%s"></div><div style="%s"><div style="height:22px;background:linear-gradient(180deg,#FA7C76 0%%,#D23B26 100%%);box-shadow:inset 0 -1px 0 rgba(120,20,15,.35)"></div></div>'
                      % (ab(0, 0, 160, 240, 'background:%s' % D.SIDEBAR_BG),
-                        ab(30, 74, 100, 90, 'border-radius:14px;overflow:hidden;box-shadow:0 3.5px 7px rgba(0,0,0,.45);background:linear-gradient(180deg,#FFFFFF 0%,#E6EDF7 100%)')),
+                        ab(30, 74, 100, 90, 'border-radius:14px;overflow:hidden;box-shadow:0 3.5px 7px rgba(0,0,0,.45);background:%s' % D.CAL_BG)),
                      160, 240, False)
         save24(cal.crop((22, 68, 22 + 116, 68 + 108)), 'calendar.bmp')
 
@@ -180,7 +180,7 @@ def main():
         # date): the picture is the same in every language.
         frames = []
         for variant in ('normal', 'lock'):
-            markup = open(os.path.join(HERE, 'lock_preview_%s.html' % variant), encoding='utf-8').read()
+            markup = open(D.src('lock_preview_%s.html' % variant), encoding='utf-8').read()
             im = r.shot('<div style="%s"></div>%s' % (ab(0, 0, 160, 240, 'background:%s' % D.SIDEBAR_BG), markup),
                         160, 240, False)
             frames.append(im.crop(LOCKPREV_BOX))
@@ -215,33 +215,22 @@ def main():
         import build_quickmenu as QM
         QM.OUT = BMP
         QM.status_icons()
-        lock = ('<svg width="10" height="12" viewBox="0 0 10 12"><path d="M2.6 5.2V3.6A2.4 2.4 0 0 1 7.4 3.6V5.2" fill="none" stroke="{c}" stroke-width="1.6"/>'
-                '<rect x=".8" y="5" width="8.4" height="6.4" rx="1.2" fill="{c}"/></svg>')
-        save32(r.shot(lock.replace('{c}', D.ICON_DARK), 10, 12), 'status_lock.bmp')
-        save32(r.shot(lock.replace('{c}', '#FFFFFF'), 10, 12), 'status_lock_white.bmp')
-
-        # spinner, 12 phases; light copy for the black USB bar
-        op = [1, .2, .2, .2, .2, .2, .2, .28, .36, .48, .62, .8]
-        for color, name in ((D.ICON_DARK, 'status_spinner.bmp'), (D.ICON_LIGHT, 'status_spinner_light.bmp')):
-            frames = []
-            for k in range(12):
-                spokes = ''.join('<path transform="rotate(%d)" d="M0 -3.3V-6.2" stroke="%s" stroke-width="1.5" stroke-linecap="round" stroke-opacity="%s"/>'
-                                 % (i * 30, color, op[i]) for i in range(12))
-                frames.append(r.shot('<svg width="14" height="14" viewBox="-7 -7 14 14"><g transform="rotate(%d)">%s</g></svg>' % (k * 30, spokes), 14, 14))
-            save32(stack(frames), name)
+        # lock, white lock, loading symbol and its light copy: drawn by
+        # status_icons() above as well (since 26 November 2026, centred at
+        # y 10.5 like the battery), no longer by the browser
 
         # battery: 12 frames for %bl (unknown, 0..100) + 2 charger frames
         GREEN = 'linear-gradient(180deg, #A9E38F 0%, #D4F7BA 18%, #7DBE5A 42%, #418522 67%, #4E9B2A 100%)'
         RED = 'linear-gradient(180deg, #F2A196 0%, #FBD0C8 18%, #E36A5A 42%, #B8281C 67%, #C63A2B 100%)'
-        POLE = 'linear-gradient(180deg, #9A9DA3 0%, #5E6065 100%)'
+        POLE = D.BATT['pole']
 
         def batt(lvl, bolt=False, plug=False, unknown=False):
             w = 0 if unknown else round(lvl / 100 * 22)
             empty = (lvl == 0 and not bolt) and not unknown
-            frame = '#B02A1A' if empty else '#505153'
-            pole = '#B02A1A' if empty else POLE
+            frame = D.BATT['empty'] if empty else D.BATT['frame']
+            pole = D.BATT['empty'] if empty else POLE
             fill = RED if lvl < 20 else GREEN
-            cut = '1px 0 0 #4E4F52' if 0 < w < 22 else 'none'
+            cut = '1px 0 0 %s' % D.BATT['cut'] if 0 < w < 22 else 'none'
             extra = ''
             if bolt:
                 extra = '<svg style="position:absolute;left:0;top:0" width="22" height="11" viewBox="0 0 22 11"><path d="M12.4 .8L7.6 6.2H10.6L9.6 10.2L14.4 4.8H11.4Z" fill="#22401B" stroke="rgba(230,255,220,.6)" stroke-width=".7" stroke-linejoin="round"/></svg>'
@@ -249,12 +238,14 @@ def main():
                 extra = '<svg style="position:absolute;left:0;top:0" width="22" height="11" viewBox="0 0 22 11"><path d="M4.5 5.5H8.5M15 7.6H12A2.1 2.1 0 0 1 12 3.4H15ZM15 4.4H17.5M15 6.6H17.5" fill="#22401B" stroke="#22401B" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             html = ('<div style="%s"><div style="width:%dpx;height:11px;background:%s;box-shadow:%s"></div>%s</div>'
                     '<div style="%s"></div>' % (
-                        ab(0, 0, 24, 13, 'box-sizing:border-box;border:1px solid %s;border-radius:2.5px;overflow:hidden;background:linear-gradient(180deg,#46474B 0%%,#8F9396 100%%)' % frame),
+                        ab(0, 0, 24, 13, 'box-sizing:border-box;border:1px solid %s;border-radius:2.5px;overflow:hidden;background:%s' % (frame, D.BATT['inside'])),
                         w, fill, cut, extra, ab(24, 4, 2, 5, 'border-radius:0 1px 1px 0;background:%s' % pole)))
             return r.shot(html, 26, 13)
         lv = [batt(0, unknown=True)] + [batt(l) for l in range(0, 101, 10)]
         save32(stack(lv), 'status_battery.bmp')
         save32(stack([batt(60, bolt=True), batt(100, plug=True)]), 'status_charge.bmp')
+        # drafts only: build_quickmenu.py makes the status bitmaps of both
+        # themes from graphics/battery_sprite.bmp
 
         # monochrome variant after the RetailOS battery (template on the black
         # bar): light outline, dark gap all round, light grey fill, no colour.
@@ -325,10 +316,11 @@ def main():
                       repeat_icon('#FFFFFF', 1, 1.4, False, '#000')]), 'home_repeat.bmp')
         # WPS versions 14 x 10, accent / grey; frame 3 (one) is the plain loop
         # here, build_wps_repeat.py adds its dot (too small for a "1")
-        save32(stack([shuffle_icon(D.ACCENT['solid'], 1, 1.6, (14, 10)), shuffle_icon('#A9B0BA', 1, 1.6, (14, 10))]), 'wps_shuffle.bmp')
-        save32(stack([repeat_icon('#A9B0BA', 1, 1.6, False, '#fff', (14, 10)), repeat_icon(D.ACCENT['solid'], 1, 1.6, False, '#fff', (14, 10)),
-                      repeat_icon(D.ACCENT['solid'], 1, 1.6, False, '#fff', (14, 10)), repeat_icon(D.ACCENT['solid'], 1, 1.6, False, '#fff', (14, 10)),
-                      repeat_icon(D.ACCENT['solid'], 1, 1.6, False, '#fff', (14, 10))]), 'wps_repeat.bmp')
+        on, off = D.WPS_ON, D.WPS_OFF
+        save32(stack([shuffle_icon(on, 1, 1.6, (14, 10)), shuffle_icon(off, 1, 1.6, (14, 10))]), 'wps_shuffle.bmp')
+        save32(stack([repeat_icon(off, 1, 1.6, False, '#fff', (14, 10)), repeat_icon(on, 1, 1.6, False, '#fff', (14, 10)),
+                      repeat_icon(on, 1, 1.6, False, '#fff', (14, 10)), repeat_icon(on, 1, 1.6, False, '#fff', (14, 10)),
+                      repeat_icon(on, 1, 1.6, False, '#fff', (14, 10))]), 'wps_repeat.bmp')
 
         # ---------------- USB logos (88 + shadow, alpha) -------------------
         # 2 frames: 1 verbunden, 2 am Computer ausgeworfen (Fork: %cs = 22)
@@ -353,12 +345,12 @@ def main():
         save32(track(252), 'wps_vtrack.bmp')
         f = fill(252)
         save32(f, 'wps_vfill.bmp')
-        save32(spk.replace('#FFFFFF', D.ICON_DARK) and r.shot(
-            '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1Z" fill="%s"/></svg>' % D.ICON_DARK, 12, 12), 'wps_vol_low.bmp')
-        save32(r.shot(spk.replace('#FFFFFF', D.ICON_DARK), 16, 14), 'wps_vol_high.bmp')
+        save32(spk.replace('#FFFFFF', D.WPS_ICON) and r.shot(
+            '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 4.2H3.2L6.4 1.6V10.4L3.2 7.8H1Z" fill="%s"/></svg>' % D.WPS_ICON, 12, 12), 'wps_vol_low.bmp')
+        save32(r.shot(spk.replace('#FFFFFF', D.WPS_ICON), 16, 14), 'wps_vol_high.bmp')
 
         # codec / sample-rate pills
-        pill = 'box-sizing:border-box;border:1px solid #AEB5C0;border-radius:7px;background:linear-gradient(180deg,#FFFFFF 0%,#DCE1E8 100%)'
+        pill = D.PILL
         save32(r.shot('<div style="%s"></div>' % ab(0, 0, 44, 14, pill), 44, 14), 'wps_pill_codec.bmp')
         save32(r.shot('<div style="%s"></div>' % ab(0, 0, 56, 14, pill), 56, 14), 'wps_pill_rate.bmp')
 

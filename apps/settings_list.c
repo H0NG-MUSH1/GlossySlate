@@ -81,6 +81,9 @@
 #include "iap-usb.h"
 
 #include "voice_thread.h"
+#ifdef IPOD_6G
+#include "night_mode.h"
+#endif
 
 #if defined(DX50) || defined(DX90)
 #include "governor-ibasso.h"
@@ -1422,6 +1425,33 @@ const struct settings_list settings[] = {
                  "popup font", "-", FONT_DIR "/", ".fnt"),
     TEXT_SETTING(F_THEMESETTING|F_NEEDAPPLY, popup_hint_font_file,
                  "popup hint font", "-", FONT_DIR "/", ".fnt"),
+    /* night mode (night_mode.c, Display > Night Mode): by hand or by a
+     * daily schedule, times in steps of 15 minutes; the callbacks of the
+     * times only when chosen, so that scrolling through them does not
+     * switch the mode back and forth */
+    /* On/Off as the brightness next to it, not Yes/No (option_cycles()
+     * switches LANG_ON/LANG_OFF in place as well) */
+    BOOL_SETTING(0, night_mode, LANG_NIGHT_MODE, false, "night mode", off_on,
+                 LANG_ON, LANG_OFF, night_mode_changed),
+    OFFON_SETTING(0, night_mode_schedule, LANG_NIGHT_MODE_SCHEDULE, false,
+                  "night mode schedule", night_mode_schedule_changed),
+    INT_SETTING(F_CB_ON_SELECT_ONLY|F_CB_ONLY_IF_CHANGED, night_mode_start,
+                LANG_NIGHT_MODE_START, 22 * 60, "night mode start", UNIT_INT,
+                0, 23 * 60 + 45, 15, night_mode_time_formatter,
+                night_mode_time_talk, night_mode_times_changed),
+    INT_SETTING(F_CB_ON_SELECT_ONLY|F_CB_ONLY_IF_CHANGED, night_mode_end,
+                LANG_NIGHT_MODE_END, 7 * 60, "night mode end", UNIT_INT,
+                0, 23 * 60 + 45, 15, night_mode_time_formatter,
+                night_mode_time_talk, night_mode_times_changed),
+    INT_SETTING(F_NO_WRAP, night_mode_warmth, LANG_NIGHT_MODE_WARMTH, 50,
+                "night mode warmth", UNIT_PERCENT, 10, 100, 10, NULL, NULL,
+                night_mode_warmth_changed),
+    /* General Settings > System: which button goes back in lists and menus
+     * (keymap-ipod.c reads it on every get_action(), no callback) */
+    CHOICE_SETTING(0, back_button, LANG_BACK_BUTTON, 0, "back button",
+                   "rockbox,original", NULL, 2,
+                   ID2P(LANG_BACK_BUTTON_ROCKBOX),
+                   ID2P(LANG_BACK_BUTTON_ORIGINAL)),
 #endif
 #ifdef IPOD_6G
     /* album art corners of the skins, see statusbar above */

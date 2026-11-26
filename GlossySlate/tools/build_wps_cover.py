@@ -39,9 +39,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from tools.pngread import read_png  # noqa: E402
+import design as D  # noqa: E402
 
-PKG = os.path.join(os.path.dirname(HERE), '.rockbox', 'wps', 'glossyslate')
-SRC = os.path.join(os.path.dirname(HERE), 'firmware-assets', 'albumart_list_default_512.png')
+PKG = D.WPS_DIR
+SRC = os.path.join(D.FW_DIR, 'albumart_list_default_512.png')
 TILT, PERSPECTIVE, REFL_H, REFL_OP = 24, 420, 36, 34
 RADII = (8, 0)
 COVER_X, COVER_Y = 14, 39          # %Cl box on the screen (DESIGN 6.6)
@@ -51,7 +52,7 @@ COS14 = int(round(math.cos(math.radians(TILT)) * 16384))
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 # ground of the now playing screen under the cover (glossyslate.wps, viewport
 # PageBg at 0,0): %dr rows as (first row, rows, start colour, end colour)
-GROUND = [(22, 117, 0xffffff, 0xffffff), (139, 57, 0xffffff, 0xf4f6f8)]
+GROUND = [(y, n, int(D.hx(c0), 16), int(D.hx(c1), 16)) for y, n, c0, c1 in D.WPS_GROUND]
 
 
 def cdiv(a, b):
@@ -230,8 +231,9 @@ def ground256(y):
             for shift, m in ((16, 31), (8, 63), (0, 31)):
                 s, e = (c0 >> shift) & 0xff, (c1 >> shift) & 0xff
                 if c0 == c1:
-                    assert s == 0xff, 'a plain %dr fill: only white is computed here'
-                    out.append(m * 256)
+                    # a plain %dr fill: fillrect() with the colour packed by
+                    # truncation (LCD_RGBPACK: r >> 3, g >> 2, b >> 3); white = m
+                    out.append((s >> (3 if m == 31 else 2)) * 256)
                 else:
                     num, den = 2 * i + 1, 2 * rows
                     out.append((s * den + (e - s) * num) * m * 256 // (255 * den))

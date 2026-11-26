@@ -16,9 +16,11 @@ in .rockbox/wps/glossyslate/.
 import os
 import struct
 
+import design as D
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'sources')
-PKG = os.path.join(os.path.dirname(HERE), '.rockbox', 'wps', 'glossyslate')
+PKG = D.WPS_DIR
 LEFT = 5
 
 

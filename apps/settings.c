@@ -71,6 +71,7 @@
 #include "list.h"
 #ifdef IPOD_6G
 #include "popup.h"
+#include "night_mode.h"
 #endif
 #include "settings_list.h"
 #include "filetypes.h"
@@ -488,6 +489,54 @@ bool settings_load_config(const char* file, bool apply)
     }
     return true;
 }
+
+#ifdef IPOD_6G
+/* GlossySlate comes as two themes, glossyslate (light) and glossyslate_dark
+ * (GlossySlate/DESIGN.md 3.5). What the firmware draws itself on the
+ * theme's ground follows the background colour of the cfg: the scroll
+ * knob, the dot of new podcast episodes, the default cover of the album
+ * lists and the tempo and EQ screens. Other themes are judged the same way. */
+bool glossy_dark(void)
+{
+    unsigned c = global_settings.bg_color;
+    return 299 * RGB_UNPACK_RED(c) + 587 * RGB_UNPACK_GREEN(c)
+         + 114 * RGB_UNPACK_BLUE(c) < 128 * 1000;
+}
+
+/* "Appearance" in Theme Settings (menus/theme_menu.c): from the cfg of the
+ * other variant only what makes the look, the skins and the colours.
+ * Loading the whole cfg would first reset every theme setting (see
+ * settings_load_config()) and lose what the user chose since: second line,
+ * album art corners, key lock, quick menu, scrolling. */
+bool settings_load_theme_look(const char *file)
+{
+    static const char *const skins[] = { "wps", "sbs", "wrs", "fms" };
+    char line[128];
+    bool theme_changed = false;
+    int fd = open_utf8(file, O_RDONLY);
+    if (fd < 0)
+        return false;
+
+    while (read_line(fd, line, sizeof line) > 0)
+    {
+        char *name, *value;
+        if (!settings_parseline(line, &name, &value))
+            continue;
+        size_t len = strlen(name);
+        bool look = len > 6 && !strcmp(name + len - 6, " color");
+        for (size_t i = 0; !look && i < ARRAYLEN(skins); i++)
+            look = !strcmp(name, skins[i]);
+        if (look)
+            string_to_cfg(name, value, &theme_changed);
+    }
+    close(fd);
+
+    settings_save();
+    settings_apply(false);
+    settings_apply_skins();
+    return true;
+}
+#endif
 
 /** Writing to a config file and saving settings **/
 
@@ -1220,6 +1269,9 @@ void settings_apply(bool read_disk)
 #endif
 #if defined(DX50) || defined(DX90)
     ibasso_set_governor(global_settings.governor);
+#endif
+#ifdef IPOD_6G
+    night_mode_apply();     /* e.g. a .cfg with night mode lines */
 #endif
 
     /* This should stay last */

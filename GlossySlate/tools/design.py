@@ -8,6 +8,36 @@ SYM_EXTRA = json.load(open(os.path.join(HERE, 'sym_extra.json')))
 
 FONT_STACK = "'Liberation Sans', Arimo, Helvetica, Arial, sans-serif"
 
+# ---- light or dark ---------------------------------------------------------
+# GS_MODE=dark builds the dark variant (design handover "Dunkelmodus"): its
+# own theme glossyslate_dark (cfg, skins, bitmap folder) next to the light
+# one. The light values below stay the default; the dark ones replace them
+# at the end of this file. Pictures delivered for dark mode lie in dark/
+# below tools/, in the same places as the light ones (see src()).
+MODE = os.environ.get('GS_MODE', 'light')
+assert MODE in ('light', 'dark'), 'GS_MODE must be light or dark'
+DARK = MODE == 'dark'
+THEME = 'glossyslate_dark' if DARK else 'glossyslate'
+GS = os.path.dirname(HERE)
+WPS_DIR = os.path.join(GS, '.rockbox', 'wps', THEME)      # bitmaps of the skins
+FW_DIR = os.path.join(GS, 'firmware-assets' + ('-dark' if DARK else ''))
+CACHE = os.path.join(HERE, 'cache', 'dark') if DARK else os.path.join(HERE, 'cache')   # renders of this mode
+
+
+def src(*parts):
+    """A source file below tools/: in dark mode the copy in tools/dark/ if
+    there is one, otherwise the shared one."""
+    if DARK:
+        p = os.path.join(HERE, 'dark', *parts)
+        if os.path.exists(p):
+            return p
+    return os.path.join(HERE, *parts)
+
+
+def hx(c):
+    """'#1D2847' -> '1d2847' for skin tags (%Vf, %Vb, %dr, %Vg)"""
+    return c.lstrip('#').lower()
+
 # ---- colours -------------------------------------------------------------
 TEXT = '#0D0F13'
 TEXT_STATUS = '#14171C'
@@ -48,6 +78,46 @@ REFLECT_MASK = 'linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 100%)'
 COVER_BG = 'linear-gradient(180deg, #F6F7F9 0%, #E6EAEF 100%)'
 COVER_NOTE = '#B8C0CB'
 COVER_RADIUS = 8          # 'Rounded' on the now playing screen, the mini player and the album art corners preview
+
+# ---- colours the builders used to write out themselves ---------------------
+# (one place for light and dark; the names say where they are used)
+BG = '#FFFFFF'                     # lists, backdrop base (cfg "background color")
+ARROW = '#1D2847'                  # cfg "list arrow color"
+VALUE = '#5677B0'                  # cfg "list value color"
+STATUS_GRAD = ('#FFFFFF', '#979797')   # status bar rows 0-20 (%dr), line below: LINE
+STATUS_ICON = ICON_DARK            # lock and spinner in the status bar
+ON_BLUE = '#FFFFFF'                # titles and values on the blue field
+WPS_GROUND = [(22, 117, '#FFFFFF', '#FFFFFF'), (139, 57, '#FFFFFF', '#F4F6F8')]   # now playing, y from, rows, colours
+WPS_STRIP = ('#F4F6F8', '#EBEEF2')  # rows 196-239 under the progress bar
+WPS_TITLE = TEXT
+WPS_ARTIST = ICON_DARK
+WPS_ALBUM = SECONDARY
+WPS_TIME = ICON_DARK
+WPS_ICON = ICON_DARK               # speakers of the volume display
+WPS_ON = '#2160CB'                 # shuffle / repeat on (ACCENT['solid'])
+WPS_OFF = '#A9B0BA'                # shuffle / repeat off
+PILL = ('box-sizing:border-box;border:1px solid #AEB5C0;border-radius:7px;'
+        'background:linear-gradient(180deg,#FFFFFF 0%,#DCE1E8 100%)')
+PILL_TEXT = '#3B4350'
+CAL_BG = 'linear-gradient(180deg,#FFFFFF 0%,#E6EDF7 100%)'   # calendar card
+CAL_DAY = '#0E1016'
+CLOCK_HANDS = '#14161B'            # home page (in the skin, not shown)
+BATT = {'frame': '#505153', 'empty': '#B02A1A', 'cut': '#4E4F52',
+        'inside': 'linear-gradient(180deg,#46474B 0%,#8F9396 100%)',
+        'pole': 'linear-gradient(180deg, #9A9DA3 0%, #5E6065 100%)'}
+# quick menu (5.10): field rows 0-131 and 132-239, ground of the switches,
+# texts off / on
+QS_FIELD = ('#F7F8FA', '#EDEFF3', '#DFE3E9')
+QS_SWITCH_BG = '#E6E9EE'
+QS_TEXT, QS_SUB = ICON_DARK, SECONDARY
+QS_ON_TEXT, QS_ON_SUB = '#FFFFFF', '#E4ECF8'
+# recording screen (.wrs)
+REC_RULE = '#D3D8DF'
+REC_METER_TRACK = [(0, '#A3A8AF'), (.35, '#C5CBD3'), (1, '#E4E7ED')]
+# lists of the firmware (cfg) and the scroll knob (fork, 4.7 of the handover)
+# the fork's overlay knob of the lists (apps/gui/scrollbar.c): colour and
+# opacity in 15ths (the fork's own number counts the other way: 8 = 8/15 clear)
+SCROLL_KNOB = ('#000000', 7)
 
 
 def note_path():
@@ -210,3 +280,56 @@ ICON_LIGHT = '#E6EAF0'
 BATT_MONO = {'outline': '#E4E4E4', 'gap': '#141414', 'pole': '#D2D2D2',
              'fill': 'linear-gradient(180deg,#E0E0E0 0%,#D2D2D2 25%,#C9C9C9 55%,#D0D0D0 85%,#9A9A9A 100%)',
              'symbol': '#1A1A1A', 'symbol_edge': 'rgba(255,255,255,.75)'}
+
+
+# ---- dark mode (design handover "Dunkelmodus") -------------------------------
+# Night version of the same look: dark slate lists and a dark glossy status
+# bar like the USB bar, the blue field darkened towards night blue, the
+# tiles, the accent blue and its gloss bar unchanged. Text on the dark ground
+# keeps at least 4.5 : 1 (secondary text and symbols at least 4.5 : 1 too).
+if DARK:
+    BG = '#121418'                     # lists (cfg background color)
+    TEXT = '#E8ECF2'                   # list text (cfg foreground color)
+    TEXT_STATUS = '#EEF3F5'            # title in the status bar (as in USB mode)
+    SECONDARY = '#8F98A7'              # second lines, "3 of 12", album
+    ICON_DARK = '#C3CAD5'              # the "dark symbol" role: symbols and times on the ground
+    ARROW = '#8A97AE'
+    VALUE = '#7EA4E6'
+    LINE = '#000000'
+    STATUS_GRAD = ('#3A3E46', '#16181D')
+    STATUS_ICON = '#E6EAF0'            # = ICON_LIGHT
+    SIDEBAR_BG = ('linear-gradient(90deg, rgba(0,0,0,.50) 0px, rgba(0,0,0,.34) 6px, rgba(0,0,0,.16) 12px, '
+                  'rgba(0,0,0,.03) 18px, rgba(0,0,0,0) 24px), '
+                  'linear-gradient(137deg, rgba(6,10,22,0) 0%, rgba(6,10,22,.12) 20%, rgba(6,10,22,.23) 40%, '
+                  'rgba(6,10,22,.4) 60%, rgba(6,10,22,.66) 80%, rgba(6,10,22,1) 100%), '
+                  'linear-gradient(180deg, #5A7EA8 0px, #4B74A6 40px, #4D72A6 80px, #3E6390 120px, '
+                  '#2F4C72 160px, #213656 200px, #121B2A 240px)')
+    FIELD_BG = ('linear-gradient(137deg, rgba(6,10,22,0) 0%, rgba(6,10,22,.12) 20%, rgba(6,10,22,.23) 40%, '
+                'rgba(6,10,22,.4) 60%, rgba(6,10,22,.66) 80%, rgba(6,10,22,1) 100%), '
+                'linear-gradient(180deg, #5A7EA8 0px, #4B74A6 40px, #4D72A6 80px, #3E6390 120px, '
+                '#2F4C72 160px, #213656 200px, #121B2A 240px)')
+    WPS_GROUND = [(22, 117, '#1B1E24', '#1B1E24'), (139, 57, '#1B1E24', '#17191E')]
+    WPS_STRIP = ('#17191E', '#111317')
+    WPS_TITLE = '#F1F4F8'
+    WPS_ARTIST = ICON_DARK
+    WPS_ALBUM = SECONDARY
+    WPS_TIME = ICON_DARK
+    WPS_ICON = ICON_DARK
+    WPS_ON = '#3D82E0'                 # the accent's light end: #2160CB is too dark on the ground
+    WPS_OFF = '#5C6472'
+    TRACK_BG = 'linear-gradient(180deg, #08090C 0%, #15181D 40%, #23272E 100%)'
+    TRACK_SHADOW = 'inset 0 1px 1.5px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.10)'
+    PILL = ('box-sizing:border-box;border:1px solid #4B525E;border-radius:7px;'
+            'background:linear-gradient(180deg,#3A3F48 0%,#262A31 100%)')
+    PILL_TEXT = '#CDD3DC'
+    COVER_BG = 'linear-gradient(180deg, #2C3139 0%, #1E2228 100%)'
+    COVER_NOTE = '#5D6674'
+    CAL_BG = 'linear-gradient(180deg,#EEF2F7 0%,#CFD8E4 100%)'
+    # the battery stays the light one (graphics/battery_sprite.bmp, owner's
+    # decision of 26 November 2026): no BATT of its own
+    QS_FIELD = ('#272A31', '#1F2227', '#16181C')
+    QS_SWITCH_BG = '#1C1F24'
+    QS_TEXT, QS_SUB = '#E3E8EF', '#A1AAB8'      # value 11 px on the switch: 4.5 : 1
+    REC_RULE = '#2A2E35'
+    REC_METER_TRACK = [(0, '#08090C'), (.35, '#15181D'), (1, '#23272E')]
+    SCROLL_KNOB = ('#FFFFFF', 6)       # white at 6/15 (fork: 9 clear)

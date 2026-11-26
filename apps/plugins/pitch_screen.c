@@ -243,25 +243,52 @@ static fb_data *gs_field;           /* the background, LCD_WIDTH x LCD_HEIGHT */
 static bool gs_active;
 static int gs_held;                 /* key held: -1 left, 1 right, 0 none */
 
-#define GS_DARK   LCD_RGBPACK(0x2e, 0x36, 0x44)
-#define GS_GREY   LCD_RGBPACK(0x5b, 0x63, 0x71)
-#define GS_BLACK  LCD_RGBPACK(0x14, 0x17, 0x1c)
-#define GS_RED    LCD_RGBPACK(0xb8, 0x28, 0x1c)
+/* light and dark (GlossySlate/DESIGN.md 3.5): the colours of the field and
+ * of the texts on it; the parts of the dark theme lie in its own folder */
+struct gs_look {
+    unsigned long field[3];     /* rows 0, 132 and 239 */
+    unsigned dark, grey, black, red;
+};
+static const struct gs_look gs_looks[2] = {
+    { { 0xf7f8fa, 0xedeff3, 0xdfe3e9 },
+      LCD_RGBPACK(0x2e, 0x36, 0x44), LCD_RGBPACK(0x5b, 0x63, 0x71),
+      LCD_RGBPACK(0x14, 0x17, 0x1c), LCD_RGBPACK(0xb8, 0x28, 0x1c) },
+    { { 0x272a31, 0x1f2227, 0x16181c },
+      LCD_RGBPACK(0xe3, 0xe8, 0xef), LCD_RGBPACK(0xa1, 0xaa, 0xb8),
+      LCD_RGBPACK(0xf1, 0xf4, 0xf8), LCD_RGBPACK(0xf0, 0x67, 0x5b) },
+};
+static const struct gs_look *gs_look = &gs_looks[0];
+
+#define GS_DARK   (gs_look->dark)
+#define GS_GREY   (gs_look->grey)
+#define GS_BLACK  (gs_look->black)
+#define GS_RED    (gs_look->red)
 #define GS_WHITE  LCD_RGBPACK(0xff, 0xff, 0xff)
 #define GS_WHITE88 LCD_RGBPACK(0xe4, 0xec, 0xf8)  /* white 88 % on the blue key */
 #define GS_MINUS  "\xe2\x88\x92"    /* U+2212 */
 
-/* the field: #F7F8FA -> #EDEFF3 over rows 0-131, -> #DFE3E9 over 132-239,
- * dithered to RGB565 exactly as the skin's %dr (draw_gradient_dithered()),
- * so it is the field of the quick menu */
+/* the theme is dark when its background colour is (glossy_dark() of the
+ * core, settings.c) */
+static bool gs_dark(void)
+{
+    unsigned c = rb->global_settings->bg_color;
+    return 299 * RGB_UNPACK_RED(c) + 587 * RGB_UNPACK_GREEN(c)
+         + 114 * RGB_UNPACK_BLUE(c) < 128 * 1000;
+}
+
+/* the field: #F7F8FA -> #EDEFF3 over rows 0-131, -> #DFE3E9 over 132-239
+ * (dark: #272A31 -> #1F2227 -> #16181C), dithered to RGB565 exactly as the
+ * skin's %dr (draw_gradient_dithered()), so it is the field of the quick
+ * menu */
 static void gs_make_field(void)
 {
     static const unsigned char bayer[4][4] = {
         {   8, 136,  40, 168 }, { 200,  72, 232, 104 },
         {  56, 184,  24, 152 }, { 248, 120, 216,  88 },
     };
-    static const struct { int y, h; unsigned long c0, c1; } bands[2] = {
-        { 0, 132, 0xf7f8fa, 0xedeff3 }, { 132, 108, 0xedeff3, 0xdfe3e9 },
+    const struct { int y, h; unsigned long c0, c1; } bands[2] = {
+        { 0, 132, gs_look->field[0], gs_look->field[1] },
+        { 132, 108, gs_look->field[1], gs_look->field[2] },
     };
     for (int b = 0; b < 2; b++)
     {
@@ -345,6 +372,7 @@ static bool gs_load(void)
         gs_font_loaded[i] = id >= 0;
         gs_fonts[i] = id >= 0 ? id : FONT_UI;
     }
+    gs_look = &gs_looks[gs_dark() ? 1 : 0];
     gs_make_field();
     return true;
 }

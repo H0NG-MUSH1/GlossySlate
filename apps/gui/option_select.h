@@ -46,6 +46,10 @@ void option_talk_value(const struct settings_list *setting, int value, bool enqu
  * (option_cycle()) instead of opening option_screen(): yes/no and on/off
  * settings, and repeat. */
 bool option_cycles(const struct settings_list *setting);
+/* called when an option page is left with a new value, while the page is
+ * still on the screen (NULL: none); the switch between light and dark puts
+ * its popup there and freezes the panel (menus/theme_menu.c) */
+void option_screen_set_changed_hook(void (*hook)(void));
 void option_cycle(const struct settings_list *setting);
 #endif
 

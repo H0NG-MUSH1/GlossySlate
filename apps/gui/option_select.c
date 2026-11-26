@@ -479,12 +479,25 @@ static void val_to_selection(const struct settings_list *setting, int oldvalue,
     }
 }
 
+#ifdef IPOD_6G
+/* option_screen_set_changed_hook() */
+static void (*changed_hook)(void);
+
+void option_screen_set_changed_hook(void (*hook)(void))
+{
+    changed_hook = hook;
+}
+#endif
+
 bool option_screen(const struct settings_list *setting,
                    struct viewport parent[NB_SCREENS],
                    bool use_temp_var, const unsigned char* option_title)
 {
     int action;
     bool done = false;
+#ifdef IPOD_6G
+    bool accepted = false;
+#endif
     struct gui_synclist lists;
     int oldvalue, nb_items = 0, selected = 0, temp_var;
     int *variable;
@@ -584,6 +597,9 @@ bool option_screen(const struct settings_list *setting,
             }
             settings_save();
             done = true;
+#ifdef IPOD_6G
+            accepted = true;
+#endif
             cb_on_select_only = false; /* unset the flag so callback can be called */
         }
         else if(default_event_handler(action) == SYS_USB_CONNECTED)
@@ -605,6 +621,12 @@ bool option_screen(const struct settings_list *setting,
         }
 
     }
+#ifdef IPOD_6G
+    /* still over the page, before the status bar skin redraws for the
+     * screen behind it (pop_current_activity()) */
+    if (accepted && *variable != oldvalue && changed_hook)
+        changed_hook();
+#endif
     pop_current_activity();
     return false;
 }

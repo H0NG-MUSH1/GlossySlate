@@ -74,6 +74,47 @@ static const struct button_mapping button_context_tree_scroll_lr[]  = {
     LAST_ITEM_IN_LIST__NEXTLIST(CONTEXT_CUSTOM|CONTEXT_TREE),
 }; /* button_context_tree_scroll_lr */
 
+#ifdef IPOD_6G
+/* "Back Button: Original" (General Settings > System, global_settings.
+ * back_button): single clicks in lists and menus as on the original iPod.
+ * MENU goes back, the track buttons do nothing on a short press, so the
+ * next track button no longer confirms. Held buttons keep their functions
+ * (MENU: quick menu, SELECT: context menu, PLAY: back, in the tree with
+ * "hold L/R" the track buttons page and jump to the root). Only the list
+ * contexts change; now playing, option pages (MENU goes back there anyway),
+ * quick menu, tempo, EQ, keyboard and plugins keep their mappings. */
+static const struct button_mapping button_context_standard_original[]  = {
+    { ACTION_STD_PREV,          BUTTON_SCROLL_BACK,                 BUTTON_NONE },
+    { ACTION_STD_PREVREPEAT,    BUTTON_SCROLL_BACK|BUTTON_REPEAT,   BUTTON_NONE },
+    { ACTION_STD_NEXT,          BUTTON_SCROLL_FWD,                  BUTTON_NONE },
+    { ACTION_STD_NEXTREPEAT,    BUTTON_SCROLL_FWD|BUTTON_REPEAT,    BUTTON_NONE },
+    { ACTION_NONE,              BUTTON_LEFT,                        BUTTON_NONE },
+    { ACTION_NONE,              BUTTON_RIGHT,                       BUTTON_NONE },
+    { ACTION_STD_OK,            BUTTON_SELECT|BUTTON_REL,           BUTTON_SELECT },
+    { ACTION_STD_CANCEL,        BUTTON_MENU|BUTTON_REL,             BUTTON_MENU },
+    { ACTION_STD_QUICKSCREEN,   BUTTON_MENU|BUTTON_REPEAT,          BUTTON_MENU },
+    { ACTION_STD_CONTEXT,       BUTTON_SELECT|BUTTON_REPEAT,        BUTTON_SELECT },
+    { ACTION_STD_CANCEL,        BUTTON_PLAY|BUTTON_REPEAT,          BUTTON_NONE },
+
+    LAST_ITEM_IN_LIST
+}; /* button_context_standard_original */
+
+static const struct button_mapping button_context_tree_scroll_lr_original[]  = {
+    { ACTION_NONE,              BUTTON_LEFT,                BUTTON_NONE },
+    { ACTION_NONE,              BUTTON_LEFT|BUTTON_REL,     BUTTON_LEFT },
+    { ACTION_TREE_ROOT_INIT,    BUTTON_LEFT|BUTTON_REPEAT,  BUTTON_LEFT },
+    { ACTION_TREE_PGLEFT,       BUTTON_LEFT|BUTTON_REPEAT,  BUTTON_NONE },
+    { ACTION_NONE,              BUTTON_RIGHT,               BUTTON_NONE },
+    { ACTION_NONE,              BUTTON_RIGHT|BUTTON_REL,    BUTTON_RIGHT },
+    { ACTION_TREE_PGRIGHT,      BUTTON_RIGHT|BUTTON_REPEAT, BUTTON_NONE },
+    LAST_ITEM_IN_LIST__NEXTLIST(CONTEXT_CUSTOM|CONTEXT_TREE),
+}; /* button_context_tree_scroll_lr_original */
+
+#define BACK_ORIGINAL (global_settings.back_button == 1)
+#else
+#define BACK_ORIGINAL false
+#endif
+
 static const struct button_mapping button_context_wps[]  = {
     { ACTION_WPS_PLAY,      BUTTON_PLAY|BUTTON_REL,         BUTTON_PLAY },
     { ACTION_WPS_STOP,      BUTTON_PLAY|BUTTON_REPEAT,      BUTTON_PLAY },
@@ -136,6 +177,15 @@ static const struct button_mapping button_context_quickscreen[]  = {
     { ACTION_QS_VOLDOWN,   BUTTON_SCROLL_BACK|BUTTON_REPEAT,   BUTTON_NONE },
     { ACTION_QS_VOLUP,     BUTTON_SCROLL_FWD,                  BUTTON_NONE },
     { ACTION_QS_VOLUP,     BUTTON_SCROLL_FWD|BUTTON_REPEAT,    BUTTON_NONE },
+#ifdef IPOD_6G
+    /* the quick menu is left only with SELECT: releasing the buttons that
+     * act on press must not fall through to CONTEXT_STD, where MENU goes
+     * back with "Back Button: Original" (and to the main menu otherwise) */
+    { ACTION_NONE,          BUTTON_MENU|BUTTON_REL,             BUTTON_NONE },
+    { ACTION_NONE,          BUTTON_PLAY|BUTTON_REL,             BUTTON_NONE },
+    { ACTION_NONE,          BUTTON_LEFT|BUTTON_REL,             BUTTON_NONE },
+    { ACTION_NONE,          BUTTON_RIGHT|BUTTON_REL,            BUTTON_NONE },
+#endif
 
     LAST_ITEM_IN_LIST__NEXTLIST(CONTEXT_STD)
 }; /* button_context_quickscreen */
@@ -442,6 +492,10 @@ const struct button_mapping* get_context_mapping(int context)
     switch (context)
     {
         case CONTEXT_STD:
+#ifdef IPOD_6G
+            if (BACK_ORIGINAL)
+                return button_context_standard_original;
+#endif
             return button_context_standard;
         case CONTEXT_WPS:
             return button_context_wps;
@@ -449,12 +503,22 @@ const struct button_mapping* get_context_mapping(int context)
         case CONTEXT_TREE:
         case CONTEXT_MAINMENU:
             if (global_settings.hold_lr_for_scroll_in_list)
+            {
+#ifdef IPOD_6G
+                if (BACK_ORIGINAL)
+                    return button_context_tree_scroll_lr_original;
+#endif
                 return button_context_tree_scroll_lr;
+            }
             /* else fall through to CUSTOM|CONTEXT_TREE */
         case CONTEXT_CUSTOM|CONTEXT_TREE:
             return button_context_tree;
 
         case CONTEXT_LIST:
+#ifdef IPOD_6G
+            if (BACK_ORIGINAL)
+                return button_context_standard_original;
+#endif
             return button_context_standard;
 
         case CONTEXT_SETTINGS_EQ:

@@ -7,7 +7,7 @@ Rockbox.
 
 | | |
 | --- | --- |
-| Theme | Glossy Slate 1.0 |
+| Theme | Glossy Slate 1.1 (light and dark) |
 | Firmware | Rockbox `4.0 (dev build)`, a fork of Rockbox commit `41a3e60b9c` |
 | Device | iPod Classic (Rockbox target `ipod6g`), tested on a 6th generation iPod Classic |
 
@@ -34,11 +34,11 @@ Rockbox.
 
 | Path | Content | Copy to the iPod? |
 | --- | --- | --- |
-| `.rockbox/` | the firmware (`rockbox.ipod`, codecs, plugins, languages …) **and** the theme (`themes/glossyslate.cfg`, `wps/glossyslate.*`, `wps/glossyslate/`, `fonts/*GlossySlate*`) | **yes**, merged into `/.rockbox` (see 3.) |
+| `.rockbox/` | the firmware (`rockbox.ipod`, codecs, plugins, languages …) **and** the theme in light and dark (`themes/glossyslate.cfg`, `themes/glossyslate_dark.cfg`, `wps/glossyslate*.*`, `wps/glossyslate/`, `wps/glossyslate_dark/`, `fonts/*GlossySlate*`) | **yes**, merged into `/.rockbox` (see 3.) |
 | `README.md` | this guide | no |
-| `previews/` | pictures of the theme | no |
+| `previews/`, `previews-dark/` | pictures of the theme, light and dark | no |
 | `DESIGN.md`, `ROCKBOX-CHANGES.md`, `SETTINGS-WITHOUT-TILE.md` | design specification and what the theme needs from the firmware | no |
-| `tools/`, `graphics/`, `firmware-assets/` | sources and tools to rebuild the theme | no |
+| `tools/`, `graphics/`, `firmware-assets/`, `firmware-assets-dark/` | sources and tools to rebuild the theme | no |
 | `GlossySlate.zip` | this package as one file | no |
 
 Unzip `GlossySlate.zip` on your computer, **not** on the iPod. Only the
@@ -80,8 +80,9 @@ contents of `.rockbox/` go onto the iPod.
    If no `.rockbox` folder exists on the iPod yet (first installation),
    simply copy the package's `.rockbox` folder into the root of the iPod.
 
-3. **Updating from an older Glossy Slate:** delete the folder
-   `/.rockbox/wps/glossyslate/` on the iPod before step 2, so that no
+3. **Updating from an older Glossy Slate:** delete the folders
+   `/.rockbox/wps/glossyslate/` and `/.rockbox/wps/glossyslate_dark/` (if
+   there) on the iPod before step 2, so that no
    pictures of the older version stay behind. It contains only theme
    pictures.
 4. Eject the iPod on the computer, then unplug it. If Rockbox shows
@@ -90,7 +91,8 @@ contents of `.rockbox/` go onto the iPod.
 5. Check the firmware: *System › Rockbox Info* (in the main menu) must
    show the version **4.0 (dev build)**.
 6. Choose the theme: *Settings › Theme Settings › Browse Theme Files ›
-   glossyslate*.
+   glossyslate*. Light or dark: *Settings › Theme Settings › Appearance*
+   (switching stops playback, as every change of the theme does).
 7. **Build the database again** – required once when you come from stock
    Rockbox or from an older build of this firmware (it uses a new database
    version and ignores the old one): *Settings › General Settings ›

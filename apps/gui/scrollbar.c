@@ -22,6 +22,9 @@
 #include "config.h"
 #include "limits.h"
 #include "bmp.h"
+#ifdef IPOD_6G
+#include "settings.h"               /* glossy_dark() */
+#endif
 
 /* calculates the start and size of the knob */
 static void scrollbar_helper(int min_shown, int max_shown, int items,
@@ -276,6 +279,11 @@ extern void lcd_alpha_bitmap_part(const unsigned char *src, int src_x,
  * the knob is grey, over a blue selection bar dark blue. */
 #define OVERLAY_KNOB_ALPHA   8
 #define OVERLAY_CORNER_ALPHA 13
+/* GlossySlate dark (glossy_dark()): black is lost on the dark lists, so the
+ * knob is white there, 6/15 opaque (GlossySlate/DESIGN.md 3.5); the sides
+ * of its ends as light as before */
+#define OVERLAY_KNOB_ALPHA_DARK   9
+#define OVERLAY_CORNER_ALPHA_DARK 13
 #define OVERLAY_MASK_STRIDE  32 /* pixels per mask row, even, >= knob */
 
 /* alpha faded towards 15 (invisible) by fade steps */
@@ -295,8 +303,11 @@ void gui_scrollbar_draw_overlay(struct screen *screen, int x, int y,
     int gap = MIN(GUI_SCROLLBAR_OVERLAY_GAP, width - 1);
     int knob_w = MIN(width - gap, OVERLAY_MASK_STRIDE);
     int len = height - 2 * OVERLAY_END_GAP;
-    int knob_alpha = overlay_alpha(OVERLAY_KNOB_ALPHA, fade);
-    int corner_alpha = overlay_alpha(OVERLAY_CORNER_ALPHA, fade);
+    const bool dark = glossy_dark();
+    int knob_alpha = overlay_alpha(dark ? OVERLAY_KNOB_ALPHA_DARK
+                                        : OVERLAY_KNOB_ALPHA, fade);
+    int corner_alpha = overlay_alpha(dark ? OVERLAY_CORNER_ALPHA_DARK
+                                          : OVERLAY_CORNER_ALPHA, fade);
     int knob_x, start, size;
 
     if (screen->screen_type != SCREEN_MAIN || knob_w <= 0 || len <= 0 ||
@@ -324,7 +335,7 @@ void gui_scrollbar_draw_overlay(struct screen *screen, int x, int y,
     }
 
     unsigned fg = screen->get_foreground();
-    screen->set_foreground(LCD_BLACK);
+    screen->set_foreground(dark ? LCD_WHITE : LCD_BLACK);
     screen->set_drawmode(DRMODE_FG);
     y += OVERLAY_END_GAP + start;
     for (int row = 0; row < size; row++)

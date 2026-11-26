@@ -627,9 +627,23 @@ static int eqgs_fonts[EQGS_FONT_COUNT];
 static bool eqgs_font_loaded[EQGS_FONT_COUNT];
 static fb_data *eqgs_field;
 
-#define EQGS_DARK    LCD_RGBPACK(0x2e, 0x36, 0x44)
-#define EQGS_GREY    LCD_RGBPACK(0x5b, 0x63, 0x71)
-#define EQGS_BLACK   LCD_RGBPACK(0x14, 0x17, 0x1c)
+/* light and dark (glossy_dark(), GlossySlate/DESIGN.md 3.5): the colours
+ * of the field and of the texts on it, as on the tempo screen */
+struct eqgs_look {
+    unsigned long field[3];     /* rows 0, 132 and 239 */
+    unsigned dark, grey, black;
+};
+static const struct eqgs_look eqgs_looks[2] = {
+    { { 0xf7f8fa, 0xedeff3, 0xdfe3e9 }, LCD_RGBPACK(0x2e, 0x36, 0x44),
+      LCD_RGBPACK(0x5b, 0x63, 0x71), LCD_RGBPACK(0x14, 0x17, 0x1c) },
+    { { 0x272a31, 0x1f2227, 0x16181c }, LCD_RGBPACK(0xe3, 0xe8, 0xef),
+      LCD_RGBPACK(0xa1, 0xaa, 0xb8), LCD_RGBPACK(0xf1, 0xf4, 0xf8) },
+};
+static const struct eqgs_look *eqgs_look = &eqgs_looks[0];
+
+#define EQGS_DARK    (eqgs_look->dark)
+#define EQGS_GREY    (eqgs_look->grey)
+#define EQGS_BLACK   (eqgs_look->black)
 #define EQGS_WHITE   LCD_RGBPACK(0xff, 0xff, 0xff)
 #define EQGS_WHITE88 LCD_RGBPACK(0xe4, 0xec, 0xf8)
 #define EQGS_MINUS   "\xe2\x88\x92"  /* U+2212 */
@@ -643,8 +657,9 @@ static void eqgs_make_field(void)
         {   8, 136,  40, 168 }, { 200,  72, 232, 104 },
         {  56, 184,  24, 152 }, { 248, 120, 216,  88 },
     };
-    static const struct { int y, h; unsigned long c0, c1; } bands[2] = {
-        { 0, 132, 0xf7f8fa, 0xedeff3 }, { 132, 108, 0xedeff3, 0xdfe3e9 },
+    const struct { int y, h; unsigned long c0, c1; } bands[2] = {
+        { 0, 132, eqgs_look->field[0], eqgs_look->field[1] },
+        { 132, 108, eqgs_look->field[1], eqgs_look->field[2] },
     };
     for (int b = 0; b < 2; b++)
     {
@@ -722,6 +737,7 @@ static bool eqgs_load(void)
         eqgs_font_loaded[i] = id >= 0;
         eqgs_fonts[i] = id >= 0 ? id : FONT_UI;
     }
+    eqgs_look = &eqgs_looks[glossy_dark() ? 1 : 0];
     eqgs_make_field();
     return true;
 }

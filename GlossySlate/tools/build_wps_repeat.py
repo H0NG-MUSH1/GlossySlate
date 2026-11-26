@@ -18,11 +18,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from tools import raster as R  # noqa: E402
+import design as D  # noqa: E402
 
-PATH = os.path.join(os.path.dirname(HERE), '.rockbox', 'wps', 'glossyslate', 'wps_repeat.bmp')
+PATH = os.path.join(D.WPS_DIR, 'wps_repeat.bmp')
 FRAME_H = 10
 ALL, ONE = 1, 2              # frame indices from 0: off, all, one, (4), A-B
-ACCENT = R.hexc('2160CB')    # design.ACCENT['solid'], the active symbols
+ACCENT = R.hexc(D.hx(D.WPS_ON))    # the active symbols (light: design.ACCENT['solid'])
 DOT = (2.0, 2.2, 1.8)        # centre x, y and radius of the dot in px
 GAP = 0.9                    # free ring around the dot
 

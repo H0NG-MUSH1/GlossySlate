@@ -848,6 +848,9 @@ void list_draw(struct screen *display, struct gui_synclist *list)
                 colour = global_settings.lst_color;
             else if (speaker)
                 colour = list_theme_color(global_settings.list_arrow_color);
+            else if (glossy_dark()) /* the accent's light end: the dark
+                                     * blue is too weak on dark lists */
+                colour = LCD_RGBPACK(0x3d, 0x82, 0xe0);
             else /* the accent: the dark blue of the selection bar */
                 colour = global_settings.lsg_bottom_color ==
                          LIST_COLOR_FROM_THEME ?

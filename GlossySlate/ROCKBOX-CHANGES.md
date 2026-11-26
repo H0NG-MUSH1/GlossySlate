@@ -9,14 +9,29 @@ repository (based on `41a3e60b9c`) and against the notes on the fork's
 firmware updates. The firmware side of every point is described in
 `docs/ipod6g-*.md`.
 
-**State of the theme (1.0):** `glossyslate.sbs` (4380 elements) and
-`glossyslate.wps` (601 elements) pass `lib/skin_parser` of the fork without
-errors (section 9). All cfg settings, tags, parameters and file formats
+**State of the theme (1.1):** `glossyslate.sbs` and `glossyslate_dark.sbs`
+(4441 elements each), `glossyslate.wps` and `glossyslate_dark.wps` (601),
+`glossyslate.wrs` and `glossyslate_dark.wrs` (144) pass `lib/skin_parser` of
+the fork without errors (section 9). All cfg settings, tags, parameters and file formats
 (fonts RB12, BMP 24/32 bit) are checked against the source. The previews
 in `previews/` come from a simulator (`tools/preview.py`), not from the
 device; the theme itself runs on the iPod Classic 6G with this fork.
 
 ---
+
+## 0.1 What changed in theme 1.1
+
+- **Dark variant** `glossyslate_dark` next to the light theme, switched in
+  *Theme Settings › Appearance* (`docs/ipod6g-dark-mode.md`); the battery
+  is the same in both.
+- **Sidebar tiles** for Appearance, Night Mode (the moon) and Back Button.
+- **Status bar:** all symbols on the centre of the battery (y 10.5),
+  play/pause 9 × 11; the lock screen's lock on the same centre.
+- **Quick menu:** volume and brightness values 5 px further left, so that
+  "Level 32" is no longer cut off.
+
+Theme 1.1 needs the firmware of this repository from 26 November 2026 on:
+its skins ask for the settings of night mode and back button (`%Sv`).
 
 ## 0. What changed on the way to theme 1.0
 
@@ -56,15 +71,18 @@ device; the theme itself runs on the iPod Classic 6G with this fork.
 
 1. Copy the folder `.rockbox` of the theme into the root of the iPod and
    merge it with the existing `.rockbox` (it holds only new files:
-   `themes/glossyslate.cfg`, `wps/glossyslate.*`, `wps/glossyslate/`,
-   `fonts/*GlossySlate*`). Delete an older `wps/glossyslate/` first, so that
-   no pictures of an older version stay behind. On macOS the folder is
-   hidden: show it in the Finder with ⌘⇧. (Cmd-Shift-dot).
+   `themes/glossyslate.cfg`, `themes/glossyslate_dark.cfg`,
+   `wps/glossyslate*.*`, `wps/glossyslate/`, `wps/glossyslate_dark/`,
+   `fonts/*GlossySlate*`). Delete an older `wps/glossyslate/` and
+   `wps/glossyslate_dark/` first, so that no pictures of an older version
+   stay behind. On macOS the folder is hidden: show it in the Finder with
+   ⌘⇧. (Cmd-Shift-dot).
 2. On the iPod: Settings → Theme Settings → Browse Theme Files →
-   `glossyslate`.
+   `glossyslate`. Light or dark: Settings → Theme Settings → Appearance
+   (`docs/ipod6g-dark-mode.md`).
 3. The pictures of the album list are built into the fork (section 6).
 
-Theme 1.0 needs the fork in this repository. A Rockbox without its changes
+Theme 1.1 needs the fork in this repository. A Rockbox without its changes
 does not know `%LV`, `%Lo`, `%Mc`, `%Sv`, `%cD` and `%Cd(…)` with
 parameters, rejects the skins and falls back to the default theme.
 
@@ -224,9 +242,24 @@ covers are sure to match.
 
 ## 4. Done in the fork and used by the theme
 
+- **Dark mode:** *Theme Settings › Appearance* switches between
+  `glossyslate` and `glossyslate_dark` and keeps the other settings; what
+  the firmware draws itself (scroll knob, podcast dot, default cover of the
+  album lists, Cover Flow, tempo, EQ) follows the cfg `background color`
+  (`docs/ipod6g-dark-mode.md`, `DESIGN.md` 3.5).
+- **Night mode:** *Display › LCD Settings › Night Mode*: a warmer picture
+  by hand or by a daily schedule (start and end time, checked at every
+  start), warmth 10–100 %. The LCD driver scales green and blue on the
+  way to the panel; off it costs nothing (`docs/ipod6g-night-mode.md`).
+  The sidebar shows a moon tile (`tools/build_moon_glyph.py`).
+- **Back button:** *General Settings › System › Back Button*: Rockbox
+  (previous track goes back, next track confirms, MENU to the main menu) or
+  Original (MENU goes back, the track buttons do nothing in lists); single
+  clicks only, held buttons unchanged (`docs/ipod6g-more-changes.md`).
 - **Scroll bar as an overlay:** a dark knob without a track, stays 1 s after
   the last movement and fades out in 7 steps over 350 ms
-  (`apps/gui/scrollbar.c`). Theme: `scrollbar: right`, `scrollbar width: 6`.
+  (`apps/gui/scrollbar.c`; white in the dark theme). Theme:
+  `scrollbar: right`, `scrollbar width: 6`.
 - **Podcasts and audiobooks in the main menu:** open their categories of the
   database, in the style of the album list with covers. The database keeps
   music (`/Music`), podcasts (`/Podcasts`) and audiobooks (`/Audiobooks`)
@@ -365,6 +398,10 @@ Procedure in the fork:
 3. The theme supplies the default cover for the mini player and the now
    playing screen itself (`cover100_fx.bmp`, `cover116_fx.bmp`, the same
    picture with the effect).
+4. Dark theme: `firmware-assets-dark/` holds the dark default cover
+   (`tools/build_all.py dark`); `tools/ipod6g_albumart_header.py` makes
+   `apps/albumart_list_default_dark.h` from its `_512.png`. The special
+   pictures are the same in both themes.
 
 ---
 

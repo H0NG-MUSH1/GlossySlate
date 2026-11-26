@@ -68,6 +68,16 @@ are guarded by `IPOD_6G` in the source.
 
 - Glossy selection bar, list arrows, values on the right of setting rows,
   an overlay scrollbar that fades out.
+- **Light and dark:** *Theme Settings › Appearance* switches to a dark
+  variant (dark lists and status bar, a night-blue sidebar; tiles and the
+  blue accent stay) and back, without touching the other settings. Cover
+  Flow, tempo, the graphic EQ and the album list follow it.
+- **Night mode:** a warmer picture for the evening (*Display › LCD
+  Settings › Night Mode*), by hand or on a daily schedule, with an
+  adjustable warmth.
+- **Back button like the original iPod:** *General Settings › System ›
+  Back Button › Original* makes MENU go back in menus and lists; the track
+  buttons then no longer go back or confirm there (held buttons unchanged).
 
 <table>
   <tr>
@@ -189,7 +199,8 @@ A more detailed installation readme can be found [here](GlossySlate/README.md).
 2. **Firmware & Theme:** build the firmware yourself or unzip the latest release
     into the root of the iPod. The release also contains the theme. Copy the contents
     of `GlossySlate/.rockbox/` into the iPod's `/.rockbox/` folder. On the iPod choose
-    *Settings › Theme Settings › Browse Theme Files › glossyslate*.
+    *Settings › Theme Settings › Browse Theme Files › glossyslate*. Light or dark:
+    *Settings › Theme Settings › Appearance*.
 4. **Music:** put music into `/Music`, podcasts into `/Podcasts/<podcast>/`
    and audiobooks into `/Audiobooks/<audiobook>/`, then build the database
    (*Main Menu › Music (hold center button) › Initialize Now*). Loading the

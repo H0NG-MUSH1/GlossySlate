@@ -1009,3 +1009,76 @@ saturation_tables:
 
     .size   saturation_tables, .-saturation_tables
 #endif  /* YUV2RGB_VERSION */
+
+#ifdef IPOD_6G
+/****************************************************************************
+ * Night mode (lcd-s5l8702.c, docs/ipod6g-night-mode.md):
+ *
+ * void lcd_night_words(uint32_t *out, const uint32_t *in, int words,
+ *                      unsigned gains);
+ *
+ * Copies words (two RGB565 pixels each, both pointers 4 byte aligned) and
+ * scales green and blue of both pixels at once: gains = kg | kb << 16,
+ * 0..256. A 6 bit green or 5 bit blue times 256 plus the rounding half
+ * stays below 1 << 14, so it does not reach the other pixel's half and one
+ * MLA scales the channel of both pixels; red passes. 9 data processing
+ * instructions per word, 2 words per loop, no interlocks on the ARM926
+ * (MLA has its result after one more instruction).
+ ****************************************************************************/
+    .section .icode, "ax", %progbits
+    .align  2
+    .global lcd_night_words
+    .type   lcd_night_words, %function
+lcd_night_words:
+    @ r0 = out, r1 = in, r2 = words, r3 = gains
+    stmfd   sp!, { r4-r11, lr }
+    mov     r4, r3, lsr #16         @ r4 = kb
+    bic     r3, r3, r4, lsl #16     @ r3 = kg
+    ldr     r5, =0x00800080         @ rounding half of both pixels
+    ldr     r6, =0x003f003f         @ green, moved down by 5
+    ldr     r7, =0x001f001f         @ blue
+    ldr     r8, =0xf800f800         @ red
+    subs    r2, r2, #2
+    blt     2f
+1:  @ two words, four pixels
+    ldmia   r1!, { r9, r10 }
+    and     r11, r6, r9, lsr #5     @ g
+    mla     r11, r3, r11, r5        @ g * kg + 0.5 (Rd != Rm on ARMv5)
+    and     r12, r9, r7             @ b
+    mla     r12, r4, r12, r5        @ b * kb + 0.5
+    and     r9, r9, r8              @ r
+    and     r11, r6, r11, lsr #8
+    orr     r9, r9, r11, lsl #5
+    and     r12, r7, r12, lsr #8
+    orr     r9, r9, r12
+    and     r11, r6, r10, lsr #5
+    mla     r11, r3, r11, r5
+    and     r12, r10, r7
+    mla     r12, r4, r12, r5
+    and     r10, r10, r8
+    and     r11, r6, r11, lsr #8
+    orr     r10, r10, r11, lsl #5
+    and     r12, r7, r12, lsr #8
+    orr     r10, r10, r12
+    stmia   r0!, { r9, r10 }
+    subs    r2, r2, #2
+    bge     1b
+2:  @ one word left?
+    adds    r2, r2, #2
+    beq     3f
+    ldr     r9, [r1]
+    and     r11, r6, r9, lsr #5
+    mla     r11, r3, r11, r5
+    and     r12, r9, r7
+    mla     r12, r4, r12, r5
+    and     r9, r9, r8
+    and     r11, r6, r11, lsr #8
+    orr     r9, r9, r11, lsl #5
+    and     r12, r7, r12, lsr #8
+    orr     r9, r9, r12
+    str     r9, [r0]
+3:
+    ldmfd   sp!, { r4-r11, pc }
+    .ltorg
+    .size   lcd_night_words, .-lcd_night_words
+#endif /* IPOD_6G */
