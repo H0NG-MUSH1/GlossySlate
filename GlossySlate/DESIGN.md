@@ -376,13 +376,14 @@ Variants of the sidebar:
   with the month in capitals 13 px bold white ("NOV", `%cD(month)`), the day
   46 px regular `#0E1016`. Value below: the date 17 px bold (`%cD(short)`).
 - **Symbol without a tile** (main menu: music, podcasts, audiobooks,
-  playlists, settings, system and "Now Playing" without playback): the symbol
+  playlists, radio, settings, system and "Now Playing" without playback): the symbol
   stands bare on the blue field in the place of the tile, without a tile and
   without a reflection; the title like every title. Music and "Now Playing"
   show the note (`note`), podcasts the rings (`podcast_rings`), audiobooks
   the book (`audiobook`), playlists `playlists`, settings `settings`, system
-  `info`. Sizes and material in 5.11. The tile symbols (`podcast`, `book`,
-  `playlist`, `gear`, `info`) stay in the tile font; entries without a
+  `info`, radio the transmitter mast (`radio`). Sizes and material in 5.11.
+  The tile symbols (`podcast`, `book`, `playlist`, `gear`, `info`) stay in the
+  tile font; entries without a
   symbol of their own still show `gear`.
 - **Album art corners** (picture preview instead of a symbol): the default
   cover 78 × 78 in the place of the tile (x 41, y 79), corners as set
@@ -457,9 +458,10 @@ Grid 156 × 156, origin at the top left. Rules:
 | `sun` | brightness | |
 | `timer` | backlight | |
 | `eq` | equaliser | bars |
-| `shuffle` / `shuffleOff` | shuffle on / off | off = two parallel arrows |
-| `repeatOff` / `repeat` / `repeatOne` | repeat off / all / one | off = one arrow; one = disc r 17 with a punched-out "1" at the top left at (30, 40) |
+| `shuffle` / `shuffleOff` | shuffle on / off | off = two parallel arrows; the bars end at x 100 where the heads begin (30 November 2026: before, they reached x 101, and the overlap of the even-odd path cut a slit between bar and head; `build_tile_glyphs.py` closes it in the rendered glyph) |
+| `repeatOff` / `repeat` / `repeatOne` | repeat off / all / one | off = one arrow (its bar ends at x 100 like those of `shuffleOff`); one = disc r 17 with a punched-out "1" at the top left at (30, 40) |
 | `reset` | reset, manage settings | anticlockwise circular arrow: arc around (78, 78), radius 39.6, stroke 13, straight ends, from 12 o'clock over left, bottom, right to 45° top right (106, 50); head a triangle (122, 34), (90, 66), (90, 34), right angle at the top left, covering the end of the arc; dot r 10.5 in the middle. Corners of the head on even values, exactly on pixels in the 78 tile (state 1.5) |
+| `notes_arrow` | Rockbox Radio: All Tracks First | three eighth notes of equal size side by side, drawn like the playlist note (head 17.69 : 14.89 rotated by −15.3°, flag a slanted block, scaled 0.56, stem 8, each flag 7.6 before the next stem); above them a flat arc arrow, stroke 8, round start, filled head 22 × 26: it starts right of the third note (133, 58), rises 20 over the chord and ends with the tip above the first note (31, 51). Content x 18–138, y 28–128. A finished glyph (`tools/sources/tiles/notes_arrow.png`) at U+E054 (30 November 2026) |
 | `calendar` | time & date (fallback) | the real picture is the calendar card |
 | `art_round` / `art_square` | album art / album art corners | the theme uses only `art_round` (setting "Album Art"); the album art corners show a picture preview |
 | `scroll_off` / `scroll_left` / `scroll_right` | scroll bar | |
@@ -482,6 +484,7 @@ Symbols without a tile (5.11), in the 156 grid, stroke 6:
 | `settings` | settings | a filled gear with 8 teeth, one tooth at the top; hub r 17 cut out |
 | `info` | system | a filled disc r 60, the "i" cut out |
 | `bookmarks` | Recent Bookmarks | a bookmark ribbon |
+| `radio` | Radio | a transmitter mast after the supplied SVG (30 November 2026): a dot r 11.7 on top, four arcs around it open at the bottom (3.2–3.9 wide), two legs and a cross brace, stroke 7.5 with round ends |
 
 Their paths are in `tools/sym_pur.json` and as SVG in `tools/symbols/`.
 
@@ -496,7 +499,9 @@ put into the tile font at U+E022–U+E052 by `tools/build_tile_glyphs.py`
 at U+E006). The moon of the night mode (Display › Night Mode, fork) at
 U+E053 is not the designer's: a filled crescent drawn by
 `tools/build_moon_glyph.py` in the measured style of the delivered glyphs
-(same box, symbol height and reflection). Revised on the evening of 17 November: bass and treble show the
+(same box, symbol height and reflection). U+E054 holds `notes_arrow`, a
+finished glyph of the designer for Rockbox Radio (30 November 2026; the
+handoff had U+E053, which the moon already holds here). Revised on the evening of 17 November: bass and treble show the
 speaker with a slow wave and with three quick waves (no clefs), the dynamic
 range compressor and its entries the wave with an arrow from above and one
 from below (the tile of the first delivery, the owner's wish), and
@@ -579,7 +584,12 @@ that `build_assets.py` lists go into the tile font.
   volume is always shown graphically.
 - Pills for format and sample rate: height 14, radius 7, border `#AEB5C0`,
   gradient white → `#DCE1E8`, text 11 px bold `#3B4350`. Format 44 wide,
-  rate 56 wide, 4 apart.
+  rate 56 wide, 4 apart. Which of them show is set in *Theme Settings ›
+  File Info* (fork, cfg `file info`): Off, Format, Sample Rate or Both
+  (the default). The sample rate alone stands at x 144, where the format
+  pill begins (`%xl(PillF,wps_pill_rate.bmp,0,0)`); the texts are viewports
+  of their own (`FiFormat`, `FiRate`, `FiRateL`) that the screen logic shows
+  with `%Vd` only when needed, so the two at x 144 never clear each other.
 
 ### 5.9 Clocks
 
@@ -791,6 +801,100 @@ like the skin's `%dr`; no picture is loaded.
   from the slide cache in the plugin buffer, never from the playback
   buffer. The fonts are those the status bar skin loads (shared).
 
+### 5.15 Rockbox Radio
+
+Rockbox Radio (plugin `rockbox_radio.rock`, after BrankovS/Rockbox-radio: an
+offline radio that plays the music of the database as three stations;
+`docs/ipod6g-radio.md`) from the designer's boards "Radio" (parts in
+`tools/radio/`, written for the theme of `GS_MODE` into
+`.rockbox/wps/<theme>/radio/` by `tools/build_radio.py`). The skin does not
+draw it: the plugin loads the parts into its own buffer while it is open
+(about 0.42 MB of the 2 MB plugin buffer, taken before its library index,
+all freed when it closes) and draws them itself; with another theme it
+draws its own screens.
+
+- **Tuner** (full width below the theme's status bar, title "Radio"):
+  - `tuner.bmp` at 0, 22: the field of the lock screen (the same 16 bands,
+    dithered like `%dr`) with the dial box at 14, 30: 292 × 88, radius 8,
+    the tile gradient, a scale 87.5–108 MHz over x 26–294: long ticks 2 × 14
+    at 88, 92 … 108 MHz with 10 px bold labels (`#DFE6F3` 80 %), short
+    ticks 1 × 7 every MHz (55 %), base line in row 100 (35 %); below the box
+    its reflection, 18 high (70 % → 0).
+  - In the box: the station 17 px bold white at 26, 39 (up to x 220), below
+    it 13 px bold `#DCE6F2` at 26, 60 the frequency ("87,9 MHz", decimal
+    separator of the language), for Custom Era FM with the decade first
+    ("1990s · 93.5 MHz"). The status on the right: a word 11 px bold
+    `#DFE6F3` right-aligned at x 294, y 42, its lamp 8 × 8 6 px before it at
+    y 45: ON AIR (red lamp), PAUSED (two bars), LOADING, TUNING and INDEXING
+    (blue lamp, the accent), STANDBY (grey lamp).
+  - The needle `needle.bmp` (10 × 62, with the reflection of its stroke) at
+    x − 4, 74 with x = 26 + (f − 87.5 MHz) · 268 / 20.5, rounded: Random FM
+    87.9, Custom Era FM 93.5, 90s & 00s FM 99.9 MHz. While the radio tunes
+    in or reads the database it sweeps over the scale and back (x 26–294,
+    2.4 s each way).
+  - Below the box, centred in x 14–306: title 17 px bold white (y 140),
+    artist 13 px bold white (y 161), album 11 px bold `#DCE6F2` with
+    " · year" when known (y 178); long texts scroll from the left (the
+    scrolling engine with the user's scroll settings). The progress bar
+    uses `radio/track.bmp` (the colour of `wps_track.bmp` with the WPS fill's
+    rounded alpha coverage) and the now playing screen's `wps_fill_l.bmp`,
+    `wps_fill_r.bmp`, `wps_cap.bmp` at 14, 200; the times are 11 px bold
+    `#DCE6F2` at y 215: elapsed at 14, remaining with "−" right-aligned at
+    306.
+  - Without a track instead: "Waiting for audio…" (13 px `#DCE6F2`, y 161);
+    tuning in: "Tuning in" (17 px white, y 150); reading the database:
+    "Reading the database", below it "12408 tracks read" (11 px `#DCE6F2`,
+    y 172); without a station: "Radio off", below it "Play tunes in · Select
+    shows the stations"; a notice (5 s) 13 px white in at most two lines
+    from y 146 (one line: y 154), below it "Select shows the stations".
+  - Drawn only where something changes: the whole tuner when the station,
+    the status, the track or a notice changes, then the progress bar and
+    the times once a second, the needle (with the frequency line, whose
+    comma reaches into its rows) while it sweeps. Nothing is drawn while the
+    key lock shows the lock screen or the display is dark.
+- **Lists** (stations, the decades of Custom Era FM, settings): the fork's
+  lists (`gui_synclist`: gloss bar, arrows, values, the speaker) with a
+  sidebar. While a list of the radio is shown the plugin sets the activity
+  `ACTIVITY_RADIOLIST` (`%cs` = 23): the skin shows the half status bar with
+  the list title and puts the bare sidebar field (`SideCover`) in the
+  backdrop. On it the plugin draws the tile (`tile_*.bmp`, opaque, 78 × 113
+  at 201, 79), the title 17 px bold white centred in 165–315 at y 17 and the
+  value 13 px bold white centred at y 202; the old title and value it
+  clears from the skin's backdrop (no `sidebar.bmp` of its own). After a
+  full update of the skin (track change, end of the key lock), which puts
+  the backdrop back around the list, it draws them again at once.
+  - Stations: Random FM, Custom Era FM, 90s & 00s FM, Settings, all with an
+    arrow; the playing station with the speaker. Tiles: the scale with the
+    red needle and two waves at the station's frequency
+    (`tile_station_0…2`), the gear for Settings. Value: the frequency
+    (Custom Era FM with the last decade first).
+  - Decades (title "Custom Era FM"): 1970s … 2010s with arrows, the playing
+    one with the speaker. Tile: the decade in large digits over a time line
+    1970–2020 with the needle (`tile_era_0…4`). Value "1990–1999".
+  - Settings with the value in the row ("On", "8 s"). Tiles of the tile
+    font: Autostart `resume`, Earliest and Latest `timer`, Keep Station
+    `bookmark`, All Tracks First `notes_arrow`; Tune In Live the red dot of the
+    recording screen (`rec_dot.bmp`: rim `#9E2A22`, inside `#F49088` →
+    `#D9352F` → `#B8281C`) at r 22 with a 1.5 px rim, centred on the tile,
+    with a reflection like the glyphs (`tile_seek.bmp`); Mix Artists
+    `shuffle` when it is on and `shuffleOff` (the arrows straight) when it is
+    off, as Shuffle in the settings (`tile_artists.bmp`,
+    `tile_artists_off.bmp`). On/off settings show no value under the tile;
+    Earliest and Latest show "8 s" between two arrows (`value_left.bmp`,
+    `value_right.bmp`, 8 px from the text), because left and right change
+    it.
+- Keys: the wheel moves in the lists; Select opens the stations or chooses;
+  Menu goes back and leaves the radio from the tuner; Play pauses, without a
+  station it tunes in; in the tuner left restarts the track, right skips
+  it; in the settings left and right change the value. In the stations and
+  decades the track buttons follow *Back Button* (Rockbox: back and
+  confirm, Original: nothing).
+- Main menu: the entry "Radio" with the bare radio symbol (6.1).
+- Dark: the same; `build_radio.py` puts the dial and the tiles on the dark
+  field and sidebar. The texts on blue keep their colours.
+- Left out from the plugin: the hint lines, the level bars and the entry
+  "Exit radio" (Menu leaves the radio).
+
 ## 6. Screens
 
 All coordinates absolute.
@@ -820,12 +924,13 @@ All coordinates absolute.
   As the value for recording "No recordings" / "1 recording" / "5
   recordings" (audio files in the recording folder), for shortcuts "No
   shortcuts" / "1 shortcut" / "2 shortcuts" (`%Mc(recordings|shortcuts)`);
-  files and plugins without a value. So in the main menu only "Volume Limit"
-  (not in the menu) and the radio (no tuner) still have a tile.
+  files and plugins without a value. Radio also has a symbol without a tile.
 - Every count is the number followed by a word from the language
   (`%Mc(albums) %Sx(albums)`); "No …" and "1 …" are phrases of their own.
-- Radio playing (design; the iPod 6G has no tuner): a tile with a station
-  dial, below it the station name and frequency.
+- "Radio" (Rockbox Radio, 5.15; the entry of the fork's main menu, on and
+  off and its place in *Settings › Main Menu*): the bare `radio` symbol,
+  the title, no value. The skin knows the entry by the phrase "Radio"
+  (`%Sx(Radio)`) and still by "FM Radio".
 
 ### 6.2 Settings and sub menus with the sidebar
 
@@ -845,16 +950,23 @@ All coordinates absolute.
   value.
 - "Time & Date" shows the calendar card instead of the tile, "Album Art
   Corners" and "Key Lock" their picture preview (5.4).
+- Theme Settings (fork, 30 November 2026): after "Appearance" the theme's
+  own settings as entries of their own, each opening its page: "Second Line
+  in Player" (tile `secondline`, value the second line), "Album Art Corners"
+  and "Key Lock" (their picture previews), "File Info" (tile `audio_file`,
+  value Off / Format / Sample Rate / Both; 5.8). Before, the first three were
+  in the sub menu "Status-/Scrollbar", which now holds only the scroll bar.
 - System: the logo tile, below it "Glossy Slate" and "Version …" (5.4).
 
 ### 6.3 Option pages
 
-- Exist only for album art corners, key lock and settings with more than
-  three values (except repeat). The pages for shuffle, repeat, second line
-  and scroll bar can no longer be reached.
+- Every setting has its page, except plain on/off and yes/no settings and
+  repeat, which switch in their row (`option_cycles()` in
+  `apps/gui/option_select.c`). So second line, album art corners, key lock,
+  file info and scroll bar open theirs; shuffle and repeat have none.
 - List on the left with a check mark in the selected row, sidebar with the
   title of the setting, the tile of the selected option and its name as the
-  value.
+  value. File Info shows its own tile (`audio_file`) for every option.
 - Pictures of their own: album art corners (default cover rounded/square,
   title "Album Art Corners", value the selected option) and key lock
   (picture preview Normal or Lock Screen, title the selected option, value
@@ -953,8 +1065,7 @@ The iPod stays in USB mode until the cable is pulled.
 - **Recording:** status bar with a red dot, levels L/R as green bars, list of
   the recording settings with values in `#5677B0`, sidebar with the
   microphone tile, running time and file size.
-- **Radio:** a station dial 88–108 MHz in a tile with a red needle,
-  frequency and station name below it.
+- **Radio:** the station dial is the tuner of Rockbox Radio (5.15).
 
 ---
 
@@ -998,15 +1109,17 @@ The iPod stays in USB mode until the cable is pulled.
 | `.rockbox/wps/glossyslate/*.bmp` | 60 bitmaps of the skins (24 bit with dithering or 32 bit with alpha) |
 | `.rockbox/wps/glossyslate/cover_flow.bmp` | default cover of Cover Flow (5.14), loaded by `pictureflow.rock` |
 | `.rockbox/wps/glossyslate/tempo/*.bmp` | 23 parts of the tempo screen (5.12), loaded by `pitch_screen.rock` while it is open |
+| `.rockbox/wps/glossyslate/radio/*.bmp` | 25 parts of Rockbox Radio (5.15), loaded by `rockbox_radio.rock` while it is open |
 | `.rockbox/wps/glossyslate/eq/*.bmp` | 21 parts of the graphical EQ (5.13), loaded by the core while the screen is open |
 | `.rockbox/fonts/*.fnt` | 11 fonts (RB12, 4 bit anti-aliasing) |
-| `.rockbox/wps/glossyslate/side_symbols.bmp` | symbols without a tile (5.11): frames 1 podcasts, 2 music, 3 audiobooks, 4 playlists, 5 settings, 6 bookmarks, 7 system, 8 recording, 9 files, 10 plugins, 11 shortcuts, 88 × 88 each (the symbol for the volume limit, drawn but never used, was taken out on 16 November 2026) |
+| `.rockbox/wps/glossyslate/side_symbols.bmp` | symbols without a tile (5.11): frames 1 podcasts, 2 music, 3 audiobooks, 4 playlists, 5 settings, 6 bookmarks, 7 system, 8 recording, 9 files, 10 plugins, 11 shortcuts, 12 radio, 88 × 88 each (the symbol for the volume limit, drawn but never used, was taken out on 16 November 2026) |
 | `firmware-assets/` | pictures for the fork's album list and popups, the boot screen in full colour (`rockboxlogo_320x240.png`) |
 | `graphics/` | the battery sprite all battery bitmaps are made from |
 | `previews/` | previews from the skin simulator (English) |
 | `previews-dark/` | the same for the dark theme (`GS_MODE=dark python3 preview.py`) |
 | `tools/` | the generator that makes all files above from the design values |
 | `tools/dark/` | the pictures of the boards in dark (quick menu, tempo, EQ, Cover Flow, key lock preview) |
+| `tools/radio/` | the parts of the boards "Radio" (32 bit with alpha, the same for light and dark) |
 | `firmware-assets-dark/` | the default cover of the album list in dark |
 
 ### 8.2 Settings in the cfg
@@ -1053,7 +1166,7 @@ The iPod stays in USB mode until the cable is pulled.
   tile font, because the gloss gradient and the emboss need more than one
   colour. Per symbol a complete sidebar in the backdrop (`SidePod`,
   `SideNote`, `SideBook`, `SidePlay`, `SideSet`, `SideInfo` …: field plus
-  `%xd(SideSym,n)` from `%xl(SideSym,side_symbols.bmp,36,75,11)`), chosen
+  `%xd(SideSym,n)` from `%xl(SideSym,side_symbols.bmp,36,75,12)`), chosen
   like the picture previews through `%LT`. The tile viewport stays but shows
   no character for these entries.
 - **Picture previews** (album art corners, key lock) are a complete sidebar
@@ -1127,14 +1240,19 @@ python3 build_recording.py            # recording screen (wrs and its bitmaps)
 python3 build_system_logo.py          # logo tile of the System menu opaque on the sidebar (from sources/glossyslate_logo.png)
 python3 build_bootlogo.py             # boot screen of the fork dithered to RGB565 (into apps/bitmaps/native/rockboxlogo.320x240x16.bmp)
 python3 build_moon_glyph.py           # the moon of the night mode tile into sources/tiles/moon.png
-python3 build_tile_glyphs.py          # tile glyphs delivered as pictures (sources/tiles/) into the tile font, after build_fonts.py
+python3 build_tile_glyphs.py          # tile glyphs delivered as pictures (sources/tiles/) into the tile font, after build_fonts.py;
+                                      # also closes the slit of shuffleOff/repeatOff
 python3 build_tempo.py                # parts of the tempo screen (tempo/) dithered into .rockbox/wps/glossyslate/tempo/
 python3 build_eq.py                   # parts of the graphical EQ (eq/) dithered into .rockbox/wps/glossyslate/eq/
 python3 build_wps_repeat.py           # repeat "One" of the now playing screen (frame 3 of wps_repeat.bmp), after build_assets.py
 python3 build_pictureflow.py          # colour rows of the back of the cover in Cover Flow (pictureflow/) into apps/plugins/pictureflow/pictureflow_glossy.h,
                                       # and the default cover of Cover Flow (.rockbox/wps/glossyslate/cover_flow.bmp)
+python3 build_radio.py                # parts of Rockbox Radio (radio/) into .rockbox/wps/glossyslate/radio/,
+                                      # after build_assets.py and build_tile_glyphs.py
 python3 preview.py                    # previews (skin simulator) of .rockbox/ into previews/
 python3 preview.py --lang deutsch --out /tmp/de   # the same in another language of apps/lang
+python3 preview_radio.py              # Rockbox Radio from its parts (skin simulator and the plugin's drawing), into previews/
+python3 preview_radio.py --phrases /tmp/lang      # the radio's texts as phrases for english.lang and deutsch.lang
 python3 build_all.py both             # all of the above in order, light and dark (GS_MODE)
 GS_MODE=dark python3 preview.py       # previews of the dark theme into previews-dark/
 ```
@@ -1183,6 +1301,6 @@ gloss bar, the value colour `#5677B0` (`list value color`).
 | text shadows (emboss) | none | Rockbox has no text shadows |
 | battery low, recording with the sidebar | firmware screens with the status bar | not yet done in the theme |
 | quick menu | design 5.10 | made from the parts of the board (`build_quickmenu.py`), texts from the language files; without "free assignment"; value line 2 px lower |
-| radio | left out | no tuner in the iPod 6G |
+| radio with a station dial (6.9) | Rockbox Radio (5.15): the dial on the plugin's tuner screen | no tuner in the iPod 6G; the radio plays the library |
 
 All points that need firmware are listed in `ROCKBOX-CHANGES.md`.

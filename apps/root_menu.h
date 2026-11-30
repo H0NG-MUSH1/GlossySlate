@@ -67,6 +67,10 @@ enum {
     /* The database categories "Podcasts" and "Audiobooks" */
     GO_TO_PODCASTS,
     GO_TO_AUDIOBOOKS,
+#ifdef IPOD_6G
+    /* Rockbox Radio (plugin), an entry of the main menu */
+    GO_TO_RBRADIO,
+#endif
 };
 #ifndef PLUGIN
 extern struct menu_item_ex root_menu_;

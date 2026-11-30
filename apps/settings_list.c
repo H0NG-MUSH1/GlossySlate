@@ -1471,6 +1471,14 @@ const struct settings_list settings[] = {
     CHOICE_SETTING(F_THEMESETTING, battery_display, LANG_KEYLOCK, 0,
                    "battery display", graphic_numeric, NULL, 2,
                    ID2P(LANG_KEYLOCK_SCREEN), ID2P(LANG_KEYLOCK_NORMAL)),
+    /* the pills below the track on the now playing screen of the skins:
+     * format, sample rate, both or none; only the skins read it
+     * (%St(file info)). Like every choice it opens its own page. */
+    CHOICE_SETTING(F_THEMESETTING, file_info, LANG_FILE_INFO, 3,
+                   "file info", "off,format,rate,both", NULL, 4,
+                   ID2P(LANG_OFF), ID2P(LANG_FILE_INFO_FORMAT),
+                   ID2P(LANG_FILE_INFO_SAMPLE_RATE),
+                   ID2P(LANG_FILE_INFO_BOTH)),
 #else
     CHOICE_SETTING(F_THEMESETTING, battery_display, LANG_BATTERY_DISPLAY, 0,
                    "battery display", graphic_numeric, NULL, 2,

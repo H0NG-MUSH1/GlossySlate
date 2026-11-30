@@ -180,12 +180,14 @@ int plugin_open(const char *plugin, const char *parameter);
  * when this happens please take the opportunity to sort in
  * any new functions "waiting" at the end of the list.
  */
-#define PLUGIN_API_VERSION 289
+#define PLUGIN_API_VERSION 290
 
 /* 287: playlist_catalog_dir removed from struct user_settings (fork, iPod 6G) */
 /* 288: font_load_ex() at the end (fork, iPod 6G: tempo screen) */
 /* 289: get_action_data(), button_wheel_turned_fast(), popup_letter(),
  *      popup_close() at the end (fork, iPod 6G: fast scrolling in Cover Flow) */
+/* 290: push_current_activity(), pop_current_activity() at the end (fork,
+ *      iPod 6G: Rockbox Radio) */
 
 /* 239 Marks the removal of ARCHOS HWCODEC and CHARCELL */
 
@@ -1076,6 +1078,10 @@ struct plugin_api {
     bool (*button_wheel_turned_fast)(void);
     void (*popup_letter)(int letter);
     void (*popup_close)(void);
+    /* Rockbox Radio: its lists tell the status bar skin that they are shown
+     * (ACTIVITY_RADIOLIST, %cs); both update the status bar */
+    void (*push_current_activity)(enum current_activity screen);
+    void (*pop_current_activity)(void);
 #endif
 };
 

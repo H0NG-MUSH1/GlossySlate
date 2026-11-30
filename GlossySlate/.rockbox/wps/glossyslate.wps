@@ -31,17 +31,18 @@
 %xl(WRep,wps_repeat.bmp,22,0,5)
 %xl(PillC,wps_pill_codec.bmp,0,0)
 %xl(PillR,wps_pill_rate.bmp,48,0)
+%xl(PillF,wps_pill_rate.bmp,0,0)
 %Cl(1,4,116,116,c,c)
 #--- screen logic ---#
 %V(0,0,1,1,9)
-%?mh<%?if(%St(battery display),=,graphic)<%Vd(LkField)%Vd(LkTop)%?mp<|%Vd(LkTrack)>|%Vd(PageBg)%Vd(Player)%Vd(Bat320)%Vd(Ply320)%?mh<%?mp<%Vd(LkB320)|%Vd(LkA320)>>%?lh<%?mp<%?mh<%Vd(SpC320)|%Vd(SpD320)>|%?mh<%Vd(SpA320)|%Vd(SpB320)>>>%?mv(1.5)<%Vd(VolBg)%Vd(Vol)|%Vd(ProgBg)%Vd(Prog)>>|%Vd(PageBg)%Vd(Player)%Vd(Bat320)%Vd(Ply320)%?mh<%?mp<%Vd(LkB320)|%Vd(LkA320)>>%?lh<%?mp<%?mh<%Vd(SpC320)|%Vd(SpD320)>|%?mh<%Vd(SpA320)|%Vd(SpB320)>>>%?mv(1.5)<%Vd(VolBg)%Vd(Vol)|%Vd(ProgBg)%Vd(Prog)>>
+%?mh<%?if(%St(battery display),=,graphic)<%Vd(LkField)%Vd(LkTop)%?mp<|%Vd(LkTrack)>|%Vd(PageBg)%Vd(Player)%?or(%if(%St(file info),=,format),%if(%St(file info),=,both))<%Vd(FiFormat)>%?if(%St(file info),=,both)<%Vd(FiRate)>%?if(%St(file info),=,rate)<%Vd(FiRateL)>%Vd(Bat320)%Vd(Ply320)%?mh<%?mp<%Vd(LkB320)|%Vd(LkA320)>>%?lh<%?mp<%?mh<%Vd(SpC320)|%Vd(SpD320)>|%?mh<%Vd(SpA320)|%Vd(SpB320)>>>%?mv(1.5)<%Vd(VolBg)%Vd(Vol)|%Vd(ProgBg)%Vd(Prog)>>|%Vd(PageBg)%Vd(Player)%?or(%if(%St(file info),=,format),%if(%St(file info),=,both))<%Vd(FiFormat)>%?if(%St(file info),=,both)<%Vd(FiRate)>%?if(%St(file info),=,rate)<%Vd(FiRateL)>%Vd(Bat320)%Vd(Ply320)%?mh<%?mp<%Vd(LkB320)|%Vd(LkA320)>>%?lh<%?mp<%?mh<%Vd(SpC320)|%Vd(SpD320)>|%?mh<%Vd(SpA320)|%Vd(SpB320)>>>%?mv(1.5)<%Vd(VolBg)%Vd(Vol)|%Vd(ProgBg)%Vd(Prog)>>
 #--- backdrop layer ---#
 %Vl(PageBg,0,0,320,196,9)%VB
 %dr(0,0,320,21,ffffff,979797)
 %dr(0,21,320,1,1e1e1e)
 %dr(0,22,320,117,ffffff)
 %dr(0,139,320,57,ffffff,f4f6f8)
-%Vl(PageBg,144,120,104,14,9)%VB%xd(PillC)%xd(PillR)
+%Vl(PageBg,144,120,104,14,9)%VB%?if(%St(file info),=,format)<%xd(PillC)>%?if(%St(file info),=,rate)<%xd(PillF)>%?if(%St(file info),=,both)<%xd(PillC)%xd(PillR)>
 %Vl(ProgBg,0,196,320,44,9)%VB
 %dr(0,0,320,44,f4f6f8,ebeef2)
 %xd(Track)
@@ -106,9 +107,11 @@
 %s%?ia<%ia|%d(1)>
 %Vl(Player,144,98,164,16,11)%Vf(5b6371)
 %s%?id<%id|%d(2)>
-%Vl(Player,144,120,44,14,4)%Vf(3b4350)
+%Vl(FiFormat,144,120,44,14,4)%Vf(3b4350)
 %ac%fc
-%Vl(Player,192,120,56,14,4)%Vf(3b4350)
+%Vl(FiRate,192,120,56,14,4)%Vf(3b4350)
+%ac%fk kHz
+%Vl(FiRateL,144,120,56,14,4)%Vf(3b4350)
 %ac%fk kHz
 #--- progress ---#
 %Vl(Prog,14,200,5,9,-)%xd(FillL)

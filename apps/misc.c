@@ -1822,6 +1822,9 @@ static int current_activity_top = 0;
 
 static void push_current_activity_refresh(enum current_activity screen, bool refresh)
 {
+#ifdef IPOD_6G
+    skinlist_clear_drawn_selection();
+#endif
     current_activity[current_activity_top++] = screen;
     FOR_NB_SCREENS(i)
     {
@@ -1835,6 +1838,9 @@ static void push_current_activity_refresh(enum current_activity screen, bool ref
 
 static void pop_current_activity_refresh(bool refresh)
 {
+#ifdef IPOD_6G
+    skinlist_clear_drawn_selection();
+#endif
     current_activity_top--;
     FOR_NB_SCREENS(i)
     {

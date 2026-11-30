@@ -18789,3 +18789,605 @@
     *: "Original"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_RBRADIO
+  desc: Rockbox Radio (iPod 6G, GlossySlate): title of the tuner and entry of the main menu
+  user: core
+  <source>
+    *: "Radio"
+  </source>
+  <dest>
+    *: "Radio"
+  </dest>
+  <voice>
+    *: "Radio"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_STATIONS
+  desc: Rockbox Radio (iPod 6G, GlossySlate): title of the list of stations
+  user: core
+  <source>
+    *: "Stations"
+  </source>
+  <dest>
+    *: "Emisoras"
+  </dest>
+  <voice>
+    *: "Emisoras"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_ON_AIR
+  desc: Rockbox Radio (iPod 6G, GlossySlate): status word on the dial: a track is playing (capitals)
+  user: core
+  <source>
+    *: "ON AIR"
+  </source>
+  <dest>
+    *: "AL AIRE"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_PAUSED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): status word on the dial: paused (capitals)
+  user: core
+  <source>
+    *: "PAUSED"
+  </source>
+  <dest>
+    *: "PAUSA"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_LOADING
+  desc: Rockbox Radio (iPod 6G, GlossySlate): status word on the dial: a station is loaded, no track yet (capitals)
+  user: core
+  <source>
+    *: "LOADING"
+  </source>
+  <dest>
+    *: "CARGANDO"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_TUNING
+  desc: Rockbox Radio (iPod 6G, GlossySlate): status word on the dial: waiting for the start of a station (capitals)
+  user: core
+  <source>
+    *: "TUNING"
+  </source>
+  <dest>
+    *: "BUSCANDO"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_INDEXING
+  desc: Rockbox Radio (iPod 6G, GlossySlate): status word on the dial: reading the database (capitals)
+  user: core
+  <source>
+    *: "INDEXING"
+  </source>
+  <dest>
+    *: "ÍNDICE"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_STANDBY
+  desc: Rockbox Radio (iPod 6G, GlossySlate): status word on the dial: no station (capitals)
+  user: core
+  <source>
+    *: "STANDBY"
+  </source>
+  <dest>
+    *: "EN ESPERA"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_WAITING
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner: station loaded, no track yet
+  user: core
+  <source>
+    *: "Waiting for audio…"
+  </source>
+  <dest>
+    *: "Esperando el audio…"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_TUNING_IN
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner: waiting for the start of a station
+  user: core
+  <source>
+    *: "Tuning in"
+  </source>
+  <dest>
+    *: "Buscando emisora"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_READING
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner: the database is read
+  user: core
+  <source>
+    *: "Reading the database"
+  </source>
+  <dest>
+    *: "Leyendo la base de datos"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_TRACKS_READ
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner: after the number of tracks read so far
+  user: core
+  <source>
+    *: "tracks read"
+  </source>
+  <dest>
+    *: "pistas leídas"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_OFF
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner: no station
+  user: core
+  <source>
+    *: "Radio off"
+  </source>
+  <dest>
+    *: "Radio apagada"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_HINT_PLAY
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner without a station: what Play does
+  user: core
+  <source>
+    *: "Play tunes in"
+  </source>
+  <dest>
+    *: "Play sintoniza"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_HINT_SELECT
+  desc: Rockbox Radio (iPod 6G, GlossySlate): tuner: what Select does
+  user: core
+  <source>
+    *: "Select shows the stations"
+  </source>
+  <dest>
+    *: "Select muestra las emisoras"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_1970S
+  desc: Rockbox Radio (iPod 6G, GlossySlate): decade of Custom Era FM
+  user: core
+  <source>
+    *: "1970s"
+  </source>
+  <dest>
+    *: "Años 70"
+  </dest>
+  <voice>
+    *: "Años 70"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_1980S
+  desc: Rockbox Radio (iPod 6G, GlossySlate): decade of Custom Era FM
+  user: core
+  <source>
+    *: "1980s"
+  </source>
+  <dest>
+    *: "Años 80"
+  </dest>
+  <voice>
+    *: "Años 80"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_1990S
+  desc: Rockbox Radio (iPod 6G, GlossySlate): decade of Custom Era FM
+  user: core
+  <source>
+    *: "1990s"
+  </source>
+  <dest>
+    *: "Años 90"
+  </dest>
+  <voice>
+    *: "Años 90"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_2000S
+  desc: Rockbox Radio (iPod 6G, GlossySlate): decade of Custom Era FM
+  user: core
+  <source>
+    *: "2000s"
+  </source>
+  <dest>
+    *: "Años 2000"
+  </dest>
+  <voice>
+    *: "Años 2000"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_2010S
+  desc: Rockbox Radio (iPod 6G, GlossySlate): decade of Custom Era FM
+  user: core
+  <source>
+    *: "2010s"
+  </source>
+  <dest>
+    *: "Años 2010"
+  </dest>
+  <voice>
+    *: "Años 2010"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_SURPRISE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: tune in when the radio opens
+  user: core
+  <source>
+    *: "Autostart"
+  </source>
+  <dest>
+    *: "Inicio sorpresa"
+  </dest>
+  <voice>
+    *: "Inicio sorpresa"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_EARLIEST
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: shortest wait before Autostart
+  user: core
+  <source>
+    *: "Earliest"
+  </source>
+  <dest>
+    *: "Espera mínima"
+  </dest>
+  <voice>
+    *: "Espera mínima"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_LATEST
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: longest wait before Autostart
+  user: core
+  <source>
+    *: "Latest"
+  </source>
+  <dest>
+    *: "Espera máxima"
+  </dest>
+  <voice>
+    *: "Espera máxima"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_RANDOM_SEEK
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: Autostart begins at a random place in the track
+  user: core
+  <source>
+    *: "Tune In Live"
+  </source>
+  <dest>
+    *: "Posición al azar"
+  </dest>
+  <voice>
+    *: "Posición al azar"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_LAST_STATION
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: start the last station, not Random FM
+  user: core
+  <source>
+    *: "Keep Station"
+  </source>
+  <dest>
+    *: "Última emisora"
+  </dest>
+  <voice>
+    *: "Última emisora"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_FULL_CYCLE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: repeat a track only after all of the station
+  user: core
+  <source>
+    *: "All Tracks First"
+  </source>
+  <dest>
+    *: "Ciclo completo"
+  </dest>
+  <voice>
+    *: "Ciclo completo"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_MIX_ARTISTS
+  desc: Rockbox Radio (iPod 6G, GlossySlate): setting: not the same artist twice in a row
+  user: core
+  <source>
+    *: "Mix Artists"
+  </source>
+  <dest>
+    *: "Mezclar artistas"
+  </dest>
+  <voice>
+    *: "Mezclar artistas"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_DATABASE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Initialize or update the database"
+  </source>
+  <dest>
+    *: "Inicializa o actualiza la base de datos"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_DATA
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not write radio data"
+  </source>
+  <dest>
+    *: "No se pudieron escribir los datos de la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_CAPACITY
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "The library is too large for the radio"
+  </source>
+  <dest>
+    *: "La biblioteca es demasiado grande para la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_CATALOG
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not write the radio catalog"
+  </source>
+  <dest>
+    *: "No se pudo escribir el catálogo de la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_MUSIC
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "No music found in the database"
+  </source>
+  <dest>
+    *: "No hay música en la base de datos"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_TRACKS
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "No accessible tracks in the library"
+  </source>
+  <dest>
+    *: "No hay pistas accesibles en la biblioteca"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_ERA_TRACKS
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "No accessible tracks in this era"
+  </source>
+  <dest>
+    *: "No hay pistas accesibles en esta década"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_QUEUE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not write the radio queue"
+  </source>
+  <dest>
+    *: "No se pudo escribir la cola de la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_QUEUE_FAILED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not load the radio queue"
+  </source>
+  <dest>
+    *: "No se pudo cargar la cola de la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_PLAY_FAILED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not play the tracks of this station"
+  </source>
+  <dest>
+    *: "No se pueden reproducir las pistas de esta emisora"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NOT_SAVED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not save the radio settings"
+  </source>
+  <dest>
+    *: "No se pudieron guardar los ajustes de la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_MEMORY
+  desc: Rockbox Radio (iPod 6G, GlossySlate): splash when the plugin cannot start
+  user: core
+  <source>
+    *: "Not enough memory for the radio"
+  </source>
+  <dest>
+    *: "No hay memoria suficiente para la radio"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FILE_INFO
+  desc: in theme settings: pills with format and sample rate on the now playing screen of the skins (iPod 6G)
+  user: core
+  <source>
+    *: "File Info"
+  </source>
+  <dest>
+    *: "Info de archivo"
+  </dest>
+  <voice>
+    *: "Info de archivo"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FILE_INFO_FORMAT
+  desc: in theme settings: file info shows only the format
+  user: core
+  <source>
+    *: "Format"
+  </source>
+  <dest>
+    *: "Formato"
+  </dest>
+  <voice>
+    *: "Formato"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FILE_INFO_SAMPLE_RATE
+  desc: in theme settings: file info shows only the sample rate
+  user: core
+  <source>
+    *: "Sample Rate"
+  </source>
+  <dest>
+    *: "Frecuencia"
+  </dest>
+  <voice>
+    *: "Frecuencia"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FILE_INFO_BOTH
+  desc: in theme settings: file info shows format and sample rate
+  user: core
+  <source>
+    *: "Both"
+  </source>
+  <dest>
+    *: "Ambos"
+  </dest>
+  <voice>
+    *: "Ambos"
+  </voice>
+</phrase>

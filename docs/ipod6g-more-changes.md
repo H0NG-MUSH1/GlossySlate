@@ -6,7 +6,8 @@ database media types and the popups. Those are described in
 [ipod6g-database-media-types.md](ipod6g-database-media-types.md) and
 [ipod6g-popups.md](ipod6g-popups.md); the dark mode of the theme in
 [ipod6g-dark-mode.md](ipod6g-dark-mode.md), the night mode in
-[ipod6g-night-mode.md](ipod6g-night-mode.md). The Glossy Slate theme lives in
+[ipod6g-night-mode.md](ipod6g-night-mode.md), Rockbox Radio in
+[ipod6g-radio.md](ipod6g-radio.md). The Glossy Slate theme lives in
 `GlossySlate/`.
 
 ## Files
@@ -96,19 +97,29 @@ The value `2:1` was not renamed. The sound processing was not changed by
 these texts. The sections on Haas stereo widening, treble attenuation and
 the compressor in `sound_settings.tex` use the new English names.
 
-## Settings "Status-/Scrollbar"
+## Settings of the theme in Theme Settings
 
 With a status bar skin of its own, "Status Bar", "Volume Display" and
 "Battery Display" in the firmware only affect the built-in status bar, which
 a theme with its own status bar skin does not use. Glossy Slate uses them for
 its own purposes. So on the iPod 6G they are named in `apps/settings_list.c`
 after what they do; cfg names and values stay, so that saved settings and
-`%St(...)` in the skins keep working:
+`%St(...)` in the skins keep working. "File Info" is a setting of the fork
+of its own (`file_info` at the end of `struct user_settings`), read only by
+the skins:
 
 | cfg name | Title | Options (cfg value) | Effect in the theme |
 | --- | --- | --- | --- |
 | `statusbar` | Second Line in Player (`LANG_PLAYER_SECOND_LINE`) | Album and Artist (`off`), Album (`top`), Artist (`bottom`) | second line on the now playing screen and in the mini player |
 | `volume display` | Album Art Corners (`LANG_ALBUMART_CORNERS`) | Rounded (`graphic`), Square (`numeric`) | corner masks over covers and the default cover |
+| `battery display` | Key Lock (`LANG_KEYLOCK`) | Lock Screen (`graphic`), Normal (`numeric`) | lock screen or only the padlock |
+| `file info` | File Info (`LANG_FILE_INFO`) | Off (`off`), Format (`format`), Sample Rate (`rate`), Both (`both`, default) | pills below the track on the now playing screen |
+
+Since 30 November 2026 the four are entries of *Theme Settings* of their
+own, right after "Appearance" (`apps/menus/theme_menu.c`); each opens its
+option page. Before, the first three were in the sub menu
+"Status-/Scrollbar", which on the iPod 6G now holds only "Scroll Bar" and
+"Scroll Bar Width".
 
 The new language IDs are at the end of `english.lang`, `english-us.lang` and
 `deutsch.lang`. "Battery Display" (`battery display`) is called "Key Lock"
@@ -203,7 +214,7 @@ everything the theme needs). All parts are inside `#ifdef IPOD_6G`.
 | Area | Implementation |
 | --- | --- |
 | Theme settings | New, only through the cfg: `list secondary color` (artists of the album rows, values of settings), `list arrows` and `list arrow color`, `list edge inset`, `line selector gloss top/bottom/edge color`; `selector type` knows `bar (gloss)`. Fields at the end of `struct user_settings` (`apps/settings.h`). The firmware has no values of its own: colours are `-` if not given (`LIST_COLOR_FROM_THEME`) and then follow the foreground colour or the gradient of the selection bar; arrows off, inset 0. A theme cfg without the value resets it to that when it loads. |
-| Key lock | `battery display` is called "Key Lock" on the iPod 6G (Lock Screen/Normal) and is back in the menu Status-/Scrollbar. |
+| Key lock | `battery display` is called "Key Lock" on the iPod 6G (Lock Screen/Normal); since 30 November 2026 it is an entry of Theme Settings of its own (see "Settings of the theme in Theme Settings"). |
 | Switching directly | `option_cycles()`/`option_cycle()` in `apps/gui/option_select.c`: yes/no and on/off settings (`(flags & F_BOOL_SETTING) == F_BOOL_SETTING`, because `F_BOOL_SETTING` shares bits with `F_T_INT`) and "Repeat" switch on with a click in the menu (`apps/menu.c`, case `MT_SETTING`), with callback and saving as on the option page. All other settings open their option page. |
 | Values and arrows in lists | New list callbacks `callback_get_item_value` and `callback_item_opens` (`apps/gui/list.h`), set in `apps/menu.c` and `apps/tree.c`. Values in `list value color` (`list secondary color` if not given). After drawing a firmware list, `gui_synclist_draw()` remembers its selected entry (`skinlist_note_drawn_selection()`); without an active `%Lb` list `%LT`, `%LV` and `%Lo` return it, so that skins next to firmware menus know the selected entry. In very narrow viewports (hidden UI viewport) the room for the arrow and the inset are left out. `list_draw()` writes the name of a row with a value into a narrower viewport and the value right-aligned next to it; the arrow, 6 × 10, as a 4 bit alpha mask in the right edge strip. For `%Lb` rows there are `%LV` (value) and `%Lo` (opens a level), `apps/gui/bitmap/list-skinned.c`. |
 | Gloss bar | `STYLE_GLOSS` in `apps/gui/line.c`: gradient over the colours at 45 % and 55 %, first row 38 % lighter, last row the edge colour. `deco_height`/`deco_offset` in `struct line_desc` let the title line of an album row continue the gradient of the whole row. In skins `%Vs(gloss)`. `blend_color()` computes the colour channels signed; unsigned it gave values above 16 bits and striped rows. |
@@ -396,6 +407,7 @@ the same shuffled order (repeat shuffled drew a new order every round).
 | Time Format: the clock stayed centred on the full width, the tile of the option page was cut in half | the theme drew the Time & Date screen (`%cs` 17) full width; `time_screen()` lays out its clock and menu once from that, and the option page used the menu's full width viewport | theme: `%cs` 17 gets the half layout with the calendar card |
 | Recording › Trigger: no symbol in the tile until a value changed | `rectrigger()` clears the screen; the skin rewrites only lines that change, and the tile was the same as one level up | `recording_menu.c`: a full update of the status bar skin after the clear |
 | option page: after scrolling past the last entry to the first the selection bar was cut at both ends, no check mark | the rows of a skinned list (`%Lb`) are drawn one after the other with the same skin elements; a line is written only if its conditionals changed since the row before, and the first row was selected like the last one drawn before it | `list-skinned.c` / `skin_render.c`: every line of a row is written (`skin_render_write_all_lines()`) |
+| A title from an audiobook, database or playlist list briefly appeared in the main menu sidebar after quickly leaving two levels | `%LT`, `%LV` and `%Lo` still held the previous list's selected item when an activity change refreshed the skin before the next list was drawn | `list-skinned.c`, `list.h`, `misc.c`: clear the cached selection before refreshing the skin on an activity push or pop |
 
 The trigger screen itself works as in Rockbox: the wheel changes the value of
 the highlighted entry, |<< and >>| move between the entries, Select keeps the

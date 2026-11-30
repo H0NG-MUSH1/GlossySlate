@@ -226,7 +226,7 @@ def write_bmp32(path, rgba8):
     with open(path, "wb") as fh:
         fh.write(hdr + info + bgra)
 
-NAMES = {"podcast_rings": "side_podcast", "note": "side_note", "audiobook": "side_audiobook", "playlists": "side_playlists", "settings": "side_settings", "bookmarks": "side_bookmarks", "info": "side_info", "recording": "side_recording", "files": "side_files", "plugins": "side_plugins", "shortcuts": "side_shortcuts"}
+NAMES = {"podcast_rings": "side_podcast", "note": "side_note", "audiobook": "side_audiobook", "playlists": "side_playlists", "settings": "side_settings", "bookmarks": "side_bookmarks", "info": "side_info", "recording": "side_recording", "files": "side_files", "plugins": "side_plugins", "shortcuts": "side_shortcuts", "radio": "side_radio"}
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])

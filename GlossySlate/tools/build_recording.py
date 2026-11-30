@@ -38,10 +38,9 @@ def art():
     dots = []
     for cy in (4.5, 4):
         dot = R.Canvas(8, 9)
-        dot.paint(R.coverage(8, 9, R.circle(4, cy, 4)), R.hexc('9E2A22'))
+        dot.paint(R.coverage(8, 9, R.circle(4, cy, 4)), R.hexc(D.REC_DOT_RIM))
         dot.paint(R.coverage(8, 9, R.circle(4, cy, 3.3)),
-                  R.vgrad([(0, R.hexc('F49088')), (.5, R.hexc('D9352F')), (1, R.hexc('B8281C'))],
-                          cy - 3.3, cy + 3.3))
+                  R.vgrad([(t, R.hexc(c)) for t, c in D.REC_DOT_FILL], cy - 3.3, cy + 3.3))
         dots.append(dot)
     save('rec_dot.bmp', dots)
     track = R.Canvas(130, 5)

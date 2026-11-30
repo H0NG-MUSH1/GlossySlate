@@ -1115,6 +1115,20 @@ struct wps_state *get_wps_state(void)
     return &wps_state;
 }
 
+#ifdef IPOD_6G
+/* The status bar skin shows the playing track (%it, %ia, %id, %fn) from the
+ * WPS state, and that followed the tracks only after the WPS had been shown
+ * once (wps_state_init() in gui_wps_show()). Playback started without the
+ * WPS, by Rockbox Radio after a start, showed the cover in the sidebar of
+ * the main menu but no title, artist and album. Called at the start, the
+ * state follows the tracks from then on; gui_wps_show() does the same again
+ * (add_event() does not add a handler twice). */
+void wps_state_watch_tracks(void)
+{
+    wps_state_init();
+}
+#endif
+
 /* this is called from the playback thread so NO DRAWING! */
 static void track_info_callback(unsigned short id, void *param)
 {

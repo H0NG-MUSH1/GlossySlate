@@ -647,6 +647,21 @@ static int load_bmarks(void* param)
     return GO_TO_PREVIOUS;
 }
 
+#ifdef IPOD_6G
+/* Rockbox Radio (apps/plugins/rockbox_radio.c, docs/ipod6g-radio.md):
+ * Menu leaves it, back to its entry of the main menu */
+static int rbradio(void *param)
+{
+    (void)param;
+    int ret = plugin_load(PLUGIN_APPS_DIR "/rockbox_radio.rock", NULL);
+    if (ret == PLUGIN_GOTO_WPS)
+        return GO_TO_WPS;
+    if (ret == PLUGIN_USB_CONNECTED || ret == PLUGIN_GOTO_ROOT)
+        return GO_TO_ROOT;
+    return GO_TO_PREVIOUS;
+}
+#endif
+
 /* These are all static const'd from apps/menus/ *.c
    so little hack so we can use them */
 extern struct menu_item_ex
@@ -686,6 +701,9 @@ static const struct root_items items[] = {
     [GO_TO_PLAYLIST_VIEWER] = { playlist_view, NULL, &playlist_options },
     [GO_TO_SYSTEM_SCREEN] = { miscscrn, &info_menu, &system_menu },
     [GO_TO_SHORTCUTMENU] = { do_shortcut_menu, NULL, NULL },
+#ifdef IPOD_6G
+    [GO_TO_RBRADIO] =       { rbradio, NULL, NULL },
+#endif
 
 };
 #define NUM_ITEMS (int)(sizeof(items)/sizeof(*items))
@@ -721,6 +739,10 @@ MENUITEM_RETURNVALUE(podcasts_browser, ID2P(LANG_PODCASTS), GO_TO_PODCASTS,
                         NULL, Icon_Recording);
 MENUITEM_RETURNVALUE(audiobooks_browser, ID2P(LANG_AUDIOBOOKS),
                         GO_TO_AUDIOBOOKS, NULL, ICON_AUDIOBOOKS);
+#endif
+#if defined(IPOD_6G) && !CONFIG_TUNER
+MENUITEM_RETURNVALUE(rbradio_item, ID2P(LANG_RBRADIO), GO_TO_RBRADIO,
+                        NULL, Icon_Radio_screen);
 #endif
 MENUITEM_RETURNVALUE(rocks_browser, ID2P(LANG_PLUGINS), GO_TO_BROWSEPLUGINS,
                         NULL, Icon_Plugin);
@@ -765,6 +787,10 @@ static struct menu_table menu_table[] = {
     { "database", &db_browser },
     { "podcasts", &podcasts_browser },
     { "audiobooks", &audiobooks_browser },
+#endif
+#if defined(IPOD_6G) && !CONFIG_TUNER
+    /* Rockbox Radio: on and off, and its place, in Settings > Main Menu */
+    { "radio", &rbradio_item },
 #endif
     { "wps", &wps_item },
     { "settings", &menu_ },
@@ -1076,6 +1102,12 @@ static int root_menu_setup_screens(void)
     if (new_screen >= NUM_ITEMS ||
         (new_screen == GO_TO_WPS && global_status.resume_index == -1))
         new_screen = GO_TO_ROOT;
+#ifdef IPOD_6G
+    /* never the radio after a start ("Start Screen: Previous Screen"): it
+     * would replace the playlist that is resumed */
+    else if (new_screen == GO_TO_RBRADIO)
+        new_screen = GO_TO_ROOT;
+#endif
     else if (new_screen == GO_TO_PLUGIN)
     {
         if (global_status.last_screen == GO_TO_SHORTCUTMENU)

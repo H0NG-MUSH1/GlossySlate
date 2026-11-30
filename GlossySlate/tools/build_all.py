@@ -13,7 +13,8 @@ copies firmware-assets-dark/ (default cover of the album list) and the album
 art corners preview with alpha (dark/sources/artprev.bmp, as for the light
 theme in sources/). Both themes take their battery from
 graphics/battery_sprite.* (a source, never overwritten here).
-Previews afterwards: python3 preview.py (GS_MODE=dark: previews-dark/).
+Previews afterwards: python3 preview.py and python3 preview_radio.py
+(GS_MODE=dark: previews-dark/).
 """
 import glob
 import os
@@ -69,7 +70,7 @@ def build(mode):
     for step in (['build_wps_cover.py'], ['build_wps_cover.py', 'mini'], ['build_bar_ends.py'],
                  ['build_quickmenu.py'], ['build_side_reflections.py'], ['build_recording.py'],
                  ['build_system_logo.py'], ['build_tempo.py'], ['build_eq.py'], ['build_wps_repeat.py'],
-                 ['build_pictureflow.py']):
+                 ['build_pictureflow.py'], ['build_radio.py']):
         run(mode, *step)
     print('%s: ok' % theme)
 

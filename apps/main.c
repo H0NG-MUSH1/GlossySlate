@@ -485,6 +485,9 @@ static void init(void)
     audio_init();
     talk_announce_voice_invalid(); /* notify user w/ voice prompt if voice file invalid */
     settings_apply_skins();
+#ifdef IPOD_6G
+    wps_state_watch_tracks();
+#endif
 
 /* do USB last so prompt (if enabled) can work correctly if USB was inserted with device off,
  * also doesn't hurt that it will display the nice pretty backdrop this way too. */
@@ -832,6 +835,9 @@ static void init(void)
     CHART("<settings_apply_skins");
     settings_apply_skins();
     CHART(">settings_apply_skins");
+#ifdef IPOD_6G
+    wps_state_watch_tracks();
+#endif
 }
 
 #ifdef CPU_PP

@@ -997,6 +997,10 @@ struct user_settings
     /* single clicks in lists and menus (keymap-ipod.c): 0 Rockbox (back on
      * previous track, next track confirms), 1 Original (back on MENU) */
     int back_button;
+    /* the pills below the track on the now playing screen of the skins
+     * (Theme Settings > File Info, cfg "file info"): 0 off, 1 format,
+     * 2 sample rate, 3 both; the skins read it with %St */
+    int file_info;
 #endif
 };
 

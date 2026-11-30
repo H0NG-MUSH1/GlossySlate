@@ -49,6 +49,11 @@ void wps_do_action(enum wps_do_action_type, bool updatewps);
 #define wps_do_playpause(update) wps_do_action(WPS_PLAYPAUSE, update)
 
 struct wps_state *get_wps_state(void);
+#ifdef IPOD_6G
+/* at the start: the WPS state follows the tracks from then on, not only
+ * once the WPS has been shown (main.c) */
+void wps_state_watch_tracks(void);
+#endif
 
 /* in milliseconds */
 #define DEFAULT_SKIP_THRESH          3000l

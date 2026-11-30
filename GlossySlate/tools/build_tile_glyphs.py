@@ -9,11 +9,14 @@ icon (17 November 2026; playlist.png is that glyph of the designer's font)
 and the 49 motifs of the RetailOS tiles for the settings in
 SETTINGS-WITHOUT-TILE.md (one motif for related settings; which setting
 shows which tile is in setting_tiles() of build_skin.py), and the moon of
-the night mode (build_moon_glyph.py). This script puts
+the night mode (build_moon_glyph.py) and the three eighth notes under an arc
+arrow of Rockbox Radio (notes_arrow, 30 November 2026). This script puts
 them into .rockbox/fonts/113-GlossySlate-Tiles.fnt at the code points of the
 designer's font: the speaker and the playlist note replace the canvas ones,
 the motifs follow the canvas glyphs (U+E022 on). Glyphs of the font above
-the canvas range that are not listed here are removed.
+the canvas range that are not listed here are removed. It also closes the
+slit between bar and arrowhead in the canvas glyphs shuffleOff and repeatOff
+(SLITS).
 
 TILE_GLYPHS is also read by build_skin.py (G()). Needs Pillow.
 """
@@ -85,7 +88,33 @@ TILE_GLYPHS = {
     'trigger': 0xE051,
     'meter': 0xE052,
     'moon': 0xE053,               # night mode (fork), build_moon_glyph.py
+    'notes_arrow': 0xE054,        # three eighth notes under an arc arrow: Rockbox Radio,
+                                  # All Tracks First (30 November 2026)
 }
+
+# The canvas glyphs shuffleOff and repeatOff were rendered from even-odd
+# paths whose bars ran to x 101 under arrowheads that start at x 100 (156
+# grid, drawn at half size): the overlap cut a slit half a pixel wide into
+# column 50, a visible edge between bar and head (also in the reflection,
+# rows 155 - y). sym.json ends the bars at x 100 since 30 November 2026;
+# until the canvas glyphs are rendered again, the slit is closed here. In the
+# rows of the bars the head covers columns 50 and 51 completely, so column 50
+# takes the coverage of column 51. On a glyph without the slit this changes
+# nothing. Code point: (column, [(first, last row of a bar)]).
+SLITS = {
+    0xE013: (50, [(22, 31), (48, 57)]),     # shuffleOff
+    0xE014: (50, [(34, 43)]),               # repeatOff
+}
+
+
+def close_slits(glyphs, h):
+    for cp, (x, bars) in SLITS.items():
+        rows = glyphs[cp][1]
+        for y0, y1 in bars:
+            for y in range(y0, y1 + 1):
+                for r in (y, 155 - y):
+                    if r < h:
+                        rows[r][x] = max(rows[r][x], rows[r][x + 1])
 
 
 def font_glyphs(path):
@@ -114,6 +143,7 @@ def font_glyphs(path):
 def main():
     f, glyphs = font_glyphs(FONT)
     glyphs = {cp: g for cp, g in glyphs.items() if cp <= CANVAS_LAST}
+    close_slits(glyphs, f['h'])
     for name, cp in TILE_GLYPHS.items():
         im = Image.open(os.path.join(SRC, name + '.png')).convert('RGBA')
         assert im.height == f['h'], (name, im.size)

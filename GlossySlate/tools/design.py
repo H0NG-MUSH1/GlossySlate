@@ -114,6 +114,10 @@ QS_ON_TEXT, QS_ON_SUB = '#FFFFFF', '#E4ECF8'
 # recording screen (.wrs)
 REC_RULE = '#D3D8DF'
 REC_METER_TRACK = [(0, '#A3A8AF'), (.35, '#C5CBD3'), (1, '#E4E7ED')]
+# the red recording dot (rec_dot.bmp; also the radio's Tune In Live tile):
+# a dark rim, inside a vertical gradient light at the top
+REC_DOT_RIM = '#9E2A22'
+REC_DOT_FILL = [(0, '#F49088'), (.5, '#D9352F'), (1, '#B8281C')]
 # lists of the firmware (cfg) and the scroll knob (fork, 4.7 of the handover)
 # the fork's overlay knob of the lists (apps/gui/scrollbar.c): colour and
 # opacity in 15ths (the fork's own number counts the other way: 8 = 8/15 clear)

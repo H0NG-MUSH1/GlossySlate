@@ -172,6 +172,14 @@ are guarded by `IPOD_6G` in the source.
   </tr>
 </table>
 
+- **Rockbox Radio:** the plugin of
+  [BrankovS/Rockbox-radio](https://github.com/BrankovS/Rockbox-radio) plays
+  your music like an FM radio with three stations (Random FM, Custom Era FM
+  for one decade, 90s & 00s FM), started from *Main Menu › Radio*. The entry
+  can be switched off and moved in *Settings › Main Menu*. In Glossy Slate
+  it shows a tuner with a station dial, and its menus are lists with the
+  sidebar, light and dark. It plays music only, never podcasts or
+  audiobooks.
 - **Popups** drawn as glossy panels with shadows (messages, progress,
   yes/no with "Center button" / "Other button").
 - **USB:** a second screen once the computer has ejected the drive.
@@ -244,6 +252,9 @@ This work would not have been possible without these projects:
   years.
 - **[adwaitapod](https://github.com/D0-0K/adwaitapod)** by D0-0K – the
   Rockbox theme for the iPod Classic that Glossy Slate grew out of.
+- **[Rockbox Radio](https://github.com/BrankovS/Rockbox-radio)** by
+  BrankovS – the radio plugin that plays the library as FM stations,
+  included and adapted to the fork and the theme.
 - **[Rockpod](https://github.com/nuxcodes/rockpod)** by nuxcodes – a Rockbox
   fork for the iPod Classic and Video that showed what a modern Rockbox on
   the iPod can be and was a reference for this fork; its Cover Flow is the

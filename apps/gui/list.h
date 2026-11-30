@@ -332,6 +332,7 @@ bool skinlist_item_opens(void);
 /* The firmware list on the main screen drew list; remember its selection
  * for %LT, %LV and %Lo while no skinned list is set up */
 void skinlist_note_drawn_selection(struct gui_synclist *list);
+void skinlist_clear_drawn_selection(void);
 /* "list secondary font" of the theme: (re)load it, and its id (-1: none,
  * the list font) */
 void list_secondary_font_apply(void);

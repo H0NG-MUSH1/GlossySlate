@@ -62,6 +62,17 @@ static bool needs_scrollbar[NB_SCREENS];
 static int current_row;
 static int current_column;
 
+#ifdef IPOD_6G
+void skinlist_clear_drawn_selection(void)
+{
+    /* An activity change can refresh the status bar before the new list
+     * exists. Do not let its sidebar show the previous list's selection. */
+    drawn_text[0] = '\0';
+    drawn_value[0] = '\0';
+    drawn_opens = false;
+}
+#endif
+
 void skinlist_set_cfg(enum screen_type screen,
                       struct listitem_viewport_cfg *cfg)
 {

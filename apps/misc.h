@@ -219,6 +219,9 @@ enum current_activity {
 #ifdef IPOD_6G
     /* USB screen after the host ejected the drive (skin: %cs = 22) */
     ACTIVITY_USBEJECTED,
+    /* the lists of Rockbox Radio (apps/plugins/rockbox_radio.c; skin:
+     * %cs = 23, the half status bar and the sidebar) */
+    ACTIVITY_RADIOLIST,
 #endif
 };
 

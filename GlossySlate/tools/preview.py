@@ -105,9 +105,9 @@ def main():
     date = lang.date(WEEKDAY_SUN0, TIME[3], TIME[4], TIME[5])
     base = {'time': TIME, 'date': date, 'counts': COUNTS,
             'settings': {'volume display': 'graphic', 'statusbar': 'off', 'scrollbar': 'right',
-                         'battery display': 'numeric', 'brightness': '9'},
+                         'battery display': 'numeric', 'brightness': '9', 'file info': 'both'},
             'setting_values': {'statusbar': tr('Album and Artist'), 'scrollbar': tr('Right'),
-                               'backlight timeout': '15s'},
+                               'backlight timeout': '15s', 'file info': tr('Both')},
             'bl': 82, 'mp': 2, 'mm': 0, 'ps': True, 'C': True,
             'text': {'it': 'Glass Harbour', 'ia': 'The Quiet Arcades', 'id': 'Tidelines', 'fn': 'glass_harbour',
                      'pp': '3', 'pe': '12', 'pc': '1:07', 'pr': '2:18', 'fc': 'FLAC', 'fk': '44.1', 'pv': '-24'}}
@@ -160,15 +160,17 @@ def main():
     shot('settings_repeat', sbs, st(cs=6, Lt=playback, LT=repeat, LV=tr('All'), mm=1), items(play, repeat))
     shot('settings_shuffle', sbs, st(cs=6, Lt=playback, LT=shuffle, LV=tr('On')), items(play, shuffle))
     corners, second, keylock = tr('Album Art Corners'), tr('Second Line in Player'), tr('Key Lock')
-    appearance = tr('Appearance')
-    theme = [appearance, tr('Browse Theme Files'), corners, (second, tr('Album and Artist')),
-             (tr('Scroll Bar'), tr('Right')), keylock, tr('Colours')]
+    appearance, file_info = tr('Appearance'), tr('File Info')
+    # Theme Settings of the fork: after Appearance the theme's own settings,
+    # each opening its page (only on/off settings switch in the row)
+    theme = [appearance, second, corners, keylock, file_info, tr('Browse Theme Files'), tr('Font'),
+             tr('While Playing Screen'), tr('Base Skin')]
     # Appearance (fork, Theme Settings): light or dark, the option of this theme checked
     looks = [tr('Light'), tr('Dark')]
     look = looks[1 if D.DARK else 0]
     shot('settings_appearance', sbs, st(cs=6, Lt=theme_s, LT=appearance), items(theme, appearance))
     shot('option_appearance', sbs, st(cs=12, Lt=appearance, LT=look), items(looks, look, False))
-    shot('settings_second_line', sbs, st(cs=6, Lt=theme_s, LT=second, LV=tr('Album and Artist')), items(theme, second))
+    shot('settings_second_line', sbs, st(cs=6, Lt=theme_s, LT=second), items(theme, second))
     shot('settings_corners_rounded', sbs, st(cs=6, Lt=theme_s, LT=corners), items(theme, corners))
     shot('settings_corners_square', sbs, st(cs=6, Lt=theme_s, LT=corners, settings={'volume display': 'numeric'}), items(theme, corners))
     rounded, square = tr('Rounded'), tr('Square')
@@ -179,6 +181,11 @@ def main():
     lockscr, normal = tr('Lock Screen'), tr('Normal')
     shot('option_key_lock_screen', sbs, st(cs=12, Lt=keylock, LT=lockscr), items([lockscr, normal], lockscr, False))
     shot('option_key_lock_normal', sbs, st(cs=12, Lt=keylock, LT=normal), items([lockscr, normal], normal, False))
+    # File Info (fork): the pills of the now playing screen; its page shows
+    # the tile of the entry for every option
+    fi_opts = [tr('Off'), tr('Format'), tr('Sample Rate'), tr('Both')]
+    shot('settings_file_info', sbs, st(cs=6, Lt=theme_s, LT=file_info), items(theme, file_info))
+    shot('option_file_info', sbs, st(cs=12, Lt=file_info, LT=fi_opts[2]), items(fi_opts, fi_opts[2], False))
 
     # ---- night mode (fork, LCD Settings > Night Mode): on by schedule
     # 22:00-07:00, warmth 50 %; the warmth page shows the picture as the

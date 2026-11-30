@@ -32,10 +32,15 @@ device; the theme itself runs on the iPod Classic 6G with this fork.
   comes or goes (`%Vw`, section 4).
 - **Quick menu:** volume and brightness values 5 px further left, so that
   "Level 32" is no longer cut off.
+- **Rockbox Radio:** the tuner, the lists with the sidebar and the entry
+  "Radio" of the main menu (`DESIGN.md` 5.15); the parts in
+  `wps/<theme>/radio/`, the skin shows the half bar and the sidebar for the
+  radio's lists (`%cs` = 23).
 
 Theme 1.1 needs the firmware of this repository from 26 November 2026 on:
 its skins ask for the settings of night mode and back button (`%Sv`) and
-set the width of the status bar title (`%Vw`).
+set the width of the status bar title (`%Vw`), and the radio's lists use
+the activity 23 of the fork.
 
 ## 0. What changed on the way to theme 1.0
 
@@ -98,7 +103,7 @@ parameters, rejects the skins and falls back to the default theme.
 | --- | --- | --- |
 | firmware of this fork | Without the new tags the theme does not load (see 1). | Install the firmware of this repository. |
 | Do other skins of the system use more fonts of their own? | Rockbox allows at most 12 skin fonts in all (`MAXUSERFONTS`). Glossy Slate loads 10 different ones, plus the UI font. | Do not keep other skins with fonts of their own active at the same time (e.g. a radio skin `.fms`). |
-| English texts of the fork's menu entries | The sidebar recognises menu entries by their text (`%Sx(...)`). Expected are "Album Art Corners", "Second Line in Player", "Key Lock", "Square", "Normal", "Podcasts", "Audiobooks" and the theme texts at the end of `english.lang`. If a text is missing, the tile shows the gear without an error, and a missing theme text shows "<ERR>". | Enter the texts of the firmware in `build_skin.py` (`MAIN_TILES`, `setting_tiles`, `LOCK_NAMES`, `OPT_NORMAL`). |
+| English texts of the fork's menu entries | The sidebar recognises menu entries by their text (`%Sx(...)`). Expected are "Album Art Corners", "Second Line in Player", "Key Lock", "File Info", "Square", "Normal", "Podcasts", "Audiobooks" and the theme texts at the end of `english.lang`. If a text is missing, the tile shows the gear without an error, and a missing theme text shows "<ERR>". | Enter the texts of the firmware in `build_skin.py` (`MAIN_TILES`, `setting_tiles`, `LOCK_NAMES`, `OPT_NORMAL`). |
 | `statusbar: off` | In the fork this means "second line alternating". | – |
 
 ---
@@ -274,6 +279,13 @@ covers are sure to match.
   any more (e.g. `%LV` after moving to an entry without a value), the skin
   engine draws the line again anyway. Before, the old text stayed (the state
   of the clip counter under the tile).
+- **Rockbox Radio:** the plugin `rockbox_radio.rock` (after
+  BrankovS/Rockbox-radio) plays the music of the database as three stations;
+  entry "Radio" in the main menu (on/off and place in *Settings › Main
+  Menu*). With the theme it loads its parts from `wps/<theme>/radio/`; while
+  one of its lists is shown the activity is `ACTIVITY_RADIOLIST` (`%cs` =
+  23), the skin then shows the half status bar and the bare sidebar
+  (`docs/ipod6g-radio.md`).
 - **`%Sv(name)`:** the value of a setting as its option list shows it
   ("10s", "Always On", "Album"); empty for text settings. The theme uses it
   for backlight, second line and scroll bar under the tile.

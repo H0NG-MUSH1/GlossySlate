@@ -5,6 +5,10 @@ battery_bench.c
 #ifdef HAVE_TAGCACHE
 db_folder_select.c
 tagcache/tagcache.c
+#ifdef IPOD_6G
+/* Rockbox Radio by BrankovS, in the fork (docs/ipod6g-radio.md) */
+rockbox_radio.c
+#endif
 #endif
 chessclock.c
 countdown_timer.c

@@ -262,6 +262,7 @@ rb.system.global_settings = {
 	night_mode_end = "0x844, 4, i",
 	night_mode_warmth = "0x848, 4, i",
 	back_button = "0x84c, 4, i",
+	file_info = "0x850, 4, i",
 }
 
 rb.system.replaygain_settings = {

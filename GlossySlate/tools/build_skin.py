@@ -55,6 +55,7 @@ ART_ROUND = 'if(%St(volume display),=,graphic)'      # album art corners: rounde
 LOCK_SCREEN = 'if(%St(battery display),=,graphic)'   # key lock: lock screen
 LOCK_NAMES = ['%Sx(Key Lock)', '%Sx(Battery Display)']
 USB_SCREENS = '%if(%cs,=,21),%if(%cs,=,22)'          # USB connected / ejected by the computer (fork: ACTIVITY_USBEJECTED)
+RADIO_LISTS = 23                    # lists of Rockbox Radio (fork: ACTIVITY_RADIOLIST, DESIGN.md 5.15)
 OPT_NORMAL = 'or(%if(%LT,=,%Sx(Normal)),%if(%LT,=,%Sx(Numeric)))'   # option page: "Normal" highlighted
 
 # Dates come from the fork's %cD tag in the words and order of the language
@@ -249,7 +250,9 @@ MAIN_TILES = [
     # counted by the fork, %Mc(recordings|shortcuts)
     ([sx('Recording')], None,
      '%?Mc(recordings)<' + counted('recordings', 'No recordings', '1 recording', 'recordings') + '>'),
-    ([sx('FM Radio')], 'radio', ''),
+    # "Radio": Rockbox Radio in the main menu (fork, DESIGN.md 5.15); the
+    # phrase "Radio" comes with that entry
+    ([sx('FM Radio'), sx('Radio')], None, ''),
     # playlists of the playlist directory, bookmarks of "Recent Bookmarks"
     # (shown as "Bookmarks"): counted by the fork, %Mc(playlists|bookmarks)
     ([sx('Playlists')], None,
@@ -273,7 +276,8 @@ MAIN_TILES = [
 
 # Symbols without tile (DESIGN 5.11): side_symbols.bmp from build_side_symbols.py,
 # frames 1 podcasts, 2 music, 3 audiobooks, 4 playlists, 5 settings,
-# 6 bookmarks, 7 system, 8 recording, 9 files, 10 plugins, 11 shortcuts.
+# 6 bookmarks, 7 system, 8 recording, 9 files, 10 plugins, 11 shortcuts,
+# 12 radio.
 # Each is a backdrop variant of the sidebar like SideArtR/SideArtS.
 SIDE_PUR = [
     ('SidePod', 1, [sx('Podcasts')]),
@@ -287,6 +291,7 @@ SIDE_PUR = [
     ('SideFiles', 9, [sx('Files')]),
     ('SidePlug', 10, [sx('Plugins')]),
     ('SideShort', 11, [sx('Shortcuts')]),
+    ('SideRadio', 12, [sx('FM Radio'), sx('Radio')]),
 ]
 
 
@@ -373,6 +378,9 @@ def setting_tiles(tag, opt=False):
         ([sx('Backlight')], G('timer'), '%Sv(backlight timeout)'),
         ([sx('Equalizer')], G('eq'), ''),
         ([sx('Second Line in Player'), sx('Status Bar')], G('secondline'), '%Sv(statusbar)'),
+        # pills of the now playing screen (fork, Theme Settings > File Info):
+        # every option of its page shows this tile as well
+        ([sx('File Info')], G('audio_file'), '%Sv(file info)'),
         ([sx('Scroll Bar')], scroll, '%Sv(scrollbar)'),
         ([sx('Album Art')], G('art_round'), ''),
         ([sx('Display'), sx('LCD Settings')], G('sun'), ''),
@@ -480,7 +488,7 @@ def build_sbs():
     L += ['#--- images ---#',
           '%xl(Sidebar,sidebar.bmp,0,0)',
           '%xl(TileFrame,tileframe.bmp,41,79)',
-          '%xl(SideSym,side_symbols.bmp,36,75,11)',
+          '%xl(SideSym,side_symbols.bmp,36,75,12)',
           '%xl(ClockFace,clockface.bmp,20,48)',
           '%xl(ClockDot,clockdot.bmp,0,0)',
           '%xl(Calendar,calendar.bmp,22,68)',
@@ -558,12 +566,18 @@ def build_sbs():
           # menu once from the UI viewport; full width, the option page
           # "Time Format" opened in that menu covered half of its tile.
           '%%?if(%%cs,=,17)<%s>' % unless_locked(half + '%Vd(SideCal)%Vd(Cal)'),
+          # Rockbox Radio's lists (fork: ACTIVITY_RADIOLIST = 23, pushed by
+          # the plugin while a list of it is shown): half status bar, the
+          # list on the left and the bare sidebar field in the backdrop; the
+          # plugin draws tile, title and value on it and clears them from
+          # that backdrop (DESIGN.md 5.15)
+          '%%?if(%%cs,=,%d)<%s>' % (RADIO_LISTS, unless_locked(half + '%Vd(SideCover)')),
           # USB: black bar, the battery with its level (BatUsb), never the plug;
           # 22 after the host ejected the drive
           '%%?or(%s)<%%VI(Hidden)%%Vd(UsbField)%%Vd(SbUsb)%%Vd(TitleUsb)%%?if(%%cs,=,22)<%%Vd(UsbAus)|%%Vd(Usb)>%s>'
           % (USB_SCREENS, status_logic(320, dark=True)),
           QM.quickmenu_logic(),
-          '%%?and(%s)<%s>' % (','.join('%%if(%%cs,!=,%d)' % c for c in (1, 6, 10, 12, 16, 17, 21, 22)), unless_locked(full))]
+          '%%?and(%s)<%s>' % (','.join('%%if(%%cs,!=,%d)' % c for c in (1, 6, 10, 12, 16, 17, 21, 22, RADIO_LISTS)), unless_locked(full))]
 
     # ------------- backdrop layer -------------
     L += ['#--- backdrop layer (%VB) ---#']
@@ -719,9 +733,17 @@ def build_wps():
           '%xl(FillL,wps_fill_l.bmp,0,0)', '%xl(VFillL,wps_vfill_l.bmp,0,0)',
           '%xl(WShuf,wps_shuffle.bmp,0,0,2)', '%xl(WRep,wps_repeat.bmp,22,0,5)',
           '%xl(PillC,wps_pill_codec.bmp,0,0)', '%xl(PillR,wps_pill_rate.bmp,48,0)',
+          '%xl(PillF,wps_pill_rate.bmp,0,0)',
           '%Cl(1,4,116,116,c,c)']
     lockmode = eq('%St(battery display)', 'graphic')
-    player = ('%Vd(PageBg)%Vd(Player)' + status_logic(320) +
+    # File Info (fork, Theme Settings, cfg "file info"): off, format, rate
+    # (the sample rate alone, its pill moves to x 144) or both. The texts are
+    # viewports of their own, shown only when needed, so that the two at
+    # x 144 never clear each other.
+    fi_format, fi_rate, fi_both = (eq('%St(file info)', v) for v in ('format', 'rate', 'both'))
+    file_info = ('%%?or(%%%s,%%%s)<%%Vd(FiFormat)>%%?%s<%%Vd(FiRate)>%%?%s<%%Vd(FiRateL)>'
+                 % (fi_format, fi_both, fi_both, fi_rate))
+    player = ('%Vd(PageBg)%Vd(Player)' + file_info + status_logic(320) +
               '%?mv(1.5)<%Vd(VolBg)%Vd(Vol)|%Vd(ProgBg)%Vd(Prog)>')
     L += ['#--- screen logic ---#', '%%V(0,0,1,1,%d)' % DOT,
           '%%?mh<%%?%s<%s|%s>|%s>' % (lockmode, lock_logic('Lk'), player, player)]
@@ -731,8 +753,10 @@ def build_wps():
           ] + [('%%dr(0,%d,320,%d,%s)' % (y, n, D.hx(c0)) if c0 == c1 else '%%dr(0,%d,320,%d,%s,%s)' % (y, n, D.hx(c0), D.hx(c1)))
                for y, n, c0, c1 in D.WPS_GROUND] + [
           '%xd(PillC)%xd(PillR)']
-    # pills sit at x 144 / 192, y 120 -> relative to PageBg
-    L[-1] = '%%Vl(PageBg,144,120,104,14,%d)%%VB%%xd(PillC)%%xd(PillR)' % DOT
+    # pills sit at x 144 / 192, y 120 -> relative to PageBg; the sample rate
+    # alone at x 144 (PillF)
+    L[-1] = ('%%Vl(PageBg,144,120,104,14,%d)%%VB%%?%s<%%xd(PillC)>%%?%s<%%xd(PillF)>%%?%s<%%xd(PillC)%%xd(PillR)>'
+             % (DOT, fi_format, fi_rate, fi_both))
     L += wps_bg_strip('ProgBg', 'prog') + wps_bg_strip('VolBg', 'vol')
     L += lock_screen('Lk')
     L += ['#--- status bar ---#']
@@ -752,8 +776,9 @@ def build_wps():
           '%%Vl(Player,144,56,164,20,%d)%%Vf(%s)' % (B17, D.hx(D.WPS_TITLE)), '%s%?it<%it|%fn>',
           '%%Vl(Player,144,79,164,16,%d)%%Vf(%s)' % (B13, D.hx(D.WPS_ARTIST)), '%s%?ia<%ia|%d(1)>',
           '%%Vl(Player,144,98,164,16,%d)%%Vf(%s)' % (R13, D.hx(D.WPS_ALBUM)), '%s%?id<%id|%d(2)>',
-          '%%Vl(Player,144,120,44,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fc',
-          '%%Vl(Player,192,120,56,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fk kHz']
+          '%%Vl(FiFormat,144,120,44,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fc',
+          '%%Vl(FiRate,192,120,56,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fk kHz',
+          '%%Vl(FiRateL,144,120,56,14,%d)%%Vf(%s)' % (B11, D.hx(D.PILL_TEXT)), '%ac%fk kHz']
     L += ['#--- progress ---#',
           '%Vl(Prog,14,200,5,9,-)%xd(FillL)',
           '%Vl(Prog,19,200,287,9,-)', '%pb(0,0,287,9,wps_fill_r.bmp,slider,Cap)',

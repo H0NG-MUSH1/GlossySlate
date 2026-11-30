@@ -226,6 +226,14 @@ MENUITEM_SETTING(volume_type, &global_settings.volume_type, NULL);
 #define BARS_MENU_BATTERY_DISPLAY
 MENUITEM_SETTING(battery_display, &global_settings.battery_display, NULL);
 #endif
+#ifdef IPOD_6G
+/* the second line, album art corners and key lock of the skins are entries
+ * of Theme Settings of their own (theme_menu below), with File Info: the
+ * pills below the track on the now playing screen */
+MENUITEM_SETTING(file_info_item, &global_settings.file_info, NULL);
+MAKE_MENU(bars_menu, ID2P(LANG_BARS_MENU), 0, Icon_NOICON,
+          &scrollbar_item, &scrollbar_width);
+#else
 MAKE_MENU(bars_menu, ID2P(LANG_BARS_MENU), 0, Icon_NOICON,
           &scrollbar_item, &scrollbar_width, &statusbar,
 #ifdef HAVE_REMOTE_LCD
@@ -236,6 +244,7 @@ MAKE_MENU(bars_menu, ID2P(LANG_BARS_MENU), 0, Icon_NOICON,
           , &battery_display
 #endif
           );
+#endif
 
 /*                                  */
 /*    BARS MENU                     */
@@ -536,6 +545,12 @@ MAKE_MENU(theme_menu, ID2P(LANG_THEME_MENU),
             NULL, Icon_Wps,
 #ifdef IPOD_6G
             &glossy_appearance_item,
+            &statusbar,
+            &volume_type,
+#ifdef BARS_MENU_BATTERY_DISPLAY
+            &battery_display,
+#endif
+            &file_info_item,
 #endif
             &browse_themes,
             &browse_fonts,
