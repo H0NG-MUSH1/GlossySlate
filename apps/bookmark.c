@@ -334,10 +334,25 @@ static int open_temp_bookmark(char *buf,
 /* Returns true on successful bookmark add.                                */
 /* ------------------------------------------------------------------------*/
 #ifdef IPOD_6G
+/* The track of the bookmark of the last few podcast and audiobook folders
+ * looked up (bookmark_media_folder_track()), so that opening one of them
+ * again needs no disk access. Any change of a bookmark file empties it. */
+#define MEDIA_FOLDER_CACHE 8
+static struct
+{
+    uint32_t key;               /* hash of the folder, see folder_key() */
+    bool used;
+    bool found;                 /* the folder has a bookmark */
+    char file[MAX_PATH];        /* its track, without the folder */
+} media_folder_cache[MEDIA_FOLDER_CACHE];
+static int media_folder_cache_next;
+
 /* After writing a bookmark file: if it is "Recent Bookmarks", the main
  * menu sidebar counts its bookmarks again */
 static void bookmark_file_changed(const char *bookmark_file_name)
 {
+    for (int i = 0; i < MEDIA_FOLDER_CACHE; i++)
+        media_folder_cache[i].used = false;
     if (!strcmp(bookmark_file_name, RECENT_BOOKMARK_FILE))
         root_menu_media_count_changed(MEDIA_COUNT_BOOKMARKS);
 }
@@ -1382,6 +1397,61 @@ bool bookmark_play_media_folder(char *dir, char *file)
                              resume.resume_elapsed, resume.resume_offset,
                              resume.resume_seed, file);
     return bookmark_play(dir, 0, 0, 0, current_tick, file);
+}
+
+/* "Resume" of a podcast or audiobook (tagtree.c): plays folder dir from its
+ * bookmark, read from the disk now (not from media_folder_cache, which a
+ * change over USB would not empty). False without a bookmark. */
+bool bookmark_resume_media_folder(char *dir)
+{
+    char track[MAX_PATH];
+    char line[TEMP_BUF_SIZE];
+    struct resume_info resume;
+
+    if (!folder_bookmark(dir, line, sizeof(line)) ||
+        !parse_bookmark(track, sizeof(track), line, &resume, true) ||
+        !track[0])
+        return false;
+    return bookmark_play(dir, resume.resume_index, resume.resume_elapsed,
+                         resume.resume_offset, resume.resume_seed, track);
+}
+
+/* The track (without the folder) that playing folder dir would continue:
+ * the one of its bookmark (folder_bookmark()). False without a bookmark. */
+bool bookmark_media_folder_track(const char *dir, char *file, size_t size)
+{
+    size_t want_len;
+    const char *want = folder_key(dir, &want_len);
+    uint32_t key = 0;               /* get_hash() continues from the value */
+    get_hash(want, &key, want_len);
+
+    for (int i = 0; i < MEDIA_FOLDER_CACHE; i++)
+    {
+        if (media_folder_cache[i].used && media_folder_cache[i].key == key)
+        {
+            strmemccpy(file, media_folder_cache[i].file, size);
+            return media_folder_cache[i].found;
+        }
+    }
+
+    /* the UI thread only: static, not on its stack */
+    static char line[TEMP_BUF_SIZE];
+    static char track[MAX_PATH];
+    struct resume_info resume;
+    bool found = folder_bookmark(dir, line, sizeof(line)) &&
+                 parse_bookmark(track, sizeof(track), line, &resume, true) &&
+                 track[0];
+
+    int slot = media_folder_cache_next;
+    media_folder_cache_next = (slot + 1) % MEDIA_FOLDER_CACHE;
+    media_folder_cache[slot].key = key;
+    media_folder_cache[slot].used = true;
+    media_folder_cache[slot].found = found;
+    strmemccpy(media_folder_cache[slot].file, found ? track : "",
+               sizeof(media_folder_cache[slot].file));
+
+    strmemccpy(file, found ? track : "", size);
+    return found;
 }
 #endif
 

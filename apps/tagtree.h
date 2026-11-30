@@ -54,6 +54,13 @@ bool tagtree_open_root_entry(struct tree_context *c, const char *name);
 void tagtree_open_root(struct tree_context *c);
 bool tagtree_has_item_marks(struct tree_context *c);
 int tagtree_item_mark(struct tree_context *c, int id);
+/* the duration of podcast and audiobook tracks, at the right end of rows */
+bool tagtree_has_item_values(struct tree_context *c);
+const char *tagtree_item_value(struct tree_context *c, int id);
+/* the header above the tracks of a podcast or audiobook (media_header.h);
+ * false for other lists */
+struct media_header;
+bool tagtree_media_header(struct tree_context *c, struct media_header *h);
 bool tagtree_can_mark_unheard(struct tree_context *c);
 bool tagtree_mark_unheard(struct tree_context *c);
 /* the selected entry opens a plugin ("%plugin" in tagnavi.config) */

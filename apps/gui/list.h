@@ -125,6 +125,12 @@ enum list_item_mark {
     LIST_MARK_UNHEARD,
 };
 typedef int list_item_mark(int item, void *data);
+/* A fixed header above the rows of the main screen (podcasts and
+ * audiobooks): drawn into vp, the top header_height pixels of the list's
+ * viewport, which is the current viewport. The rows start below it; it
+ * does not scroll. It is drawn with every list. */
+typedef void list_draw_header(struct screen *display, struct viewport *vp,
+                              void *data);
 #endif
 /*
  * Voice callback
@@ -200,6 +206,12 @@ struct gui_synclist
     list_item_opens *callback_item_opens;
     list_get_item_value *callback_get_item_value;
     list_item_mark *callback_item_mark;
+    list_draw_header *callback_draw_header;
+    int header_height;
+    /* values in the style of second lines, the font and colour of the
+     * artist in album rows (durations of podcasts and audiobooks), instead
+     * of the list font in "list value color" */
+    bool secondary_values;
     int minimum_line_height;
     /* tick of the last scroll by the user, 0 if the list has not been
      * scrolled since it was set up; see gui_synclist_scrollbar_fade() */
@@ -337,6 +349,9 @@ void skinlist_clear_drawn_selection(void);
  * the list font) */
 void list_secondary_font_apply(void);
 int list_secondary_font(void);
+/* the height of the list's header on screen (callback_draw_header), 0 if
+ * it has none or its viewport is too small for it and two rows */
+int list_header_height(struct gui_synclist *list, enum screen_type screen);
 #endif
 int skinlist_get_item_number(void);
 int skinlist_get_item_row(void);

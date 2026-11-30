@@ -57,6 +57,7 @@
 #include "tagtree.h"
 #ifdef IPOD_6G
 #include "albumart_list.h"
+#include "media_header.h"
 #include "gui/popup.h"
 
 static void tree_draw_albumart(int item, void *data, int x, int y)
@@ -293,6 +294,32 @@ static bool tree_marks_changed(void)
     last = state;
     return changed;
 }
+
+#ifdef HAVE_TAGCACHE
+/* the duration of podcast and audiobook tracks (list_get_item_value in
+ * apps/gui/list.h); a copy, like the names, since it lives in the movable
+ * name buffer of the tree cache */
+static const char *tree_get_item_value(int selected_item, void *data,
+                                       char *buffer, size_t buffer_len)
+{
+    const char *value =
+        tagtree_item_value((struct tree_context *)data, selected_item);
+    if (!value)
+        return NULL;
+    strmemccpy(buffer, value, buffer_len);
+    return buffer;
+}
+
+/* the header above the tracks of a podcast or audiobook (list_draw_header
+ * in apps/gui/list.h) */
+static void tree_draw_header(struct screen *display, struct viewport *vp,
+                             void *data)
+{
+    struct media_header header;
+    if (tagtree_media_header((struct tree_context *)data, &header))
+        media_header_draw(display, vp, &header);
+}
+#endif
 #endif
 
 static int tree_voice_cb(int selected_item, void * data)
@@ -560,6 +587,13 @@ static int update_dir(void)
         }
     }
 
+#if defined(IPOD_6G) && defined(HAVE_TAGCACHE)
+    /* the tracks of a podcast or audiobook below a header (media_header.c),
+     * if the theme has its fonts */
+    struct media_header header;
+    const bool has_header = id3db && media_header_available() &&
+                            tagtree_media_header(&tc, &header);
+#endif
 #ifdef HAVE_TAGCACHE
     if (id3db)
     {
@@ -567,6 +601,11 @@ static int update_dir(void)
             || show_path_in_browser == SHOW_PATH_CURRENT)
         {
             title = tagtree_get_title(&tc);
+#ifdef IPOD_6G
+            /* the header names the album; the title stays "Audiobooks" */
+            if (has_header)
+                title = header.list_title;
+#endif
             icon = filetype_get_icon(ATTR_DIRECTORY);
         }
     }
@@ -625,6 +664,20 @@ static int update_dir(void)
         (id3db && !tagtree_has_item_marks(&tc)) ? NULL :
 #endif
         tree_item_mark;
+    list->callback_get_item_value =
+#ifdef HAVE_TAGCACHE
+        (id3db && tagtree_has_item_values(&tc)) ? tree_get_item_value :
+#endif
+        NULL;
+    /* durations in grey and regular, like the artist in album rows */
+    list->secondary_values = list->callback_get_item_value != NULL;
+#ifdef HAVE_TAGCACHE
+    list->callback_draw_header = has_header ? tree_draw_header : NULL;
+    list->header_height = has_header ? MEDIA_HEADER_HEIGHT : 0;
+#else
+    list->callback_draw_header = NULL;
+    list->header_height = 0;
+#endif
     if (id3db && tc.filesindir > tc.special_entry_count &&
         tagtree_album_art_key(&tc, tc.special_entry_count,
                                        &(struct albumart_list_key){0}))

@@ -191,21 +191,22 @@ void skin_render_write_all_lines(bool on)
 #endif
 
 #if defined(IPOD_6G) && !defined(__PCTOOL__)
-/* A %dr gradient from the 24 bit colours of the skin, dithered to RGB565
- * (4 x 4, anchored to the screen). The firmware gradient interpolates the
- * RGB565 end colours and truncates every row: on a flat gradient the
- * channels then step at different rows, white to #F4F6F8 shows a pink band
- * and ends bluish. Drawn a row at a time into the current viewport (the
- * backdrop layer for %VB). */
-static void draw_gradient_dithered(struct screen *display, struct viewport *vp,
-                                   const struct draw_rectangle *rect)
+/* A vertical gradient from the 24 bit colours start_rgb to end_rgb,
+ * dithered to RGB565 (4 x 4, anchored to the screen): %dr of skins, and the
+ * list header of podcasts and audiobooks (media_header.c). The firmware
+ * gradient interpolates the RGB565 end colours and truncates every row: on
+ * a flat gradient the channels then step at different rows, white to
+ * #F4F6F8 shows a pink band and ends bluish. Drawn a row at a time into
+ * vp, the current viewport (the backdrop layer for %VB). */
+void skin_gradient_dithered(struct screen *display, struct viewport *vp,
+                            int x0, int y0, int w, int h,
+                            unsigned start_rgb, unsigned end_rgb)
 {
     static const unsigned char bayer[4][4] = {
         {   8, 136,  40, 168 }, { 200,  72, 232, 104 },
         {  56, 184,  24, 152 }, { 248, 120, 216,  88 },
     };
     static fb_data row[LCD_WIDTH];
-    int x0 = rect->x, w = rect->width, h = rect->height;
     if (x0 < 0)
     {
         w += x0;
@@ -215,12 +216,12 @@ static void draw_gradient_dithered(struct screen *display, struct viewport *vp,
     if (w <= 0 || h <= 0)
         return;
 
-    int sr = (rect->start_rgb >> 16) & 0xff, er = (rect->end_rgb >> 16) & 0xff;
-    int sg = (rect->start_rgb >> 8) & 0xff, eg = (rect->end_rgb >> 8) & 0xff;
-    int sb = rect->start_rgb & 0xff, eb = rect->end_rgb & 0xff;
+    int sr = (start_rgb >> 16) & 0xff, er = (end_rgb >> 16) & 0xff;
+    int sg = (start_rgb >> 8) & 0xff, eg = (end_rgb >> 8) & 0xff;
+    int sb = start_rgb & 0xff, eb = end_rgb & 0xff;
     for (int i = 0; i < h; i++)
     {
-        int y = rect->y + i;
+        int y = y0 + i;
         if (y < 0 || y >= vp->height)
             continue;
         /* colour in the middle of the row, in 1/256 of an RGB565 step */
@@ -229,15 +230,26 @@ static void draw_gradient_dithered(struct screen *display, struct viewport *vp,
         int g = ((sg * den + (eg - sg) * num) * 63 * 256) / (255 * den);
         int b = ((sb * den + (eb - sb) * num) * 31 * 256) / (255 * den);
         int ay = vp->y + y;
-        for (int k = 0; k < w; k++)
+        /* the threshold repeats every 4 pixels, and so does the row */
+        fb_data pattern[4];
+        for (int k = 0; k < 4; k++)
         {
             int t = bayer[ay & 3][(vp->x + x0 + k) & 3];
-            row[k] = (fb_data)((MIN((r + t) >> 8, 31) << 11) |
-                               (MIN((g + t) >> 8, 63) << 5) |
-                                MIN((b + t) >> 8, 31));
+            pattern[k] = (fb_data)((MIN((r + t) >> 8, 31) << 11) |
+                                   (MIN((g + t) >> 8, 63) << 5) |
+                                    MIN((b + t) >> 8, 31));
         }
+        for (int k = 0; k < w; k++)
+            row[k] = pattern[k & 3];
         display->bitmap_part(row, 0, 0, w, x0, y, w, 1);
     }
+}
+
+static void draw_gradient_dithered(struct screen *display, struct viewport *vp,
+                                   const struct draw_rectangle *rect)
+{
+    skin_gradient_dithered(display, vp, rect->x, rect->y, rect->width,
+                           rect->height, rect->start_rgb, rect->end_rgb);
 }
 #endif
 

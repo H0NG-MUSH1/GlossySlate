@@ -89,5 +89,13 @@ void skin_request_update_locked(bool locked);
 
 bool dbg_skin_engine(void);
 
+#if defined(IPOD_6G) && !defined(__PCTOOL__)
+/* a vertical gradient of 24 bit colours, dithered like %dr, into the
+ * rectangle x, y, w, h of vp, the current viewport (skin_render.c) */
+void skin_gradient_dithered(struct screen *display, struct viewport *vp,
+                            int x, int y, int w, int h,
+                            unsigned start_rgb, unsigned end_rgb);
+#endif
+
 #endif /* !PLUGIN */
 #endif

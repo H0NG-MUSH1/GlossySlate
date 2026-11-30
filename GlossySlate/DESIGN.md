@@ -527,6 +527,7 @@ that `build_assets.py` lists go into the tile font.
 | mini player (sidebar) | 100 × 100 | as set, rounded = radius 8 | reflection 36 high, 60 % | none (design 1 px `rgba(4,10,24,.35)`) |
 | now playing | 116 × 116 | as set, rounded = radius 8 | tilted 24°, perspective 420, reflection 36 high, 34 % | none (design 1 px `rgba(13,15,19,.14)`) |
 | album art corners preview | 78 × 78 | radius 8 / square | reflection 35 high, 60 % | none |
+| list header (audiobooks, podcasts) | 52 × 52 at 8, 33 | square | – | 1 px outside, `#D5DAE1` / `#2B2F36` |
 
 - **Default cover** for albums without a picture: a note after the template
   (double eighth note with a beam, position and size as in the original) in
@@ -1068,6 +1069,41 @@ The iPod stays in USB mode until the cable is pulled.
 - **Radio:** the station dial is the tuner of Rockbox Radio (5.15).
 
 ---
+
+### 6.10 List header (audiobooks, podcasts)
+
+The tracks of an audiobook or podcast (database) have a fixed header above
+them. It does not scroll; the status bar keeps the name of the level above
+("Audiobooks", "Podcasts"). The firmware draws it (`apps/media_header.c`),
+without bitmaps and in fonts that the status bar loaded already; other
+themes, without these fonts, have no header.
+
+- y 22–95. Ground y 22–63 `#FFFFFF` (dark `#1B1E24`), then a dithered
+  gradient y 64–94 to `#EBEEF2` (dark `#17191E`), like `%dr`, and a line at
+  y 95 `#C9CFD8` (dark `#0A0B0D`). No shadow, no gloss.
+- Cover 52 × 52 at 8, 33 from the album list's cache, square (whatever
+  "album art corners" says), with a 1 px frame outside it: `#D5DAE1`
+  (dark `#2B2F36`). Without a picture the default cover of the album list.
+- Text column x 72–312, cut with "…", no scrolling:
+  - title Bold17 at y 30 in `#0D0F13` (dark `#F1F4F8`); too long: a second
+    line at y 49, broken at a word (or after the last character that fits
+    if the first word is too wide), the second line cut with "…"
+  - author (album artist, else artist) Bold13 at y 53 in `#2E3644`
+    (dark `#C3CAD5`)
+  - info Bold11 at y 74 in `list secondary color`: "6 parts · 5 h 12 min",
+    "24 episodes · 3 new", "6 parts" (duration unknown). The total duration
+    is rounded to minutes: under 1 h "48 min", 1 to 9 h "5 h 12 min" or
+    "5 h", from 10 h only rounded hours "21 h"; it is shown only if every
+    track has a length. A podcast with new episodes shows their number
+    instead.
+  - with a two-line title the author and the info share the third line
+    ("author · info"), only the author is cut
+  - without an author: title y 40, info y 64
+- The list starts at y 96 with 6 rows. Track durations are right-aligned
+  to x 296 like the artist line of album rows: `list secondary font`
+  (13 px regular) on the baseline of the title, in `list secondary color`
+  (`#5B6371`, dark `#8F98A7`), selected white. The title stops 8 px before
+  them; the unheard dot and the speaker keep their column (centre x 308).
 
 ## 7. New elements in the same style
 

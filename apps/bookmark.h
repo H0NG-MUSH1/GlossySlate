@@ -46,6 +46,10 @@ bool bookmark_is_bookmarkable_state(void);
 #ifdef IPOD_6G
 /* plays folder dir from file, at its bookmark if that is in this file */
 bool bookmark_play_media_folder(char *dir, char *file);
+/* plays folder dir from its bookmark ("Resume"); false without one */
+bool bookmark_resume_media_folder(char *dir);
+/* the track (without the folder) of the bookmark of folder dir, if any */
+bool bookmark_media_folder_track(const char *dir, char *file, size_t size);
 /* removes bookmarks in the track at path ("Mark as unheard") */
 void bookmark_forget_track(const char *path);
 #endif

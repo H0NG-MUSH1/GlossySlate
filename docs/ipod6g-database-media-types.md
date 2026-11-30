@@ -136,11 +136,13 @@ is not affected.
 
 - `apps/tagnavi.config`, main menu of the database:
   ```
-  "Podcasts"   -> album ? mediatype == "1" -> title = "fmt_title"
-  "Audiobooks" -> album ? mediatype == "2" -> title = "fmt_title"
+  "Podcasts"   -> album ? mediatype == "1" -> title = "fmt_media_title"
+  "Audiobooks" -> album ? mediatype == "2" -> title = "fmt_media_title"
   ```
   Rockbox translates the names through `LANG_PODCASTS` and
-  `LANG_AUDIOBOOKS`. All other views need no condition; they show only music
+  `LANG_AUDIOBOOKS`. `fmt_media_title` is `fmt_title` without the duration,
+  which the firmware shows at the right end of the row
+  ([ipod6g-podcasts-audiobooks.md](ipod6g-podcasts-audiobooks.md)). All other views need no condition; they show only music
   by themselves. Custom views for podcasts or audiobooks choose their media
   type with exactly one condition `mediatype == "1"` or `"2"`.
 - `apps/tagtree.c`: `mediatype` as a tag; `retrieve_entries()` puts the

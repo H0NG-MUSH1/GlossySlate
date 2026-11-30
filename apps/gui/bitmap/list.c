@@ -131,6 +131,9 @@ static const unsigned char list_dot_mask[LIST_DOT_H * LIST_DOT_W / 2]
  * is written into a narrower viewport; value_sel_vp is the one of the
  * selected row, which keeps scrolling after list_draw(). */
 #define LIST_VALUE_GAP 8
+/* In lists with marks a value ends this much earlier: 8 pixels before the
+ * dot, 5 before the speaker (GlossySlate/DESIGN.md, list header) */
+#define LIST_VALUE_MARK_GAP 3
 static struct viewport value_sel_vp, value_row_vp, value_vp;
 
 extern void lcd_alpha_bitmap_part(const unsigned char *src, int src_x,
@@ -406,6 +409,20 @@ void list_draw(struct screen *display, struct gui_synclist *list)
         list_text_vp->y += title_height;
         list_text_vp->height -= title_height;
     }
+#ifdef IPOD_6G
+    /* the fixed header first, the rows below it (list_header_height()) */
+    const int header_h = list_header_height(list, screen);
+    if (header_h > 0)
+    {
+        struct viewport header_vp = *list_text_vp;
+        header_vp.height = header_h;
+        display->set_viewport(&header_vp);
+        list->callback_draw_header(display, &header_vp, list->data);
+        display->set_viewport(parent);
+        list_text_vp->y += header_h;
+        list_text_vp->height -= header_h;
+    }
+#endif
 
     const int nb_lines = list_get_nb_lines(list, screen);
 
@@ -700,10 +717,20 @@ void list_draw(struct screen *display, struct gui_synclist *list)
             list->callback_get_item_value(i, list->data, value_buf,
                                           sizeof(value_buf)) : NULL;
         int value_w = 0;
+        const int value_end = list->callback_item_mark ?
+                              LIST_VALUE_MARK_GAP : 0;
+        /* the list font, or the theme's second font (secondary_values) */
+        const int list_font = list_text_vp->font;
+        int value_font = list_font;
+        if (list->secondary_values && list_secondary_font() >= 0 &&
+            font_get(list_secondary_font())->height > 0)
+            value_font = list_secondary_font();
         if (value && *value)
         {
-            display->getstringsize(value, &value_w, NULL);
-            value_w = MIN(value_w + LIST_VALUE_GAP, list_text_vp->width / 2);
+            font_getstringsize((const unsigned char *)value, &value_w, NULL,
+                               value_font);
+            value_w = MIN(value_w + LIST_VALUE_GAP + value_end,
+                          list_text_vp->width / 2);
         }
         if (value_w > 0)
         {
@@ -718,7 +745,8 @@ void list_draw(struct screen *display, struct gui_synclist *list)
             list_info.vp = row_vp;
             callback_draw_item(&list_info);
             list_info.vp = list_text_vp;
-            /* the value, right-aligned, in the colour of second lines */
+            /* the value, right-aligned, in the colour of values, or of
+             * second lines (secondary_values) */
             struct line_desc value_line = linedes;
             value_line.scroll = false;
             if (!(is_selected &&
@@ -726,7 +754,8 @@ void list_draw(struct screen *display, struct gui_synclist *list)
             {
                 value_line.style |= STYLE_COLORED;
                 value_line.text_color = list_theme_color(
-                    global_settings.list_value_color != LIST_COLOR_FROM_THEME ?
+                    (!list->secondary_values &&
+                     global_settings.list_value_color != LIST_COLOR_FROM_THEME) ?
                     global_settings.list_value_color :
                     global_settings.list_secondary_color);
             }
@@ -735,9 +764,33 @@ void list_draw(struct screen *display, struct gui_synclist *list)
             value_vp.width = value_w;
             display->set_viewport(&value_vp);
             int w;
-            display->getstringsize(value, &w, NULL);
-            display->put_line(0, list_info.y, &value_line, "$*s$t",
-                              MAX(value_w - w, 0), value);
+            font_getstringsize((const unsigned char *)value, &w, NULL,
+                               value_font);
+            const int value_x = MAX(value_w - value_end - w, 0);
+            if (value_font == list_font)
+                display->put_line(0, list_info.y, &value_line, "$*s$t",
+                                  value_x, value);
+            else
+            {
+                /* The ground or bar of the row first, then the text in the
+                 * second font on the baseline of the list font, like the
+                 * artist in album rows. On a colour bar it keeps the
+                 * selector's text colour (value_line is a copy of
+                 * linedes). */
+                display->put_line(0, list_info.y, &value_line, "");
+                struct line_desc text_line = value_line;
+                text_line.style = STYLE_NONE | STYLE_COLORED;
+                text_line.height = font_get(value_font)->height;
+                text_line.separator_height = 0;
+                int text_y = list_info.y + linedes.height / 2 -
+                             font_get(list_font)->height / 2 +
+                             font_get(list_font)->ascent -
+                             font_get(value_font)->ascent;
+                value_vp.font = value_font;
+                display->put_line(0, text_y, &text_line, "$*s$t",
+                                  value_x, value);
+                value_vp.font = list_font;
+            }
             display->set_viewport(list_text_vp);
         }
         else if (album_rows)

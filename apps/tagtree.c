@@ -35,6 +35,7 @@
 #include "icons.h"
 #include "tree.h"
 #include "bookmark.h"
+#include "pathfuncs.h"
 #include "action.h"
 #include "settings.h"
 #include "tagcache.h"
@@ -60,6 +61,9 @@
 #include "plugin.h"
 #include "language.h"
 #include "playlist_catalog.h"
+#ifdef IPOD_6G
+#include "media_header.h"
+#endif
 
 #define str_or_empty(x) (x ? x : "(NULL)")
 
@@ -1639,6 +1643,11 @@ static void tcs_get_basename(struct tagcache_search *tcs, bool is_basename)
 }
 
 #ifdef IPOD_6G
+/* The second text of an entry (album_name): the album artist of an album
+ * row, the album of a track row. Tracks of podcasts and audiobooks hold
+ * their duration there instead ("52:00", "1:12:30"), the value at the
+ * right end of their row (tagtree_item_value()); their album is the same in
+ * every row of such a list, and only lists sorted by album compare it. */
 static bool retrieve_album_subtitle(struct tagcache_search *tcs, int tag,
                                     char *buf, long size)
 {
@@ -1655,7 +1664,105 @@ static bool retrieve_album_subtitle(struct tagcache_search *tcs, int tag,
                                       tag_artist, buf, size);
         return found && buf[0] && strcmp(buf, UNTAGGED);
     }
+    if ((tag == tag_title || tag == tag_filename) &&
+        tagcache_search_get_media(tcs) > TAGCACHE_MEDIA_MUSIC)
+    {
+        char text[16];
+        long length = tagcache_get_numeric(tcs, tag_length);
+        if (length < 1000)
+            return false;
+        format_time(text, sizeof(text), length);
+        if ((long)strlen(text) >= size)
+            return false;
+        strcpy(buf, text);
+        return true;
+    }
     return tagcache_retrieve(tcs, tcs->idx_id, tag_album, buf, size);
+}
+
+/* "Resume" (LANG_TAGNAVI_RESUME) above the tracks of a podcast or
+ * audiobook whose folder has a bookmark in one of them
+ * (docs/ipod6g-podcasts-audiobooks.md). It is a special entry with a copy
+ * of that track's entry, so that it plays the folder like the track would
+ * (play_media_folder()). count entries are loaded: the whole list. */
+static bool add_resume_entry(struct tree_context *c,
+                             struct tagcache_search *tcs, int count)
+{
+    /* the UI thread only: static, not on its stack */
+    static char dir[MAX_PATH], path[MAX_PATH], file[MAX_PATH];
+    struct tagentry *entries = get_entries(c);
+    int first = c->special_entry_count;
+
+    if (count <= first || count >= c->cache.max_entries ||
+        entries[first].newtable != TABLE_PLAYTRACK ||
+        !tagcache_retrieve(tcs, entries[first].extraseek, tag_filename,
+                           dir, sizeof(dir)))
+        return false;
+    char *slash = strrchr(dir, '/');
+    if (!slash || slash == dir)
+        return false;
+    *slash = '\0';
+    if (!bookmark_media_folder_track(dir, file, sizeof(file)))
+        return false;
+
+    /* the track of the bookmark must be one of this list */
+    size_t dir_len = strlen(dir);
+    int found = -1;
+    for (int i = first; i < count && found < 0; i++)
+    {
+        if (entries[i].newtable == TABLE_PLAYTRACK &&
+            tagcache_retrieve(tcs, entries[i].extraseek, tag_filename,
+                              path, sizeof(path)) &&
+            !strncmp(path, dir, dir_len) && path[dir_len] == '/' &&
+            !strcmp(&path[dir_len + 1], file))
+            found = i;
+    }
+    if (found < 0)
+        return false;
+
+    memmove(&entries[first + 1], &entries[first],
+            (count - first) * sizeof(struct tagentry));
+    entries[first] = entries[found + 1];
+    entries[first].name = ID2P(LANG_TAGNAVI_RESUME);
+    entries[first].album_name = NULL;
+    entries[first].customaction = ONPLAY_NO_CUSTOMACTION;
+    c->special_entry_count++;
+    return true;
+}
+
+/* What retrieve_entries() found while it loaded all tracks of a podcast or
+ * audiobook, for the header above them (tagtree_media_header()) */
+static struct {
+    bool valid;
+    int media;
+    int32_t album_seek;
+    unsigned long seconds; /* of all tracks, 0 unless every one has one */
+    char author[128];      /* album artist or artist of the first track */
+} media_list;
+
+static void set_media_list(struct tree_context *c,
+                           struct tagcache_search *tcs, int level,
+                           unsigned long seconds)
+{
+    char *author = media_list.author;
+    media_list.media = tagcache_search_get_media(tcs);
+    media_list.album_seek = csi->result_seek[level - 1];
+    media_list.seconds = seconds;
+    author[0] = '\0';
+    if (current_entry_count > c->special_entry_count)
+    {
+        int idx_id = get_entries(c)[c->special_entry_count].extraseek;
+        if (!tagcache_retrieve(tcs, idx_id, tag_albumartist, author,
+                               sizeof(media_list.author)) ||
+            !strcmp(author, UNTAGGED))
+        {
+            if (!tagcache_retrieve(tcs, idx_id, tag_artist, author,
+                                   sizeof(media_list.author)) ||
+                !strcmp(author, UNTAGGED))
+                author[0] = '\0';
+        }
+    }
+    media_list.valid = true;
 }
 #endif
 
@@ -1836,6 +1943,20 @@ static int retrieve_entries(struct tree_context *c, int offset, bool init)
             total_count++;
     }
 
+#ifdef IPOD_6G
+    /* all tracks of a podcast or audiobook (an album): their header needs
+     * the sum of their lengths (set_media_list()) */
+    const bool media_tracks = offset == 0 && level > 0 &&
+        c->currtable == TABLE_NAVIBROWSE &&
+        (tag == tag_title || tag == tag_filename) &&
+        csi->tagorder[level - 1] == tag_album &&
+        tagcache_search_get_media(&tcs) > TAGCACHE_MEDIA_MUSIC;
+    uint64_t media_ms = 0;
+    bool media_lengths = true;
+    if (media_tracks)
+        media_list.valid = false;
+#endif
+
     while (tagcache_get_next(&tcs, tcs_buf, tcs_bufsz))
     {
         if (total_count++ < offset)
@@ -1850,6 +1971,16 @@ static int retrieve_entries(struct tree_context *c, int offset, bool init)
         else
             dptr->extraseek = tcs.result_seek;
         dptr->customaction = ONPLAY_NO_CUSTOMACTION;
+#ifdef IPOD_6G
+        if (media_tracks)
+        {
+            long length = tagcache_get_numeric(&tcs, tag_length);
+            if (length >= 1000)
+                media_ms += length;
+            else
+                media_lengths = false;
+        }
+#endif
 
         fmt = NULL;
         /* Check the format */
@@ -2022,6 +2153,23 @@ entry_skip_formatter:
               c->currtable == TABLE_ALLSUBENTRIES_SORTED_BY_ALBUMS ? compare_with_albums : compare
         );
     }
+
+#ifdef IPOD_6G
+    /* "Resume" above the tracks of a podcast or audiobook with a bookmark;
+     * only when the whole list is loaded at once (no chunks) */
+    if (offset == 0 && !c->dirfull &&
+        (tag == tag_title || tag == tag_filename) &&
+        tagcache_search_get_media(&tcs) > TAGCACHE_MEDIA_MUSIC &&
+        add_resume_entry(c, &tcs, current_entry_count))
+    {
+        current_entry_count++;
+        total_count++;
+    }
+    /* a list in chunks did not see every track */
+    if (media_tracks)
+        set_media_list(c, &tcs, level, (media_lengths && !c->dirfull) ?
+                       (unsigned long)(media_ms / 1000) : 0);
+#endif
 
     if (!init)
     {
@@ -2897,6 +3045,22 @@ int tagtree_add_to_playlist(const char* playlist, bool new_playlist)
  * see add_bookmark()), and the track of the bookmark continues where it
  * stopped (bookmark_play_media_folder()). The path is the one of the
  * database, with its volume, so playing tracks are found in it again. */
+/* Whether a track of folder dir (not of a folder in it) plays or pauses;
+ * a folder counts as the same with and without its volume */
+static bool media_folder_playing(const char *dir)
+{
+    struct mp3entry *id3 = (audio_status() & AUDIO_STATUS_PLAY) ?
+                           audio_current_track() : NULL;
+    if (!id3)
+        return false;
+    const char *playing = id3->path, *want = dir;
+    path_strip_volume(id3->path, &playing, false);
+    path_strip_volume(dir, &want, false);
+    size_t len = strlen(want);
+    return !strncasecmp(playing, want, len) && playing[len] == '/' &&
+           !strchr(&playing[len + 1], '/');
+}
+
 static bool play_media_folder(struct tree_context *c, int index)
 {
     struct tagentry *entry = tagtree_get_entry(c, index);
@@ -2917,6 +3081,22 @@ static bool play_media_folder(struct tree_context *c, int index)
     if (!slash || slash == path)
         return false;
     *slash = '\0';
+    /* "Resume" (add_resume_entry()): while the podcast or audiobook plays,
+     * it only shows it (continuing a pause), so that it does not jump back
+     * to the bookmark of the last stop. Otherwise the bookmark as it is
+     * now, in case it changed since the list was made; without one (gone
+     * meanwhile) the track of the entry from its start. */
+    if (index < c->special_entry_count)
+    {
+        if (media_folder_playing(path))
+        {
+            if (audio_status() & AUDIO_STATUS_PAUSE)
+                audio_resume();
+            return true;
+        }
+        if (bookmark_resume_media_folder(path))
+            return true;
+    }
     return bookmark_play_media_folder(path, slash + 1);
 }
 #endif
@@ -2929,7 +3109,9 @@ static int tagtree_play_folder(struct tree_context* c)
 #ifdef IPOD_6G
     if (play_media_folder(c, start_index))
     {
-        loaded_entries_crc = tagtree_data_crc(c); /* save crc in case we return */
+        /* no reuse of the entries on return: stopping changes the bookmark,
+         * and with it "Resume" (add_resume_entry()) */
+        loaded_entries_crc = 0;
         return 0;
     }
 #endif
@@ -3252,10 +3434,84 @@ bool tagtree_has_item_marks(struct tree_context *c)
            (tag == tag_album && csi_media() > TAGCACHE_MEDIA_MUSIC);
 }
 
+/* Whether rows of the current table have a value (tree.c): the tracks of a
+ * podcast or audiobook, with their duration */
+bool tagtree_has_item_values(struct tree_context *c)
+{
+    if (c->currtable != TABLE_NAVIBROWSE)
+        return false;
+    int tag = csi->tagorder[c->currextra];
+    return (tag == tag_title || tag == tag_filename ||
+            tag == tag_virt_basename) &&
+           csi_media() > TAGCACHE_MEDIA_MUSIC;
+}
+
+/* The value of row id, shown at the right end of the row: the duration of
+ * a podcast or audiobook track (retrieve_album_subtitle()); none for
+ * special entries such as "Resume" */
+const char *tagtree_item_value(struct tree_context *c, int id)
+{
+    if (id < c->special_entry_count || id >= c->filesindir)
+        return NULL;
+    struct tagentry *entry = tagtree_get_entry(c, id);
+    return (entry && entry->newtable == TABLE_PLAYTRACK) ?
+           entry->album_name : NULL;
+}
+
+/* The playing track if it counts as heard already: after 15 s, as
+ * tagtree_track_finish_event() will record it; else -1 */
+static int heard_playing(void)
+{
+    struct mp3entry *id3 = (audio_status() & AUDIO_STATUS_PLAY) ?
+                           audio_current_track() : NULL;
+    return (id3 && id3->tagcache_idx > 0 && id3->elapsed >= 15 * 1000) ?
+           id3->tagcache_idx - 1 : -1;
+}
+
+/* The header above the tracks of a podcast or audiobook: what
+ * retrieve_entries() found while it loaded them (set_media_list()), the
+ * album's names and its new episodes, which change while it plays */
+bool tagtree_media_header(struct tree_context *c, struct media_header *h)
+{
+    int level = c->currextra;
+    if (c->currtable != TABLE_NAVIBROWSE || level < 1 || !media_list.valid)
+        return false;
+    int tag = csi->tagorder[level];
+    if ((tag != tag_title && tag != tag_filename &&
+         tag != tag_virt_basename) ||
+        csi->tagorder[level - 1] != tag_album ||
+        csi->result_seek[level - 1] != media_list.album_seek ||
+        csi_media() != media_list.media)
+        return false;
+
+    /* the cover key of the album's row in the list above (like
+     * tagtree_album_art_key()) */
+    h->key.album_seek = media_list.album_seek;
+    h->key.parent_tag = 0;
+    h->key.parent_seek = 0;
+    for (int i = 0; i < level - 1; i++)
+    {
+        if (csi->tagorder[i] == tag_artist ||
+            csi->tagorder[i] == tag_albumartist)
+        {
+            h->key.parent_tag = csi->tagorder[i];
+            h->key.parent_seek = csi->result_seek[i];
+        }
+    }
+    h->title = current_title[level];
+    h->list_title = current_title[level - 1];
+    h->author = media_list.author;
+    h->media = media_list.media;
+    h->tracks = c->filesindir - c->special_entry_count;
+    h->seconds = media_list.seconds;
+    h->unheard = h->media == TAGCACHE_MEDIA_PODCAST ?
+        album_unheard(h->media, media_list.album_seek, heard_playing()) : 0;
+    return true;
+}
+
 /* The mark of row id (enum list_item_mark): the speaker at the playing
  * track, the dot at podcasts and audiobooks not heard yet. The playing
- * track counts as heard after 15 s, as tagtree_track_finish_event() will
- * record it. */
+ * track counts as heard after 15 s (heard_playing()). */
 int tagtree_item_mark(struct tree_context *c, int id)
 {
     struct mp3entry *id3 = (audio_status() & AUDIO_STATUS_PLAY) ?
@@ -3275,9 +3531,8 @@ int tagtree_item_mark(struct tree_context *c, int id)
     if (idx_id >= 0)
         return tagcache_entry_heard(idx_id) == 0 ? LIST_MARK_UNHEARD
                                                  : LIST_MARK_NONE;
-    int skip = (playing >= 0 && id3->elapsed >= 15 * 1000) ? playing : -1;
-    return album_unheard(media, album_seek, skip) > 0 ? LIST_MARK_UNHEARD
-                                                      : LIST_MARK_NONE;
+    return album_unheard(media, album_seek, heard_playing()) > 0 ?
+           LIST_MARK_UNHEARD : LIST_MARK_NONE;
 }
 
 /* "Mark as unheard" for the selected row: its track, or every track of

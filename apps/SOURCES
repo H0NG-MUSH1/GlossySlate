@@ -62,6 +62,7 @@ tree.c
 tagtree.c
 #ifdef IPOD_6G
 albumart_list.c
+media_header.c
 #endif
 #endif
 #ifdef IPOD_6G

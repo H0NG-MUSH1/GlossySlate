@@ -19521,3 +19521,115 @@
     *: "Both"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_TAGNAVI_RESUME
+  desc: in the database: first entry of the tracks of a podcast or audiobook with a bookmark, continues it (iPod 6G)
+  user: core
+  <source>
+    *: "Resume"
+  </source>
+  <dest>
+    *: "Resume"
+  </dest>
+  <voice>
+    *: "Resume"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_PART
+  desc: header above the tracks of an audiobook, info line: number of tracks, singular (iPod 6G)
+  user: core
+  <source>
+    *: "%d part"
+  </source>
+  <dest>
+    *: "%d part"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_PARTS
+  desc: header above the tracks of an audiobook, info line: number of tracks, plural (iPod 6G)
+  user: core
+  <source>
+    *: "%d parts"
+  </source>
+  <dest>
+    *: "%d parts"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_EPISODE
+  desc: header above the tracks of a podcast, info line: number of episodes, singular (iPod 6G)
+  user: core
+  <source>
+    *: "%d episode"
+  </source>
+  <dest>
+    *: "%d episode"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_EPISODES
+  desc: header above the tracks of a podcast, info line: number of episodes, plural (iPod 6G)
+  user: core
+  <source>
+    *: "%d episodes"
+  </source>
+  <dest>
+    *: "%d episodes"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_NEW
+  desc: header above the tracks of a podcast, info line: episodes not heard yet (iPod 6G)
+  user: core
+  <source>
+    *: "%d new"
+  </source>
+  <dest>
+    *: "%d new"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_HOURS
+  desc: header above the tracks of a podcast or audiobook, info line: hours of the total duration (iPod 6G)
+  user: core
+  <source>
+    *: "%d h"
+  </source>
+  <dest>
+    *: "%d h"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_MEDIA_HEADER_MINUTES
+  desc: header above the tracks of a podcast or audiobook, info line: minutes of the total duration (iPod 6G)
+  user: core
+  <source>
+    *: "%d min"
+  </source>
+  <dest>
+    *: "%d min"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>

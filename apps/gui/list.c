@@ -83,10 +83,26 @@ static void list_init_viewports(struct gui_synclist *list)
     list->dirty_tick = last_dirty_tick;
 }
 
+#ifdef IPOD_6G
+int list_header_height(struct gui_synclist *list, enum screen_type screen)
+{
+    struct viewport *vp = list->parent[screen];
+    if (screen != SCREEN_MAIN || !list->callback_draw_header ||
+        list->header_height <= 0 ||
+        vp->height < list->header_height + 2 * list->line_height[screen])
+        return 0;
+    return list->header_height;
+}
+#endif
+
 static int list_nb_lines(struct gui_synclist *list, enum screen_type screen)
 {
     struct viewport *vp = list->parent[screen];
-    return vp->height / list->line_height[screen];
+    int height = vp->height;
+#ifdef IPOD_6G
+    height -= list_header_height(list, screen);
+#endif
+    return height / list->line_height[screen];
 }
 
 bool list_display_title(struct gui_synclist *list, enum screen_type screen)
@@ -202,6 +218,9 @@ void gui_synclist_init(struct gui_synclist * gui_list,
     gui_list->callback_item_opens = NULL;
     gui_list->callback_get_item_value = NULL;
     gui_list->callback_item_mark = NULL;
+    gui_list->callback_draw_header = NULL;
+    gui_list->header_height = 0;
+    gui_list->secondary_values = false;
     gui_list->minimum_line_height = 0;
     gui_list->scrollbar_tick = 0;
 #endif
