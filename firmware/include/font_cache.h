@@ -44,6 +44,10 @@ struct font_cache_entry
     unsigned char bitmap[1]; /* place holder */
 };
 
+/* The most glyphs a cache holds: its index's and the LRU's shorts count them,
+   and an even number (UNICODE32) */
+#define FONT_CACHE_MAX_GLYPHS 32766
+
 /* void (*f) (void*, struct font_cache_entry*); */
 /* Create an auto sized font cache from buf */
 void font_cache_create(
