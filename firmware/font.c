@@ -549,6 +549,31 @@ static bool font_header_ok(struct font *f, uint32_t nwidth, uint32_t noffset,
            + glyph_bits_bytes(f, f->maxwidth) <= (uint64_t)f->bits_size;
 }
 
+/* Skins going away and others coming with the same fonts (light and dark
+   of a theme): each loaded font gets a reference while held, so that the
+   skins' unloading keeps it and their loading finds it again, without
+   reading its glyphs anew. Released, those the new skins don't use go. */
+void font_hold(bool hold)
+{
+    static bool held[MAXFONTS];
+
+    for (int i = 0; i < MAXFONTS; i++)
+    {
+        if (hold && buflib_allocations[i] > 0)
+        {
+            struct buflib_alloc_data *pdata = core_get_data(buflib_allocations[i]);
+            pdata->refcount++;
+            held[i] = true;
+        }
+        else if (!hold && held[i])
+        {
+            held[i] = false;
+            if (buflib_allocations[i] > 0)
+                font_unload(i);
+        }
+    }
+}
+
 /* load a font with room for glyphs, limited to bufsize if not zero */
 int font_load_ex( const char *path, size_t buf_size, int glyphs )
 {

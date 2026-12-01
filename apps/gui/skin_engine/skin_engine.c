@@ -30,6 +30,7 @@
 #include "wps.h"
 #include "file.h"
 #include "misc.h"
+#include "font.h"
 #if CONFIG_TUNER
 #include "radio.h"
 #endif
@@ -177,6 +178,9 @@ void settings_apply_skins(void)
 
     if (!first_run)
     {
+        /* the fonts stay while the skins change: the light and dark skins
+           of a theme use the same ones, which then aren't read again */
+        font_hold(true);
         /* Make sure all skins unloaded */
         for (i=0; i<SKINNABLE_SCREENS_COUNT; i++)
         {
@@ -197,6 +201,8 @@ void settings_apply_skins(void)
                 skin_get_gwps(i, j);
         }
     }
+    if (!first_run)
+        font_hold(false); /* those the new skins don't use go */
 
     /* any backdrop that was loaded with "-" has to be reloaded because
      * the setting may have changed */
