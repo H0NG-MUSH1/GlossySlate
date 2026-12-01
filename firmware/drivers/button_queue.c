@@ -166,6 +166,27 @@ bool button_queue_try_post(long button, int data)
     return true;
 }
 
+/* A new press: posted, behind them, if all the queue holds is wake-ups and
+   there is room; otherwise dropped, as button_queue_try_post() drops it, so
+   that presses don't pile up behind a busy screen: any press, release,
+   repeat, step of the wheel or system event still unread keeps it out.
+   A wake-up is a BUTTON_NONE or BUTTON_REDRAW, posted only to have the
+   screen's get_action() return at once and do what the poster left for it:
+   the status bar's update at a change of track, a cover loaded for a list
+   or Now Playing, the scroll bar fading out. Each stays in its place and is
+   read before the press, so a press loses none of them; a press that came
+   while one waited used to be lost instead. */
+bool button_queue_post_press(long button, int data)
+{
+#ifdef HAVE_TOUCHSCREEN
+    return button_queue_try_post(button, data);
+#else
+    static const long wakeups[] = { BUTTON_NONE, BUTTON_REDRAW };
+    return queue_post_behind(&button_queue, wakeups, ARRAYLEN(wakeups),
+                             button, data);
+#endif
+}
+
 int button_queue_count(void)
 {
     return queue_count(&button_queue);
