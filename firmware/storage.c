@@ -43,7 +43,10 @@ static unsigned int num_drives;
 /* defaults: override elsewhere target-wise if they must be different */
 #if (CONFIG_STORAGE & STORAGE_ATA)
  #ifndef ATA_THREAD_STACK_SIZE
-  #define ATA_THREAD_STACK_SIZE     (DEFAULT_STACK_SIZE*2)
+  /* its idle callbacks save the settings, the resume point and the marks:
+     their creates, removes and writes reach about 1.9 KB with the file
+     system's names on the stack, more with a long name */
+  #define ATA_THREAD_STACK_SIZE     (DEFAULT_STACK_SIZE*4)
  #endif
 #endif
 #if (CONFIG_STORAGE & STORAGE_MMC)
