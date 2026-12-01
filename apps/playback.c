@@ -4144,6 +4144,10 @@ void audio_prev_dir(void)
 /* Pause playback in order to start a seek that flushes the old audio */
 void audio_pre_ff_rewind(void)
 {
+    /* as for the seek: an older pre-seek still waiting goes, so that at most
+       one waits, the newest, at the queue's end (audio_ff_rewind()) */
+    queue_peek_ex(&audio_queue, NULL, QPEEK_REMOVE_EVENTS,
+                  QPEEK_FILTER1(Q_AUDIO_PRE_FF_REWIND));
     LOGFQUEUE("audio > audio Q_AUDIO_PRE_FF_REWIND");
     audio_queue_post(Q_AUDIO_PRE_FF_REWIND, 0);
 }
@@ -4151,6 +4155,13 @@ void audio_pre_ff_rewind(void)
 /* Seek to the new time in the current track */
 void audio_ff_rewind(long time)
 {
+    /* A seek still waiting is superseded by this one, so at most one waits.
+       Seeking again and again while the audio thread is busy for seconds
+       (decoding a large cover of the track loaded ahead) otherwise posts
+       more than the queue holds, and an overrun queue overwrites waiting
+       events: the position jumped and the menus froze. */
+    queue_peek_ex(&audio_queue, NULL, QPEEK_REMOVE_EVENTS,
+                  QPEEK_FILTER1(Q_AUDIO_FF_REWIND));
     LOGFQUEUE("audio > audio Q_AUDIO_FF_REWIND");
     audio_queue_post(Q_AUDIO_FF_REWIND, time);
 }
