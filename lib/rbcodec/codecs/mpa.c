@@ -628,7 +628,10 @@ enum codec_status codec_run(void)
         file_end = 0;
 
         framelength = synth.pcm.length - samples_to_skip;
-        if (framelength < 0) {
+        /* a skip of exactly a frame's length ends here too: at 0 the
+           frame neither lessened the skip nor ended it, and every later
+           frame was skipped */
+        if (framelength <= 0) {
             framelength = 0;
             samples_to_skip -= synth.pcm.length;
         }
