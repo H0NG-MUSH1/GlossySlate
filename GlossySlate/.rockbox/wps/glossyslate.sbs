@@ -1,4 +1,4 @@
-#  Glossy Slate 1.1 for Rockbox – iPod Classic 6G/7G (fork, 320 x 240)
+#  Glossy Slate 1.2 for Rockbox – iPod Classic 6G/7G (fork, 320 x 240)
 #  Status bar skin (.sbs): menus, lists, sidebar, lock screen, USB. Built from the Glossy Slate design canvas.
 #  Layering notes: see DESIGN.md, section "Skin technique".
 #
@@ -280,7 +280,7 @@
 %Vl(TileSys,165,151,150,20,3)%Vf(ffffff)
 %s%acGlossy Slate
 %Vl(TileSys,165,173,150,16,2)%Vf(dce6f2)
-%s%ac%Sx(Version) 1.1
+%s%ac%Sx(Version) 1.2
 #--- USB mode: connected (%cs = 21) ---#
 %Vl(Usb,10,35,300,20,3)%Vf(ffffff)
 %ac%Sx(Connected)

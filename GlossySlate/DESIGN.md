@@ -10,8 +10,10 @@ The values come from the Glossy Slate design canvas. Where the finished
 theme deviates on purpose because Rockbox cannot do something, this is noted
 in section 9 and in `ROCKBOX-CHANGES.md`.
 
-State: theme 1.1 of 26 November 2026: a dark variant (3.5) next to the
-light one, tiles for Appearance, Night Mode and Back Button, the symbols of
+State: theme 1.2 of 2 December 2026: the header above the tracks of a
+podcast or audiobook and their durations at the right end of the rows
+(6.10), drawn by the firmware. Theme 1.1 of 26 November 2026: a dark
+variant (3.5) next to the light one, tiles for Appearance, Night Mode and Back Button, the symbols of
 the status bar on one centre (5.1). Theme 1.0 of 16 November 2026 was built
 for the fork after its firmware update (gloss bars, values and arrows in
 lists, tilted and mirrored covers), with translatable texts since
@@ -406,7 +408,7 @@ Variants of the sidebar:
   x 36, y 51 (a dark glossy tile with three list rows, the middle one a blue
   selection bar with an arrow), without a reflection and without a title
   above it. Below it "Glossy Slate" 17 px bold white (y 151) and
-  "Version 1.1" 13 px bold `#DCE6F2` (y 173; the word from the language,
+  "Version 1.2" 13 px bold `#DCE6F2` (y 173; the word from the language,
   `%Sx(Version)`). The tile is a finished picture
   (`tools/sources/glossyslate_logo.png`, 480 × 480); `tools/build_system_logo.py`
   scales it down and puts it onto the sidebar, opaque and dithered

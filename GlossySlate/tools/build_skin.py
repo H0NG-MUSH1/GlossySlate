@@ -19,7 +19,7 @@ FM = json.load(open(os.path.join(HERE, 'cache', 'fontmap.json')))['tiles']
 BANDS = json.load(open(os.path.join(D.CACHE, 'field_bands.json')))
 MAN = json.load(open(os.path.join(D.CACHE, 'manifest.json')))
 FX = MAN['cover_fx']
-VERSION = '1.1'
+VERSION = '1.2'
 
 from build_tile_glyphs import TILE_GLYPHS  # glyphs delivered as pictures
 

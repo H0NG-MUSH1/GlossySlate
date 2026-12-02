@@ -22,7 +22,7 @@ import design as D  # noqa: E402
 
 PKG = os.path.join(os.path.dirname(HERE), '.rockbox')
 OUT = D.WPS_DIR
-VERSION = '1.1'
+VERSION = '1.2'
 B13, B17, B11, TILES, DOT = 2, 3, 4, 7, 9
 MIC = ''  # microphone in 113-GlossySlate-Tiles.fnt
 

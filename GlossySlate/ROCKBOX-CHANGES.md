@@ -9,7 +9,7 @@ repository (based on `41a3e60b9c`) and against the notes on the fork's
 firmware updates. The firmware side of every point is described in
 `docs/ipod6g-*.md`.
 
-**State of the theme (1.1):** `glossyslate.sbs` and `glossyslate_dark.sbs`
+**State of the theme (1.2):** `glossyslate.sbs` and `glossyslate_dark.sbs`
 (4441 elements each), `glossyslate.wps` and `glossyslate_dark.wps` (601),
 `glossyslate.wrs` and `glossyslate_dark.wrs` (144) pass `lib/skin_parser` of
 the fork without errors (section 9). All cfg settings, tags, parameters and file formats
@@ -18,6 +18,27 @@ in `previews/` come from a simulator (`tools/preview.py`), not from the
 device; the theme itself runs on the iPod Classic 6G with this fork.
 
 ---
+
+## 0.2 What changed in theme 1.2
+
+- **Podcasts and audiobooks:** the firmware draws a fixed header above the
+  tracks of a podcast or audiobook (cover, title, author, info line;
+  `DESIGN.md` 6.10, `docs/ipod6g-podcasts-audiobooks.md`), puts "Resume"
+  first when a bookmark exists, and shows each track's duration at the
+  right end of its row in the grey and font of the album list's artist
+  line (`list secondary color`, `list secondary font`). The header uses
+  the fonts the status bar loads (Bold17, Bold13, Bold11): no new font, no
+  bitmap.
+- **`tagnavi.config`:** "Podcasts" and "Audiobooks" use the new format
+  `fmt_media_title` (track number and title, without the duration).
+- **Firmware reliability** (`docs/ipod6g-reliability.md`): file system,
+  settings, database, fonts. For the theme: the skins are read as before
+  (no `%#` escapes in them), all of its fonts pass the new font checks, and
+  its covers keep their effects when they are cleared.
+
+Glossy Slate 1.2 needs the firmware of this repository from 2 December
+2026 on: an older firmware draws no header, and its `tagnavi.config`
+(installed with the firmware) shows durations in the titles.
 
 ## 0.1 What changed in theme 1.1
 
@@ -91,7 +112,7 @@ the activity 23 of the fork.
    (`docs/ipod6g-dark-mode.md`).
 3. The pictures of the album list are built into the fork (section 6).
 
-Theme 1.1 needs the fork in this repository. A Rockbox without its changes
+Theme 1.2 needs the fork in this repository. A Rockbox without its changes
 does not know `%LV`, `%Lo`, `%Mc`, `%Sv`, `%Vw`, `%cD` and `%Cd(…)` with
 parameters, rejects the skins and falls back to the default theme.
 

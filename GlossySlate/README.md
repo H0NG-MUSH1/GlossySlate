@@ -7,7 +7,7 @@ Rockbox.
 
 | | |
 | --- | --- |
-| Theme | Glossy Slate 1.1 (light and dark) |
+| Theme | Glossy Slate 1.2 (light and dark) |
 | Firmware | Rockbox `4.0 (dev build)`, a fork of Rockbox commit `41a3e60b9c` |
 | Device | iPod Classic (Rockbox target `ipod6g`), tested on a 6th generation iPod Classic |
 

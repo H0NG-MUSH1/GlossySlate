@@ -1,4 +1,4 @@
-#  Glossy Slate 1.1 for Rockbox - recording screen (.wrs)
+#  Glossy Slate 1.2 for Rockbox - recording screen (.wrs)
 #  made by tools/build_recording.py
 %wd
 %Fl(2,16-GlossySlate-Bold13.fnt,160)
