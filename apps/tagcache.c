@@ -554,8 +554,9 @@ read_tagfile_entry_and_tag(int fd, struct tagfile_entry *tfe,
     if (read_tagfile_entry(fd, tfe) != sizeof(struct tagfile_entry))
         return e_ENTRY_SIZEMISMATCH;
 
+    /* a damaged file's negative length too: it wrote before buf */
     long tag_length = tfe->tag_length;
-    if (tag_length >= bufsz)
+    if ((unsigned long)tag_length >= (unsigned long)bufsz)
         return e_TAG_TOOLONG;
 
     if (tag_length > 0 && read(fd, buf, tag_length) != tag_length)
@@ -971,6 +972,13 @@ static long find_entry_disk(const char *filename_raw, bool localfd)
             if (read_tagfile_entry(fd, &tfe) != sizeof(struct tagfile_entry))
             {
                 logf("size mismatch find entry");
+                break;
+            }
+            /* the end, as a short read: a damaged file's negative length
+               read the same entry again for good */
+            else if (tfe.tag_length <= 0)
+            {
+                logf("bad length find entry");
                 break;
             }
             else
@@ -2144,12 +2152,16 @@ bool tagcache_search_add_clause(struct tagcache_search *tcs,
             }
         }
 
-        if (!TAGCACHE_IS_NUMERIC(clause->tag) && tcs->idxfd[clause->tag] < 0)
+        /* a basename's is the filenames' file, as check_clauses() reads it:
+           its own index is past idxfd[] */
+        const int clause_tag = clause->tag == tag_virt_basename ? tag_filename
+                                                                : clause->tag;
+        if (!TAGCACHE_IS_NUMERIC(clause_tag) && tcs->idxfd[clause_tag] < 0)
         {
             char fname[MAX_PATH];
-            tcs->idxfd[clause->tag] = open_pathfmt(fname, sizeof(fname), O_RDONLY,
+            tcs->idxfd[clause_tag] = open_pathfmt(fname, sizeof(fname), O_RDONLY,
                                                    "%s/" TAGCACHE_FILE_INDEX,
-                                                   tc_stat.db_path, clause->tag);
+                                                   tc_stat.db_path, clause_tag);
         }
     }
 
@@ -3019,7 +3031,7 @@ static bool build_numeric_indices(struct tagcache_header *h, int tmpfd)
              */
 #define tmpdb_read_string_tag(tag) \
     lseek(tmpfd, tfe->tag_offset[tag], SEEK_CUR); \
-    if ((unsigned long)tfe->tag_length[tag] > (unsigned long)build_idx_bufsz) \
+    if ((unsigned long)tfe->tag_length[tag] >= (unsigned long)build_idx_bufsz) \
     { \
         logf("read fail: buffer overflow"); \
         close(masterfd); \
@@ -3454,7 +3466,9 @@ static int build_index(int index_type, struct tagcache_header *h, int tmpfd)
             }
 
             /* Read data. */
-            if (entry.tag_length[index_type] >= build_idx_bufsz)
+            /* a negative length (int16_t) is refused too */
+            if ((unsigned long)entry.tag_length[index_type]
+                >= (unsigned long)build_idx_bufsz)
             {
                 logf("too long entry!");
                 error = true;
@@ -3613,7 +3627,9 @@ static int build_index(int index_type, struct tagcache_header *h, int tmpfd)
                 }
 
                 /* Read data. */
-                if (entry.tag_length[index_type] >= build_idx_bufsz)
+                /* a negative length (int16_t) is refused too */
+                if ((unsigned long)entry.tag_length[index_type]
+                    >= (unsigned long)build_idx_bufsz)
                 {
                     logf("too long entry!");
                     logf("length=%d", entry.tag_length[index_type]);
@@ -3692,6 +3708,54 @@ static int build_index(int index_type, struct tagcache_header *h, int tmpfd)
     return 1;
 }
 
+/* Whether every entry of the scan's file is as the build reads it
+   (build_index(), build_numeric_indices()): its data within the file, and
+   each string within its data at a length the build takes. The scan writes
+   them so; another entry is the file's damage, as a cut write leaves: kept,
+   its commit failed at every boot and the database was never updated
+   again. Looked at before the commit changes anything; the file's position
+   is left after its header, as the commit reads on. */
+static bool temp_file_whole(int tmpfd, const struct tagcache_header *h)
+{
+    const off_t size = ffilesize(tmpfd);
+    off_t at = sizeof(struct tagcache_header);
+    bool whole = true;
+    for (long i = 0; whole && i < h->entry_count; i++)
+    {
+        struct temp_file_entry e;
+        if (lseek(tmpfd, at, SEEK_SET) != at
+            || read(tmpfd, &e, sizeof(e)) != (ssize_t)sizeof(e))
+        {
+            whole = false;
+            break;
+        }
+        at += sizeof(e);
+        if (e.data_length < 0 || e.data_length > size - at)
+        {
+            whole = false;
+            break;
+        }
+        for (int tag = 0; tag < TAG_COUNT; tag++)
+        {
+            if (TAGCACHE_IS_NUMERIC(tag))
+                continue;
+            const long length = e.tag_length[tag];
+            if ((unsigned long)length >= (unsigned long)build_idx_bufsz
+                || e.tag_offset[tag] < 0
+                || e.tag_offset[tag] > e.data_length - length)
+            {
+                whole = false;
+                break;
+            }
+        }
+        at += e.data_length;
+        if (!(i & 63))
+            do_timed_yield();
+    }
+    lseek(tmpfd, sizeof(struct tagcache_header), SEEK_SET);
+    return whole;
+}
+
 static bool commit(void)
 {
     struct tagcache_header tch;
@@ -3745,6 +3809,16 @@ static bool commit(void)
 
     if (tch.entry_count == 0)
         logf("nothing to commit");
+
+    /* a damaged scan's file goes, for the next scan to make again; the
+       entries it would have replaced and their statistics stay as they are */
+    if (!temp_file_whole(tmpfd, &tch))
+    {
+        logf("damaged tmpfile");
+        close(tmpfd);
+        remove_db_file(TAGCACHE_FILE_TEMP);
+        return false;
+    }
 
     /* Fully initialize existing headers (if any) before going further. */
     tc_stat.ready = check_all_headers();
@@ -4170,8 +4244,10 @@ static bool read_tag(char *dest, long size,
         if (*src == '\0' || *(++src) == '\0')
             return false;
 
-        /* Read the data. */
-        for (pos = 0; pos < size; pos++)
+        /* Read the data: at most size - 1 bytes, for its NUL; a backslash
+           at the line's end ends it too, as stepping over it read past the
+           line */
+        for (pos = 0; pos < size - 1; pos++)
         {
             if (*src == '\0')
                 break;
@@ -4179,6 +4255,8 @@ static bool read_tag(char *dest, long size,
             if (*src == '\\')
             {
                 src++;
+                if (*src == '\0')
+                    break;
                 if (*src == 'n')
                     dest[pos] = '\n';
                 else
@@ -4924,6 +5002,13 @@ static bool load_tagcache(void)
             {
                 /* End of lookup table. */
                 logf("read error #11");
+                goto failure;
+            }
+            /* A damaged file's: read with it, the rest of the file went over
+               the filename's room on the stack or past the cache's end */
+            if (fe->tag_length < 0)
+            {
+                logf("corrupt tagfile entry:tag=%d:length", tag);
                 goto failure;
             }
 
@@ -5701,8 +5786,11 @@ static void tagcache_thread(void)
     cpu_boost(false);
     tc_stat.initialized = true;
 
-    /* Don't delay bootup with the header check but do it on background. */
-    if (!tc_stat.ready)
+    /* Don't delay bootup with the header check but do it on background.
+     * Also after a commit of this boot's that set ready and then failed:
+     * playback's first track waits for readyvalid (tagtree_buffer_event()),
+     * which only tagcache_commit_finalize() sets */
+    if (!tc_stat.ready || !tc_stat.readyvalid)
     {
         sleep(HZ);
         tagcache_commit_finalize();
