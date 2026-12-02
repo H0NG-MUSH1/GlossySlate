@@ -807,13 +807,33 @@ void draw_peakmeters(struct gui_wps *gwps, int line_number,
    Call with clear = true to clear the bitmap instead of drawing it. */
 void draw_album_art(struct gui_wps *gwps, int handle_id, bool clear)
 {
-    if (!gwps || !gwps->data || !gwps->display || handle_id < 0)
+    if (!gwps || !gwps->data || !gwps->display)
         return;
 
     struct wps_data *data = gwps->data;
     struct skin_albumart *aa = SKINOFFSETTOPTR(get_skin_buffer(data), data->albumart);
 
     if (!aa)
+        return;
+
+    /* What is on screen may be another track's art, and the playing track
+       may have none, so clear the whole box when its size is known (upstream
+       0b341c70c6). Not for art drawn with effects (%Cd's tilt, reflection or
+       corners, skin_aa_fx_draw()): that reaches past the box, and its own
+       clear knows the area it drew. */
+    bool has_fx = false;
+#if defined(IPOD_6G) && !defined(__PCTOOL__)
+    has_fx = SKINOFFSETTOPTR(get_skin_buffer(data), aa->draw_fx) != NULL;
+#endif
+    if (clear && !has_fx && aa->width > 0 && aa->height > 0)
+    {
+        gwps->display->set_drawmode(DRMODE_SOLID|DRMODE_INVERSEVID);
+        gwps->display->fillrect(aa->x, aa->y, aa->width, aa->height);
+        gwps->display->set_drawmode(DRMODE_SOLID);
+        return;
+    }
+
+    if (handle_id < 0)
         return;
 
     struct bitmap *bmp;
