@@ -99,6 +99,27 @@ As of 30 November 2026. The design is GlossySlate/DESIGN.md 6.10.
 - Themes without these fonts get no header; the list then looks as before
   and the status bar shows the album.
 
+## Chapters
+
+As of 2 December 2026.
+
+- Chapters inside a file are read as an embedded cuesheet: Nero chapter
+  lists and Apple chapter tracks of MP4/M4B files (audiobooks) and ID3v2
+  chapters of MP3 files (many podcasts). They are used only with
+  *Settings › Playback Settings › Cuesheet Support* on, which is off by
+  default; off, nothing below changes.
+- With it on, on the now playing screen: Next and Previous skip between the
+  chapters of the file, the title shows the chapter's name, and the
+  progress bar marks where the chapters start.
+- What stays the same: the list's durations and the header's total are the
+  files' lengths; "Resume" and the automatic bookmarks keep a position in
+  the file, so a podcast or audiobook continues where it stopped whether
+  cuesheets are on or not; the unheard dot is the file's.
+- Independent of the setting: an MP4 file whose first chapter starts after
+  0:00 no longer loses that much of its start (Rockbox `bda08c8671`).
+- Code: Rockbox commits listed in
+  [ipod6g-reliability.md](ipod6g-reliability.md), section "Chapters".
+
 ## History
 
 1. Commit `3fe3997a69`: the database marked files under `/Podcasts` and

@@ -7,7 +7,9 @@ database media types and the popups. Those are described in
 [ipod6g-popups.md](ipod6g-popups.md); the dark mode of the theme in
 [ipod6g-dark-mode.md](ipod6g-dark-mode.md), the night mode in
 [ipod6g-night-mode.md](ipod6g-night-mode.md), Rockbox Radio in
-[ipod6g-radio.md](ipod6g-radio.md). The Glossy Slate theme lives in
+[ipod6g-radio.md](ipod6g-radio.md), the fixes for reliability and speed
+taken from Rockbox, RockWheel and ProkBox in
+[ipod6g-reliability.md](ipod6g-reliability.md). The Glossy Slate theme lives in
 `GlossySlate/`.
 
 ## Files

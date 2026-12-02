@@ -131,6 +131,16 @@ are guarded by `IPOD_6G` in the source.
 - **Automatic bookmarks** for podcasts and audiobooks: one per podcast or
   audiobook, written on stop and used when the bookmarked track is started
   again from the database.
+- **Resume, header and durations:** the episodes of a podcast and the parts
+  of an audiobook have a fixed header with the cover, the title, the author
+  and a line with the number of episodes or parts and the new episodes or
+  the total duration. With a bookmark, "Resume" is the first entry and
+  continues where you stopped. Each track's duration stands at the right
+  end of its row ("52:00", "1:12:30").
+- **Chapters:** with *Settings › Playback Settings › Cuesheet Support* on,
+  the chapters of M4B audiobooks and of MP3 podcasts with chapters work like
+  a cuesheet: Next and Previous skip between them, the now playing screen
+  shows the chapter's name and the progress bar marks the chapters.
 - **Album list with covers** and a speaker icon at the playing track in all
   lists.
 
@@ -199,6 +209,13 @@ are guarded by `IPOD_6G` in the source.
   plugged in or out and reads 100 % after a full charge, click-free
   switching of the sample rate, a fix for a file system race that could put
   the data of one file into another one.
+- **Reliability:** the file system survives a power cut or an empty battery
+  without mixing up files, settings survive a save cut short, a damaged
+  database, font, skin or resume file no longer stops the player, and the
+  drive's cache is flushed on eject. Fonts load faster, and a change
+  between light and dark keeps them loaded. 151 fixes come from Rockbox and
+  17 from RockWheel; see
+  [docs/ipod6g-reliability.md](docs/ipod6g-reliability.md).
 - **Translatable theme:** every text the theme draws itself (counts in the
   sidebar, USB screens, lock screen date, quick menu …) comes from the
   language files. A new skin tag `%cD` writes dates in the words and order
@@ -238,6 +255,9 @@ make -j"$(nproc)"
 make zip                # rockbox.zip
 ```
 
+`tools/fstest/run.py` runs a crash test of the file system on the computer
+(Python 3 and a C compiler), see `docs/ipod6g-reliability.md`.
+
 The theme's tools in `GlossySlate/tools/` need Python 3, Pillow, NumPy,
 fontTools and Playwright with Chromium (the previews need only Pillow and
 NumPy). Generated files are only changed through these tools;
@@ -259,6 +279,13 @@ This work would not have been possible without these projects:
   fork for the iPod Classic and Video that showed what a modern Rockbox on
   the iPod can be and was a reference for this fork; its Cover Flow is the
   base of the Cover Flow here.
+- **[RockWheel](https://github.com/ssarkisy/RockWheel)** by ssarkisy – a
+  Rockbox fork for the iPod Video whose fixes for the file system, the
+  settings, the database, memory and fonts are taken over here, together
+  with its file system crash test (`tools/fstest`).
+- **[ProkBox5g](https://github.com/prokbox/prokbox5g)** by prokopto-dev – an
+  iPod Video fork whose ordered write-back of the disk cache and safe saving
+  of the settings RockWheel's versions follow.
 
 The fonts are derived from Liberation Sans 2 (SIL Open Font License 1.1).
 
