@@ -192,6 +192,65 @@ after plugging in, and a press held through the window. The previous driver
 gave play/pause or "next" for the flickers, this one nothing; the real
 clicks give the same buttons as before.
 
+## Headset remote: the volume no longer runs to the maximum (2 December 2026)
+
+Now and then the iPod started with the volume at its maximum (or at the
+volume limit), though nobody had turned it up.
+
+Mikey reports the volume buttons only as edges, a press and a release, each
+readable for about 100 ms (reg5). The driver counts a button as held from
+its press until its release, and the button driver repeats a held button
+ever faster, about 20 steps a second after 1.5 s. If the release is lost,
+the volume runs to the limit (vol−: to the minimum) and stays held until a
+new press. Nothing shows it: the inline remote does not light the display
+and works with the hold switch on. With nothing playing, in a pocket or
+right after boot, it is not heard either, and the volume is saved. The
+repeats also keep resetting the idle timer, so the iPod did not switch
+itself off any more.
+
+A release got lost in two ways:
+
+- A stray press edge without a release while the plug is pushed in or the
+  mic bias settles after boot, later than the 200 ms in which the driver
+  ignored such presses. The center button already had 1 s for the same
+  reason (16 November).
+- The polling thread runs at `PRIORITY_SYSTEM` and gets the CPU only when
+  other threads yield. Held up for 100 ms or more, for example during boot
+  or while a cover is decoded, it can miss a release.
+
+`firmware/target/arm/s5l8702/ipod6g/mikey-6g.c`:
+
+| Change | Detail |
+| --- | --- |
+| Plug-in window for the volume buttons 1 s | `MIKEY_ARM_WINDOW_POLLS` 10 → 50 polls, as long as the center button's. A press edge within it counts only after its release has been seen. |
+| Late poll ends the holds | When a poll comes 100 ms (`MIKEY_EVT_LATE_TICKS`) or more after the one before, a release may have come and gone, so both holds end (`late` argument of `mikey_decode_poll()`). A press still readable sets its hold again; a shorter delay cannot lose an edge and keeps the hold. |
+| A hold lasts at most 5 s | `MIKEY_VOL_HOLD_POLLS` (250 polls): then a held button has run through the whole range anyway (−25 → +12 dB takes about 3 s). Ends the endless repeats of a hold that the two rules above miss. |
+
+What changes for the user: a volume click within 1 s after plugging in
+does nothing (like play/pause already); a held volume button stops when
+the iPod was busy for 100 ms or longer while it was held, and after 5 s.
+A new press works at once in both cases.
+
+Checked on the Mac with the driver file itself, the button driver's repeat
+timing and stand-ins for I2C and the kernel, starting from −25 dB:
+
+| Case | Before | Now |
+| --- | --- | --- |
+| Click; press and release in one poll; phantom press at arming | 1, 1, 0 steps | the same |
+| Holding 2 s | 22 steps (−3 dB) | the same |
+| Holding 2 s, thread held up 90 ms at the press | 22 steps | the same |
+| Holding 8 s | +12 dB, held 8 s | +12 dB, ends after 5 s |
+| Click whose release falls in a 180 ms delay | +12 dB, still held | 1 step |
+| Stray press 400 ms after plugging in | +12 dB, still held | nothing |
+| vol− click whose release falls in a 180 ms delay | −60 dB, still held | 1 step |
+| Holding 2 s, thread held up ≥ 100 ms during the hold | 22 steps | stops at the delay (1–4 steps) |
+| Click 500 ms after plugging in | 1 step | nothing |
+
+Not the cause: settings and resume file (`volume` in `.resume.cfg`;
+without it the default −25 dB), USB-DAC (off by default), the click wheel
+(lights the display). A dock accessory can set the volume on purpose
+(iAP lingo 3, `SetiPodStateInfo`, 255 = volume limit).
+
 ## USB: noticing the eject
 
 When the computer ejects the drive (Finder "Eject": SCSI START STOP UNIT

@@ -52,6 +52,10 @@ by a power cut, an empty battery or a damaged file.
 - **Buttons and wheel:** a press of Select, Menu or Play is no longer lost
   while a cover loads or the scroll bar fades out, and the wheel no longer
   stops working after switching screens (for example in Cover Flow).
+- **Headset remote:** the volume no longer runs up to the maximum (or down
+  to silence) by itself when the remote's volume button seems stuck, for
+  example right after plugging in, after boot or while the iPod is busy.
+  This could leave the iPod at full volume the next time it was used.
 - **Seeking:** seeking again and again while a large cover loads no longer
   freezes the iPod.
 - **Playback and playlists:** several rare hangs and races at track changes,
@@ -89,6 +93,9 @@ by a power cut, an empty battery or a damaged file.
 - While the database is being updated, a track that starts plays from its
   beginning and is not counted as heard.
 - Chapters are used only with *Cuesheet Support* on.
+- A volume button held on the headset remote stops after 5 seconds, or
+  earlier when the iPod is busy; press it again to go on. Volume presses
+  in the first second after plugging in are ignored.
 - Values in a hand-edited `.cfg` file that are out of range are brought
   into range when it is loaded.
 
