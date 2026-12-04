@@ -886,6 +886,19 @@ draws its own screens.
     Earliest and Latest show "8 s" between two arrows (`value_left.bmp`,
     `value_right.bmp`, 8 px from the text), because left and right change
     it.
+  - Own stations (from Rockbox Radio 1.3.0, `docs/ipod6g-radio.md`), only
+    with the existing parts: in the stations after 90s & 00s FM, with the
+    station tile whose needle is nearest to their frequency (93.3–96.3 MHz
+    `tile_station_1`, 97.3–100.3 `tile_station_2`) and the frequency as
+    value; at the end "Manage Stations" (`tile_station_1`, no value).
+    Manage Stations: "New Station", then every station with "Shown" or
+    "Hidden" in the row, the tile and frequency of the station. The editor
+    (title the station's name or "New Station") and its lists (Station
+    Name, From Year/To Year with "Any" and 1900–2099, Genre/Composer,
+    the preview, "Delete this station?") show the tile of the edited
+    station, a year of 1970–2019 the decade's tile; title the row, value
+    what the row holds (on and off only in the row). Their notices are
+    popups.
 - Keys: the wheel moves in the lists; Select opens the stations or chooses;
   Menu goes back and leaves the radio from the tuner; Play pauses, without a
   station it tunes in; in the tuner left restarts the track, right skips

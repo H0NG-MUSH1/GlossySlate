@@ -2,11 +2,13 @@
 
 Rockbox Radio plays the music of the database like an FM radio with three
 stations: Random FM (every track), Custom Era FM (one decade from the 1970s
-to the 2010s, by the year tag) and 90s & 00s FM (1990–2009). It is the
-plugin of BrankovS, <https://github.com/BrankovS/Rockbox-radio>, release
-0.1.0 (commit `2dbc8a9` of 26 November 2026, GPL-2.0-or-later), taken into
-the fork as `apps/plugins/rockbox_radio.c` and adapted. Its look in the
-Glossy Slate theme is described in `GlossySlate/DESIGN.md` 5.15.
+to the 2010s, by the year tag) and 90s & 00s FM (1990–2009), and up to
+eight stations of one's own by years, genre and composer. It is the plugin
+of BrankovS, <https://github.com/BrankovS/Rockbox-radio>, release 0.1.0
+(commit `2dbc8a9` of 26 November 2026, GPL-2.0-or-later), taken into the
+fork as `apps/plugins/rockbox_radio.c` and adapted; the own stations come
+from its releases 1.3.0 and 1.4.0 (below). Its look in the Glossy Slate
+theme is described in `GlossySlate/DESIGN.md` 5.15.
 
 ## Use
 
@@ -44,7 +46,7 @@ not the same artist twice), Autostart, the settings file, USB.
 | Part | 0.1.0 | Fork |
 | --- | --- | --- |
 | Build | release binary for the iPod Video, plugin API 273 | built from source with the fork (API 290), only for the iPod 6G (`apps/plugins/SOURCES`, category apps) |
-| Texts | fixed English | 39 phrases `LANG_RBRADIO_*` in English, English (US), German and Spanish; the station names stay English; tracks without tags show `LANG_TAGNAVI_UNTAGGED` as the database does |
+| Texts | fixed English | 73 phrases `LANG_RBRADIO_*` in English, English (US), German and Spanish (39 of 0.1.0, 34 of the own stations); the station names stay English, also the names suggested for own stations ("Rock 1990-1999 FM"); tracks without tags show `LANG_TAGNAVI_UNTAGGED` as the database does |
 | Look | green and amber on black, `FONT_SYSFIXED`, no status bar | with Glossy Slate the theme's status bar, the tuner of the boards and the fork's lists with the sidebar (`GlossySlate/DESIGN.md` 5.15); with another theme the screens of 0.1.0 |
 | Drawing | the whole screen twelve times a second | only what changes (below) |
 | Keys | raw buttons (`button_get_w_tmo()`) | a key map of its own through `get_custom_action()`: the status bar keeps updating, the wheel steps carry their speed (lists accelerate), Back Button in the stations and decades |
@@ -110,6 +112,73 @@ the playback buffer is about 1 KB smaller. The plugin has 20 KB of code and
 plugin buffer, a fixed area of its own (`pluginbuf`), not in the playback
 buffer. On the disk: 0.62 MB of parts per theme.
 
+## Own stations (from 1.3.0 and 1.4.0)
+
+As of 3 December 2026. Taken from Rockbox Radio 1.3.0 (commit `5d7f661`
+of 1 December 2026) and the preview of 1.4.0 (`e5e4985`); the upstream
+repository was at 1.6.0 (`f2a4411`).
+
+- **Manage Stations** (the last row of the stations): "New Station", then
+  every station with "Shown" or "Hidden". Up to eight own stations; a
+  preset can be renamed, hidden or given other filters, and "Restore
+  Defaults" gives it back its own (after "Save Station").
+- **The editor** (title "New Station" or the station's name): Station
+  Name, From Year, To Year, Genre, Composer, Show in List, Preview
+  Station, Save Station, and for a preset Restore Defaults, for an own
+  station Delete Station (with the question "Delete this station?",
+  Cancel first). Menu leaves it and drops the changes.
+  - Station Name: "Use Suggestion" (the name from the filters, English:
+    "Rock 1990-1999 FM", "From 1990 FM", "Library FM"; an own station
+    takes it when it is saved, a preset keeps its label while its filters
+    are its own) or "Enter My Own" (the keyboard).
+  - From Year and To Year: a list "Any", 1900 … 2099 (inclusive bounds;
+    the wheel accelerates through it). Tracks without a year match only
+    a station without years.
+  - Genre and Composer: a list "Any", "Type a Tag" (the keyboard), then
+    the values of the database; composers split at ";" into labels,
+    without doubles, sorted, compared with Unicode case folding. While
+    this list is open, a station that ends its 24 tracks waits (1.3.0
+    showed the list modal: the same).
+  - Preview Station: "1234 matching tracks" and up to five titles.
+  - A station needs at least one filter.
+- **Stations list:** Random FM, Custom Era FM (if a decade is shown),
+  90s & 00s FM, the own stations, Settings, Manage Stations. Hidden
+  stations stay out; with every station hidden Play says "Show a station
+  in Manage Stations".
+- **Tuning:** an own station or a changed preset is matched in the
+  database before it plays (`stale_bands`, `refresh_station()`); the first
+  tuning of a radio session matches it while the catalog is read. A
+  changed station that is playing takes its new tracks with its next
+  batch or when it is tuned in again. A database changed since the
+  catalog: "The database changed: open the radio again".
+- **Frequencies** (only for show): the own stations 93.3, 94.3 … 100.3
+  MHz.
+- **Restart:** left in the tuner starts the track again from the
+  playlist, paused if it was (1.3.0; the seamless rewind could leave old
+  audio in the PCM buffer).
+- **File:** `/.rockbox/rocks.data/rockbox-radio/stations` ("RBS1", five
+  bytes and three texts per station, the layout of 1.3.0), written to a
+  `.tmp` and renamed. A preset with an empty name shows its own label;
+  without the file the presets are as before.
+
+With Glossy Slate the new screens are lists of the fork with the sidebar,
+from existing parts (`GlossySlate/DESIGN.md` 5.15): an own station has the
+station tile whose needle is nearest to its frequency (93.3–96.3 MHz
+`tile_station_1`, 97.3–100.3 `tile_station_2`), Manage Stations and New
+Station `tile_station_1`, the editor's lists the tile of the edited
+station (a year of 1970–2019 the decade's tile). Notices of the lists
+(saved, deleted, wrong years, …) are popups (`splash()`), the tuner keeps
+its own. Without Glossy Slate the lists of 0.1.0 show the same rows.
+
+Not taken: playlist stations and "Save song to station" (1.4.0), Live
+Dial (1.4.0), tuner themes and the second interface (1.5.0), packs and
+station IDs (1.6.0).
+
+Cost (`arm-elf-eabi-size`): the plugin grows from about 30 to 73 KB
+(43 KB code and tables, 30 KB data, 17 KB of it the stations), all in the
+plugin buffer; the index of the library has as much less room. The core
+only gets the 34 phrases: about 0.7 KB more language buffer.
+
 ## Changes outside the plugin
 
 | File | Change |
@@ -119,7 +188,7 @@ buffer. On the disk: 0.62 MB of parts per theme.
 | `apps/plugin.h`, `apps/plugin.c` | `push_current_activity()` and `pop_current_activity()` at the end of `struct plugin_api` (in the `IPOD_6G` block); `PLUGIN_API_VERSION` 290; only appended, so `PLUGIN_MIN_API_VERSION` stays |
 | `apps/misc.h` | `ACTIVITY_RADIOLIST` (23) after `ACTIVITY_USBEJECTED`: the status bar skin shows the half bar and the sidebar while a list of the radio is shown |
 | `apps/root_menu.c`, `apps/root_menu.h` | `GO_TO_RBRADIO`, the entry "Radio" (`LANG_RBRADIO`, `Icon_Radio_screen`) in the table of the main menu after Audiobooks (key `radio`); it starts `rockbox_radio.rock`, Menu comes back to the entry. "Start Screen: Previous Screen" never starts the radio (it would replace the playlist that is resumed) |
-| `apps/lang/english.lang`, `english-us.lang`, `deutsch.lang`, `espanol.lang` | 39 phrases `LANG_RBRADIO_*`; spoken are only the entries of menus and lists |
+| `apps/lang/english.lang`, `english-us.lang`, `deutsch.lang`, `espanol.lang` | 73 phrases `LANG_RBRADIO_*`; spoken are only the entries of menus and lists. Genre, composer and Cancel use the phrases of the firmware (`LANG_ID3_GENRE`, `LANG_ID3_COMPOSER`, `LANG_CANCEL_0`) |
 | `GlossySlate/tools/build_skin.py`, `build_side_symbols.py`, `sym_pur.json` | branch for `%cs = 23` (half bar, `SideCover`), 23 among the exceptions of the full bar; the main menu shows a bare radio symbol for `%Sx(Radio)` and `%Sx(FM Radio)` |
 | `GlossySlate/tools/build_radio.py`, `preview_radio.py`, `tools/radio/` | the parts of the radio and its previews (from the designer's handoff) |
 
@@ -150,3 +219,9 @@ buffer. On the disk: 0.62 MB of parts per theme.
   after unlocking.
 - Dark theme: night blue field and sidebar, the same tiles.
 - Leaving the radio: the queue keeps playing, Repeat has its old value.
+- Own stations: Manage Stations › New Station, a genre or composer from
+  the list, Preview Station, Save Station; the station in the list with
+  its tile and frequency, tuning in matches it (the needle sweeps), its
+  tracks fit the filters. Rename and hide a preset, Restore Defaults;
+  delete an own station while it plays (it stops). Menu in the editor
+  drops the changes. Without Glossy Slate the same in the green lists.

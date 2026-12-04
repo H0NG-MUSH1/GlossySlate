@@ -185,7 +185,8 @@ are guarded by `IPOD_6G` in the source.
 - **Rockbox Radio:** the plugin of
   [BrankovS/Rockbox-radio](https://github.com/BrankovS/Rockbox-radio) plays
   your music like an FM radio with three stations (Random FM, Custom Era FM
-  for one decade, 90s & 00s FM), started from *Main Menu › Radio*. The entry
+  for one decade, 90s & 00s FM) and up to eight of your own by years, genre
+  and composer, started from *Main Menu › Radio*. The entry
   can be switched off and moved in *Settings › Main Menu*. In Glossy Slate
   it shows a tuner with a station dial, and its menus are lists with the
   sidebar, light and dark. It plays music only, never podcasts or

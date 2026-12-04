@@ -19582,3 +19582,479 @@
     *: ""
   </voice>
 </phrase>
+<phrase>
+  id: LANG_RBRADIO_MANAGE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): list entry and title: the stations' editor
+  user: core
+  <source>
+    *: "Manage Stations"
+  </source>
+  <dest>
+    *: "Sender verwalten"
+  </dest>
+  <voice>
+    *: "Sender verwalten"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NEW_STATION
+  desc: Rockbox Radio (iPod 6G, GlossySlate): list entry and title: a station of one's own
+  user: core
+  <source>
+    *: "New Station"
+  </source>
+  <dest>
+    *: "Neuer Sender"
+  </dest>
+  <voice>
+    *: "Neuer Sender"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NAME
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: the name of the station
+  user: core
+  <source>
+    *: "Station Name"
+  </source>
+  <dest>
+    *: "Sendername"
+  </dest>
+  <voice>
+    *: "Sendername"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_FROM_YEAR
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: first year of the station's tracks
+  user: core
+  <source>
+    *: "From Year"
+  </source>
+  <dest>
+    *: "Ab Jahr"
+  </dest>
+  <voice>
+    *: "Ab Jahr"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_TO_YEAR
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: last year of the station's tracks
+  user: core
+  <source>
+    *: "To Year"
+  </source>
+  <dest>
+    *: "Bis Jahr"
+  </dest>
+  <voice>
+    *: "Bis Jahr"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_SHOW_IN_LIST
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: the station stands in the list of stations
+  user: core
+  <source>
+    *: "Show in List"
+  </source>
+  <dest>
+    *: "In der Liste zeigen"
+  </dest>
+  <voice>
+    *: "In der Liste zeigen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_PREVIEW
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: how many tracks match, with some titles
+  user: core
+  <source>
+    *: "Preview Station"
+  </source>
+  <dest>
+    *: "Vorschau"
+  </dest>
+  <voice>
+    *: "Vorschau"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_SAVE_STATION
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: save the station
+  user: core
+  <source>
+    *: "Save Station"
+  </source>
+  <dest>
+    *: "Sender speichern"
+  </dest>
+  <voice>
+    *: "Sender speichern"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_RESTORE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: a preset back to its filters and name
+  user: core
+  <source>
+    *: "Restore Defaults"
+  </source>
+  <dest>
+    *: "Standard wiederherstellen"
+  </dest>
+  <voice>
+    *: "Standard wiederherstellen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_DELETE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: delete an own station
+  user: core
+  <source>
+    *: "Delete Station"
+  </source>
+  <dest>
+    *: "Sender löschen"
+  </dest>
+  <voice>
+    *: "Sender löschen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_DELETE_ASK
+  desc: Rockbox Radio (iPod 6G, GlossySlate): title of the question before a station is deleted
+  user: core
+  <source>
+    *: "Delete this station?"
+  </source>
+  <dest>
+    *: "Diesen Sender löschen?"
+  </dest>
+  <voice>
+    *: "Diesen Sender löschen?"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_ANY
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: a year, genre or composer without a filter
+  user: core
+  <source>
+    *: "Any"
+  </source>
+  <dest>
+    *: "Beliebig"
+  </dest>
+  <voice>
+    *: "Beliebig"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_AUTOMATIC
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station editor: the name comes from the filters
+  user: core
+  <source>
+    *: "Automatic"
+  </source>
+  <dest>
+    *: "Automatisch"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_USE_SUGGESTION
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station name: the name from the filters
+  user: core
+  <source>
+    *: "Use Suggestion"
+  </source>
+  <dest>
+    *: "Vorschlag verwenden"
+  </dest>
+  <voice>
+    *: "Vorschlag verwenden"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_OWN_NAME
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station name: typed with the keyboard
+  user: core
+  <source>
+    *: "Enter My Own"
+  </source>
+  <dest>
+    *: "Eigenen eingeben"
+  </dest>
+  <voice>
+    *: "Eigenen eingeben"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_TYPE_TAG
+  desc: Rockbox Radio (iPod 6G, GlossySlate): list of genres or composers: type a value with the keyboard
+  user: core
+  <source>
+    *: "Type a Tag"
+  </source>
+  <dest>
+    *: "Selbst eingeben"
+  </dest>
+  <voice>
+    *: "Selbst eingeben"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_SHOWN
+  desc: Rockbox Radio (iPod 6G, GlossySlate): manage stations: the station is in the list
+  user: core
+  <source>
+    *: "Shown"
+  </source>
+  <dest>
+    *: "Sichtbar"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_HIDDEN
+  desc: Rockbox Radio (iPod 6G, GlossySlate): manage stations: the station is not in the list
+  user: core
+  <source>
+    *: "Hidden"
+  </source>
+  <dest>
+    *: "Ausgeblendet"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_MATCH
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station preview: after the number 1
+  user: core
+  <source>
+    *: "matching track"
+  </source>
+  <dest>
+    *: "passender Titel"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_MATCHES
+  desc: Rockbox Radio (iPod 6G, GlossySlate): station preview: after a number
+  user: core
+  <source>
+    *: "matching tracks"
+  </source>
+  <dest>
+    *: "passende Titel"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_CHECKING
+  desc: Rockbox Radio (iPod 6G, GlossySlate): popup while the preview reads the database
+  user: core
+  <source>
+    *: "Checking the station"
+  </source>
+  <dest>
+    *: "Sender wird geprüft"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_SLOTS
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "All eight own stations are in use"
+  </source>
+  <dest>
+    *: "Alle acht eigenen Sender sind belegt"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_ENTER_NAME
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Enter a station name"
+  </source>
+  <dest>
+    *: "Einen Sendernamen eingeben"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_BAD_YEARS
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "From Year must not be after To Year"
+  </source>
+  <dest>
+    *: "Ab Jahr darf nicht nach Bis Jahr liegen"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NEED_FILTER
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Choose at least one filter"
+  </source>
+  <dest>
+    *: "Mindestens einen Filter wählen"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_STATION_NOT_SAVED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Could not save the station"
+  </source>
+  <dest>
+    *: "Sender konnte nicht gespeichert werden"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_DELETED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Station deleted"
+  </source>
+  <dest>
+    *: "Sender gelöscht"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_SAVED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Station saved"
+  </source>
+  <dest>
+    *: "Sender gespeichert"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_RESTORE_HINT
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Save Station restores the defaults"
+  </source>
+  <dest>
+    *: "Sender speichern stellt den Standard wieder her"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_VISIBLE
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Show a station in Manage Stations"
+  </source>
+  <dest>
+    *: "Unter Sender verwalten einen Sender zeigen"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_NO_MATCH
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "No accessible tracks match this station"
+  </source>
+  <dest>
+    *: "Keine lesbaren Titel passen zu diesem Sender"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_DB_CHANGED
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "The database changed: open the radio again"
+  </source>
+  <dest>
+    *: "Die Datenbank hat sich geändert: Radio neu öffnen"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_LIST_FULL
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "The list is full: type other values"
+  </source>
+  <dest>
+    *: "Liste voll: andere Werte selbst eingeben"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_RBRADIO_ONE_COMPOSER
+  desc: Rockbox Radio (iPod 6G, GlossySlate): notice
+  user: core
+  <source>
+    *: "Enter one composer only"
+  </source>
+  <dest>
+    *: "Nur einen Komponisten eingeben"
+  </dest>
+  <voice>
+    *: ""
+  </voice>
+</phrase>

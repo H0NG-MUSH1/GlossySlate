@@ -19,6 +19,15 @@ by a power cut, an empty battery or a damaged file.
   the right end of its row, in grey ("52:00", "1:12:30"), next to the dot
   for unheard episodes. The track number stays in front of the title.
 
+### Rockbox Radio
+
+- **Your own stations:** *Stations › Manage Stations* makes up to eight
+  stations of your own from years, a genre and a composer, with a preview
+  of how many tracks match. The three stations and the decades can be
+  renamed, hidden or given other filters, and restored. From Rockbox Radio
+  1.3 and 1.4 by BrankovS.
+- Left in the tuner restarts the track at once and keeps a pause.
+
 ### Chapters
 
 - Chapters of M4B audiobooks and of MP3 podcasts with chapters are
