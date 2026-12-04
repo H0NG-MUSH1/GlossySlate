@@ -95,9 +95,11 @@ stack instead of 2 KB (`firmware/storage.c`, RockWheel `ea194bd6f`).
 | Rebuild speed | filing each track walked its tag's list to the end; now after the head (RockWheel `27ed7d7c3`) |
 | `tagnavi.config` | a value ending in `\` read past its line |
 | Menu buffer | a failed format or a missing menu left `tagtree`'s buffer pinned |
+| Changed or removed files | an update that finds a changed (for example its tags edited on the iPod, or copied again) or removed file deletes its entry: the entry's seeks become its strings' hashes, for its statistics to be resurrected, and its file name stays in the filenames' file. Loading the database into RAM took that for damage, and the database stayed at "Building database… N found", after a restart too, until it was built anew. The load now passes over deleted entries |
+| Load stopped by USB | a load into RAM that USB or a shutdown stopped disabled the database until the next start; it now stays usable from the disk and is loaded again after USB |
 
 Adapted from RockWheel `b752c1817` to this fork's database with media
-types. Left out: skipping a file whose scan crashed (needs RockWheel's
+types; the last two rows are this fork's own (Rockbox has the same code). Left out: skipping a file whose scan crashed (needs RockWheel's
 crash record), and RockWheel's handling of plays during a commit (covered
 by the Rockbox commit above).
 

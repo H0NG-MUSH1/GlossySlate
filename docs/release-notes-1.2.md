@@ -51,7 +51,10 @@ by a power cut, an empty battery or a damaged file.
   shutdown and before a firmware restart, and slow drives get more time.
 - **Database:** a damaged database or scan file no longer stops the library
   or makes every update fail; playback no longer waits for a database
-  update, and no longer waits for good after a failed one.
+  update, and no longer waits for good after a failed one. After an update
+  that found a changed or removed file (for example tags edited on the
+  iPod, or an album copied again), the database no longer stays at
+  "Building database…", not even after a restart.
 - **Damaged files:** a damaged font, a skin ending in `%`, a damaged resume
   file, a very long shortcut or a damaged plugin settings file no longer
   crashes the player or makes it loop.

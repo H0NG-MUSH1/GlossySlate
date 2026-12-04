@@ -4891,12 +4891,17 @@ static bool tagcache_dumpsave(void)
 }
 #endif /* HAVE_EEPROM_SETTINGS */
 
+/* load_tagcache() was stopped by an event (USB, shutdown), not by the
+ * database: its next start loads it again */
+static bool load_tagcache_stopped;
+
 static bool load_tagcache(void)
 {
     /* DEBUG: After tagcache commit and dircache rebuild, hdr-sturcture
      * may become corrupt. */
 
     bool ok = false;
+    load_tagcache_stopped = false;
     ssize_t bytesleft = tc_stat.ramcache_allocated - sizeof(struct ramcache_header);
     int fd;
 
@@ -4984,7 +4989,10 @@ static bool load_tagcache(void)
         {
             /* Abort if we got a critical event in queue */
             if (do_timed_yield() && check_event_queue())
+            {
+                load_tagcache_stopped = true;
                 goto failure;
+            }
 
             p = TC_ALIGN_PTR(p, struct tagfile_entry, &rc);
             bytesleft -= rc;
@@ -5023,7 +5031,11 @@ static bool load_tagcache(void)
                     goto failure;
                 }
 
-                if (idx->tag_seek[tag] != pos)
+                /* A deleted entry's seeks are its strings' hashes instead
+                   (delete_entry(), for its statistics to be resurrected),
+                   and its filename stays in the file: a changed or removed
+                   file made every load fail, and the database unusable */
+                if (idx->tag_seek[tag] != pos && !(idx->flag & FLAG_DELETED))
                 {
                     logf("corrupt data structures!:");
                     logf("  tag_seek[%d]=%" PRId32 ":pos=%ld", tag,
@@ -5697,7 +5709,10 @@ static void load_ramcache(void)
     /* At first we should load the cache (if exists). */
     tc_stat.ramcache = load_tagcache();
 
-    if (!tc_stat.ramcache)
+    /* Stopped for USB or shutdown: the database stays usable from disk and
+     * keeps its reservation; tree_restore()'s scan loads it after USB.
+     * Disabled, it stayed unusable until the next boot */
+    if (!tc_stat.ramcache && !load_tagcache_stopped)
     {
         /* If loading failed, it must indicate some problem with the db
          * so disable it entirely to prevent further issues. */
