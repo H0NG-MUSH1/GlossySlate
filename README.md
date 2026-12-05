@@ -82,12 +82,14 @@ The theme shows a list on the left, a sidebar on the right with a symbol and the
 ### List arrows and in-line values
 <table width="100%">
   <tr>
-    <td align="center" width="50%"><img src="GlossySlate/screenshots/playback_settings.png" alt="Playback settings" width="240"></td>
-    <td align="center" width="50%"><img src="GlossySlate/screenshots/database.png" alt="Database" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/playback_settings.png" alt="Playback settings" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/database.png" alt="Database" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/scroll_bar_left.png" alt="Scrollbar on the left" width="240"></td>
   </tr>
   <tr>
     <td align="center">Settings with their values in the row (Shuffle On, Repeat All) and the tile of the selected entry in the sidebar</td>
     <td align="center">Long lists over the full width, with arrows and the scrollbar that fades out</td>
+    <td align="center">With <i>Scroll Bar</i> set to Left the scrollbar overlay runs along the left edge</td>
   </tr>
 </table>
 
@@ -96,21 +98,62 @@ When there is a submenu the slection bar shows a little arrow on the left. When 
 In comparisson to stock Rockbox the scrollbar is an overlay. In Settings you can chose whether is should be on the left or right side of the screen. Default is the right side. The scrollbar overlay appears when you scroll through a list is longer than the screen. It disappears after 2s when you stop scrolling.
 
 ### Dark mode
+<table width="100%">
+  <tr>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/dark_mode_appearance.png" alt="Appearance: Light or Dark" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/dark_mode_main_menu.png" alt="Main menu in dark mode" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/dark_mode_album_list.png" alt="Album list in dark mode" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><i>Theme Settings > Appearance</i>: light or dark</td>
+    <td align="center">Main menu in the dark variant with the night-blue sidebar</td>
+    <td align="center">The album list follows the dark variant</td>
+  </tr>
+</table>
+
 In *Settings > Theme Settings > Appearance* you can switch to a dark variant (dark lists and status bar, a night-blue sidebar; tiles and the blue accent stay) and back, without touching the other settings. Cover Flow, tempo, the graphic EQ and the album list follow it.
 
 ### Night mode 
+<table width="100%">
+  <tr>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/night_mode_settings.png" alt="Night mode settings" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/night_mode_warmth.png" alt="Night mode warmth" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/night_mode_now_playing.png" alt="Now playing in night mode" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">Night mode on a daily schedule, here from 22:00 to 07:00</td>
+    <td align="center">The warmth can be adjusted; the page shows it as the display will</td>
+    <td align="center">Now playing in night mode at 50 % warmth</td>
+  </tr>
+</table>
+
 Glossy Slate also supports night mode - a warmer picture for the evening. You can set it up in *Settings > General Settings > Display > LCD Settings > Night Mode*. It can be activated by hand or on a daily schedule, with an adjustable warmth.
 
 ### 'Menu' = back button
+<table width="100%">
+  <tr>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/back_button_setting.png" alt="Back Button setting" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/back_button_option.png" alt="Back Button options" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><i>General Settings > System > Back Button</i></td>
+    <td align="center">"Original": the 'Menu' button goes back as on the original iPod</td>
+  </tr>
+</table>
+
 Like with the original iPod firmware you can use the 'Menu' button as the back button if you like. You can choose it like stock Rockbox or like the original iPod firmware in *Settings >General Settings > System > Back Button*. If you set it up like in the original firmware the track buttons then no longer go back or confirm. The hold button function is unchanged though. Holding the 'Menu' button opens the quick menu.
 
 ### Tilted album cover with reflection
 <table width="100%">
   <tr>
-    <td align="center" width="100%"><img src="GlossySlate/screenshots/now_playing.png" alt="Now playing" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/now_playing.png" alt="Now playing" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/now_playing_rounded_corners.png" alt="Now playing with rounded corners" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/album_art_corners.png" alt="Album Art Corners" width="240"></td>
   </tr>
   <tr>
     <td align="center">Now playing with the tilted cover and its reflection</td>
+    <td align="center">The same cover with rounded corners</td>
+    <td align="center"><i>Album Art Corners</i>: rounded or square, with a preview of the option</td>
   </tr>
 </table>
 
@@ -139,6 +182,19 @@ The firmware draws a USB screens when you connect the iPod with a computer. It a
 - Fonts "GlossySlate Sans", rendered from Liberation Sans 2.
 
 ### Podcasts and audiobooks
+<table width="100%">
+  <tr>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/podcasts_list.png" alt="Podcasts" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/podcast_header.png" alt="Episodes with the header" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/now_playing_chapters.png" alt="Now playing with chapters" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">Podcasts as a category of their own, with covers and the blue dot for new episodes</td>
+    <td align="center">The header above the episodes: cover, title, author, number of episodes and new ones; the duration at the end of each row</td>
+    <td align="center">With <i>Cuesheet Support</i> on: the chapter's name as the title and the chapters marked on the progress bar</td>
+  </tr>
+</table>
+
 Podcasts and audiobooks as their own database categories, read from `/Podcasts` and `/Audiobooks` (one folder per podcast or audiobook). Music comes from `/Music` only.
 
 The episodes of a podcast and the parts of an audiobook have a fixed header with the cover, the title, the author and a line with the number of episodes or parts and the new episodes or the total duration. With a bookmark, "Resume" is the first entry and continues where you stopped. Each track's duration stands at the right end of its row ("52:00", "1:12:30").
@@ -148,31 +204,57 @@ With *Settings > Playback Settings > Cuesheet Support* on, the chapters of M4B a
 ### Heard status
 <table width="100%">
   <tr>
-    <td align="center" width="100%"><img src="GlossySlate/screenshots/podcast_episodes.png" alt="Episodes of a podcast" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/podcast_episodes.png" alt="Episodes of a podcast" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/audiobook_parts.png" alt="Parts of an audiobook" width="240"></td>
   </tr>
   <tr>
     <td align="center">Episodes of a podcast: the blue dot marks episodes not yet heard, the speaker the one playing</td>
+    <td align="center">Parts of an audiobook: heard, playing (speaker) and not yet heard (blue dot)</td>
   </tr>
 </table>
 
 A blue dot marks podcast episodes and audiobook chapters not yet played for 15 seconds; "Mark as Unheard" resets a track or a whole podcast/audiobook (and its bookmark).
 
 ### Automatic bookmarks for podcasts and audiobooks
+<table width="100%">
+  <tr>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/bookmark_created.png" alt="Bookmark created" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/audiobook_resume.png" alt="Resume entry of an audiobook" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">Stopping an audiobook creates its bookmark</td>
+    <td align="center">"Resume" continues from the bookmark; it is selected when the list opens</td>
+  </tr>
+</table>
+
 When you stop (not pause) a podcast or audiobook an automatic bookmark will be created. It will create only one bookmark per podcast or audiobook. When you start an episode or chapter it will continue from the set bookmark. Alternatively you can click "Resume" and it will also continue playing from the set bookmark.
 
 ### Album list with covers
 <table width="100%">
   <tr>
-    <td align="center" width="100%"><img src="GlossySlate/screenshots/album_list.png" alt="Album list" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/album_list.png" alt="Album list" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/audiobooks_list.png" alt="Audiobooks with covers" width="240"></td>
   </tr>
   <tr>
     <td align="center">Album list with covers, the entry "[Shuffle]" and the default cover for albums without a picture</td>
+    <td align="center">Audiobooks with their covers, the default cover for one without a picture and the blue dot for unheard parts</td>
   </tr>
 </table>
 
 The album cover is displayed inn the list view of albums, podcasts or audiobooks. No tool needed other than your iPod and your music files. It shows the embedded album covers. Rockbox by itself it only able to show embedded artwork if it is a `.jpeg`.
 
 ### Fast scrolling
+<table width="100%">
+  <tr>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/fast_scroll_list.png" alt="Fast scrolling in a list" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/fast_scroll_cover_flow.png" alt="Fast scrolling in Cover Flow" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">Turning the wheel fast: the letter popup, the list behind it jumps to the first entry with that letter</td>
+    <td align="center">Cover Flow does the same with the covers</td>
+  </tr>
+</table>
+
 Turning the wheel fast in a list of the database (artists, albums, podcasts, audiobooks …) shows a square popup with the initial of the selected entry, as on the original iPod. From then on the popup stays and the wheel goes through the letters, while the list behind it jumps to the first entry of each letter. 2 seconds after the last turn the popup disappears. Cover Flow does the same with the covers (by artist or album name, as the albums are sorted).
 
 ### Cover Flow after the original iPod
@@ -190,12 +272,47 @@ Turning the wheel fast in a list of the database (artists, albums, podcasts, aud
 The first entry of the main menu "Music" opens Cover Flow (Rockpod's Picture Flow, in the colours of the theme and below its status bar, with smooth animations whose speed can be set). Selecting an album turns its cover to the left, and its back shows the album's tracks in the Glossy Slate style: album and artist in a blue header, up to seven titles with their length, the glossy selection bar, the fading scrollbar and the speaker at the playing track. The other covers stay visible around it. The back button turns the cover back. Albums without a picture show the theme's default cover.
 
 ### Rockbox Radio
+<table width="100%">
+  <tr>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/radio_main_menu.png" alt="Radio in the main menu" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/radio_tuner.png" alt="Radio tuner" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/radio_stations.png" alt="Radio stations" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">The entry "Radio" in the main menu</td>
+    <td align="center">The tuner with the station dial</td>
+    <td align="center">The stations as a list with the sidebar</td>
+  </tr>
+</table>
+
 The plugin of [BrankovS/Rockbox-radio](https://github.com/BrankovS/Rockbox-radio) plays your music like an FM radio with three stations (Random FM, Custom Era FM for one decade, 90s & 00s FM) and up to eight of your own by years, genre and composer, started from *Main Menu > Radio*. The entry can be switched off and moved in *Settings > Main Menu*. In Glossy Slate it shows a tuner with a station dial, and its menus are lists with the sidebar. It plays music only, never podcasts or audiobooks.
 
 ### Popups
+<table width="100%">
+  <tr>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/popup_message.png" alt="Message popup" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/popup_progress.png" alt="Progress popup" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/popup_yes_no.png" alt="Yes/no popup" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">A message with a symbol</td>
+    <td align="center">Progress</td>
+    <td align="center">Yes/no with "Center button" / "Other button"</td>
+  </tr>
+</table>
+
 Drawn as glossy panels with shadows (messages, progress, yes/no with "Center button" / "Other button").
 
 ### Headset remote control
+<table width="100%">
+  <tr>
+    <td align="center" width="100%"><img src="GlossySlate/screenshots/headset_remote_setting.png" alt="Headset Remote Control setting" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center"><i>Playback Settings > Headset Remote Control</i>, on by default</td>
+  </tr>
+</table>
+
 The buttons of a wired headset with Apple's three-button remote work as on the original iPod. 
 - one click on the center button plays or pauses
 - two clicks skip to the next track
@@ -204,6 +321,15 @@ The buttons of a wired headset with Apple's three-button remote work as on the o
 The volume buttons change the volume and repeat when held. A single click waits a moment, so that double and triple clicks can be told apart. The remote does not switch the display on, and plugging in the headphones never starts playback by itself. It is on by default and can be switched off in *Settings > Playback Settings > Headset Remote Control*. Works on the iPod Classic from 2008 (120 GB) and 2009 (160 GB) - the 2007 models (80 and 160 GB) lack the controller in the headphone jack.
 
 ### Boot screen
+<table width="100%">
+  <tr>
+    <td align="center" width="100%"><img src="GlossySlate/screenshots/boot_screen.png" alt="Boot screen" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">The boot screen with the version below the logo</td>
+  </tr>
+</table>
+
 Over the whole display with the black and white Rockbox logo in front of the background gradient of the theme. The version is written below.
 
 ### Reliability and overall performance
@@ -219,6 +345,19 @@ By now 151 fixes come from Rockbox and 17 from RockWheel - see [docs/ipod6g-reli
 
 
 ### Translatable theme
+<table width="100%">
+  <tr>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/translated_lock_screen_german.png" alt="Lock screen in German" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/translated_main_menu_spanish.png" alt="Main menu in Spanish" width="240"></td>
+    <td align="center" width="33%"><img src="GlossySlate/screenshots/translated_usb_german.png" alt="USB screen in German" width="240"></td>
+  </tr>
+  <tr>
+    <td align="center">Lock screen in German: "Montag, 9. November"</td>
+    <td align="center">Main menu in Spanish with the count in the sidebar</td>
+    <td align="center">USB screen in German</td>
+  </tr>
+</table>
+
 Every text the theme draws itself (counts in the sidebar, USB screens, lock screen date, quick menu …) comes from the language files. A new skin tag `%cD` writes dates in the words and order of the language ("Monday, 9 November", "Montag, 9. November", "lunes, 9 de noviembre").
 - Supported languages: German, English, English (US) and Spanish carry the new texts. Other languages show them in English.
 
