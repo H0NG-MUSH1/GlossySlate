@@ -44,8 +44,12 @@ reduces the time it takes for cover art to be displayed.}}
     background. An indicator in the screen corner shows you the completed percentage.
     When the cache is being built, the UI may be slow to react to your input.
     For optimal performance, wait for processing to complete.
-    \item Each time you update your player's database, you should also update the cache
-    in PictureFlow.
+    \item \opt{ipod6g}{After an update of the database, PictureFlow builds its
+    album index anew by itself, when it starts or while it is open, and makes
+    the covers of new or renamed albums, as \setting{Update cache} does. A new
+    picture for an album whose name stays needs \setting{Rebuild cache}.}%
+    \nopt{ipod6g}{Each time you update your player's database, you should also
+    update the cache in PictureFlow.}
     \item PictureFlow will accept album art larger than the dimensions of the
     screen, but the larger the dimensions, the longer they will take to scale.
     \item Albums without album art show the default cover of the theme, if

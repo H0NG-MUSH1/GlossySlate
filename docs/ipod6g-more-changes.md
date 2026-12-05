@@ -614,6 +614,39 @@ screen (GlossySlate/DESIGN.md 5.14).
 | `GlossySlate/.rockbox/wps/glossyslate/cover_flow.bmp` | new, 24 bit, opaque. |
 | `manual/plugins/pictureflow.tex` | albums without album art show the theme's default cover. |
 
+## Cover Flow follows a database update (5 December 2026)
+
+Cover Flow keeps its album index in `pictureflow_album.idx` with the tag
+seeks of every album and artist. A database update moves them (the sorted
+tag files are written anew), but the index was only made again from the
+menu (*Update Cache*): until then an album showed another album's tracks
+or none, and edited tags did not show. Now the index keeps the database it
+was made from (commit counter, number of entries, data size, as the album
+list covers do), and Cover Flow compares it:
+
+- at the start: for another database the index is made again and the
+  covers of albums without one (new or renamed albums) are made, as
+  *Update Cache* does, without asking: the old index cannot be used;
+- while it is open: after an update committed in the meantime the same
+  happens once nothing moves (no animation, no track list, no letter of
+  fast scrolling), the album in the middle stays chosen. The database is
+  asked once a second; the change has to be seen twice, so that the
+  commit has let go of the database (searches are refused until then).
+
+An index from before (header `PFID`) counts as one of another database,
+so the first start after this change does not make all covers again. A
+new picture for an album whose name and album artist stay is still only
+found by *Rebuild Cache*; looking for one would read every album's
+picture at each update.
+
+| File | Change |
+| --- | --- |
+| `apps/plugins/pictureflow/pictureflow.c` | `struct pf_db_id` in the index (header `PFI6`), `get_db_id()`, `same_database()`, `database_updated()`; `load_album_index()` returns `INDEX_OTHER_DATABASE`, `init()` then sets `update_albumart` and `CACHE_REBUILD`; `create_album_index()` notes the database; the main loop calls `reinit_main_loop()`, which the menu's cache entries use too (the former code at `ret == -3`). |
+| `apps/plugin.h`, `apps/plugin.c` | `tagcache_get_db_id()` at the end, `PLUGIN_API_VERSION` 291. |
+| `manual/plugins/pictureflow.tex` | the cache follows a database update. |
+
+Cost: Cover Flow +0.6 KB (text 55,564 → 56,136 bytes), the core +4 bytes.
+
 ## Back button: Rockbox or Original (26 November 2026)
 
 *General Settings › System › Back Button* (`back button: rockbox|original`,

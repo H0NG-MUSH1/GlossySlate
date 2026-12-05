@@ -337,9 +337,26 @@ static const unsigned char pf_dither_table[16] =
 #define CACHE_VERSION 5
 #define CONFIG_VERSION 1
 #define CONFIG_FILE "pictureflow.cfg"
+#ifdef IPOD_6G
+#define INDEX_HDR "PFI6" /* with the database it belongs to */
+#define INDEX_OTHER_DATABASE -2 /* load_album_index() */
+#else
 #define INDEX_HDR "PFID"
+#endif
 
 /** structs we use */
+#ifdef IPOD_6G
+/* The committed database an album index was built from
+ * (rb->tagcache_get_db_id()): the index keeps the albums' and artists' tag
+ * seeks, and a database update moves them; kept, an album showed another
+ * one's tracks or none */
+struct pf_db_id {
+    int32_t commitid;
+    int32_t entries;
+    int32_t datasize;
+};
+#endif
+
 struct pf_config_t
 {
      /* config values */
@@ -391,6 +408,9 @@ struct pf_index_t {
 
     void * buf;
     size_t buf_sz;
+#ifdef IPOD_6G
+    struct pf_db_id     db;
+#endif
 };
 
 struct pf_track_t {
@@ -754,6 +774,41 @@ static bool check_database(void)
     }
     return true;
 }
+
+#ifdef IPOD_6G
+static void get_db_id(struct pf_db_id *id)
+{
+    rb->tagcache_get_db_id(&id->commitid, &id->entries, &id->datasize);
+}
+
+static bool same_database(const struct pf_db_id *id)
+{
+    struct pf_db_id now;
+    get_db_id(&now);
+    return id->commitid == now.commitid && id->entries == now.entries &&
+           id->datasize == now.datasize;
+}
+
+/* A database update has been committed since the album index was built.
+ * Asked once a second; true only when seen twice, so that the commit has
+ * let go of the database (searches are refused until then) */
+static bool database_updated(void)
+{
+    static long next_check;
+    static bool seen;
+
+    if (TIME_BEFORE(*rb->current_tick, next_check))
+        return false;
+    next_check = *rb->current_tick + HZ;
+
+    struct tagcache_stat *stat = rb->tagcache_get_stat();
+    bool changed = stat->ready && stat->commit_step == 0 &&
+                   !same_database(&pf_idx.db);
+    bool updated = changed && seen;
+    seen = changed && !updated;
+    return updated;
+}
+#endif
 
 static bool progress_cancel(int step, int count, char *msg)
 {
@@ -1526,6 +1581,10 @@ static int create_album_index(void)
     draw_splashscreen(buf, buf_size);
     ALIGN_BUFFER(buf, buf_size, sizeof(long));
 
+#ifdef IPOD_6G
+    get_db_id(&pf_idx.db);
+#endif
+
     /* Artists */
     res = build_artist_index(&tcs, &buf, &buf_size);
     if (res < SUCCESS)
@@ -1727,11 +1786,30 @@ static int load_album_index(void){
 
     if (fr >= 0){
         const unsigned long filesize = rb->ffilesize(fr);
+#ifdef IPOD_6G
+        /* an index from before the database was kept with it: of some
+           database, its covers stay */
+        char old_hdr[4];
+        if (rb->read(fr, old_hdr, sizeof(old_hdr)) == sizeof(old_hdr) &&
+            rb->memcmp(old_hdr, "PFID", sizeof(old_hdr)) == 0)
+        {
+            rb->close(fr);
+            return INDEX_OTHER_DATABASE;
+        }
+        rb->lseek(fr, 0, SEEK_SET);
+#endif
         if (filesize > sizeof(data))
         {
             if (rb->read(fr, &data, sizeof(data)) == sizeof(data) &&
                 rb->memcmp(&(data.header), INDEX_HDR, sizeof(data.header)) == 0)
             {
+#ifdef IPOD_6G
+                if (!same_database(&data.db))
+                {
+                    rb->close(fr);
+                    return INDEX_OTHER_DATABASE;
+                }
+#endif
                 name_sz = data.artist_len + data.album_len;
                 album_idx_sz = data.album_ct * sizeof(struct album_data);
 
@@ -6020,7 +6098,18 @@ static bool init(void)
     init_reflect_table();
 
     /*Scan will trigger when no file is found or the option was activated*/
-    if ((pf_cfg.cache_version != CACHE_VERSION)|| (load_album_index() < 0))
+    int loaded = pf_cfg.cache_version != CACHE_VERSION ? -1
+                                                       : load_album_index();
+#ifdef IPOD_6G
+    if (loaded == INDEX_OTHER_DATABASE)
+    {
+        /* the database has been updated: as "Update Cache", the index anew
+           and covers for the albums that have none (new or renamed ones) */
+        pf_cfg.update_albumart = true;
+        pf_cfg.cache_version = CACHE_REBUILD;
+    }
+#endif
+    if (loaded < 0)
     {
         ret = create_album_index();
 
@@ -6318,6 +6407,30 @@ static bool fs_handle(int button)
 }
 #endif /* IPOD_6G */
 
+/* reinit() from the main loop (the menu's cache entries, a database
+ * update), around the main loop's theme push */
+static bool reinit_main_loop(void)
+{
+    /* Pop the main loop's theme push before reinit */
+    FOR_NB_SCREENS(i)
+        rb->viewportmanager_theme_undo(i, false);
+    if (!reinit())
+        return false;
+    /* Push with new setting (reinit loaded new config) */
+    FOR_NB_SCREENS(i)
+        rb->viewportmanager_theme_enable(i,
+            pf_cfg.show_statusbar, NULL);
+    rb->sb_set_persistent_title(rb->str(LANG_COVER_FLOW), Icon_NOICON,
+                    SCREEN_MAIN);
+    rb->lcd_set_viewport(&pf_vp);
+#ifdef HAVE_LCD_COLOR
+    mylcd_set_background(pf_bg_color);
+    mylcd_set_foreground(pf_fg_color);
+#endif
+    mylcd_set_drawmode(DRMODE_FG);
+    return true;
+}
+
 static int pictureflow_main(void)
 {
     int ret;
@@ -6354,6 +6467,18 @@ static int pictureflow_main(void)
 
         current_update = *rb->current_tick;
         frames++;
+
+#ifdef IPOD_6G
+        /* A database update committed while Cover Flow is open: the index
+         * and the covers follow it at once, as at the start, while nothing
+         * moves; with the old index the albums' seeks show other tracks */
+        if (pf_state == pf_idle && !pf_fs.active && database_updated())
+        {
+            if (!reinit_main_loop())
+                return PLUGIN_OK;
+            continue;
+        }
+#endif
 
         update_scroll_lines();
 #ifdef PF_GLOSSY
@@ -6513,23 +6638,8 @@ static int pictureflow_main(void)
 
             if (ret == -3)
             {
-                /* Pop the main loop's theme push before reinit */
-                FOR_NB_SCREENS(i)
-                    rb->viewportmanager_theme_undo(i, false);
-                if (!reinit())
+                if (!reinit_main_loop())
                     return PLUGIN_OK;
-                /* Push with new setting (reinit loaded new config) */
-                FOR_NB_SCREENS(i)
-                    rb->viewportmanager_theme_enable(i,
-                        pf_cfg.show_statusbar, NULL);
-                rb->sb_set_persistent_title(rb->str(LANG_COVER_FLOW), Icon_NOICON,
-                                SCREEN_MAIN);
-                rb->lcd_set_viewport(&pf_vp);
-#ifdef HAVE_LCD_COLOR
-                mylcd_set_background(pf_bg_color);
-                mylcd_set_foreground(pf_fg_color);
-#endif
-                mylcd_set_drawmode(DRMODE_FG);
             }
             else if (ret == -2)
                 return PLUGIN_GOTO_WPS;

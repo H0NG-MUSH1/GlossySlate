@@ -28,6 +28,14 @@ by a power cut, an empty battery or a damaged file.
   1.3 and 1.4 by BrankovS.
 - Left in the tuner restarts the track at once and keeps a pause.
 
+### Cover Flow
+
+- Cover Flow follows a database update by itself: at its start, or while
+  it is open, it makes its album index again and the covers of new or
+  renamed albums, as *Update Cache* in its menu does. Edited tags show at
+  once, and an album no longer shows another album's tracks after an
+  update.
+
 ### Chapters
 
 - Chapters of M4B audiobooks and of MP3 podcasts with chapters are

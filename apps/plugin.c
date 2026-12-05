@@ -907,6 +907,7 @@ static const struct plugin_api rockbox_api = {
     popup_close,
     push_current_activity,
     pop_current_activity,
+    tagcache_get_db_id,
 #endif
 };
 

@@ -180,7 +180,7 @@ int plugin_open(const char *plugin, const char *parameter);
  * when this happens please take the opportunity to sort in
  * any new functions "waiting" at the end of the list.
  */
-#define PLUGIN_API_VERSION 290
+#define PLUGIN_API_VERSION 291
 
 /* 287: playlist_catalog_dir removed from struct user_settings (fork, iPod 6G) */
 /* 288: font_load_ex() at the end (fork, iPod 6G: tempo screen) */
@@ -188,6 +188,8 @@ int plugin_open(const char *plugin, const char *parameter);
  *      popup_close() at the end (fork, iPod 6G: fast scrolling in Cover Flow) */
 /* 290: push_current_activity(), pop_current_activity() at the end (fork,
  *      iPod 6G: Rockbox Radio) */
+/* 291: tagcache_get_db_id() at the end (fork, iPod 6G: Cover Flow follows a
+ *      database update) */
 
 /* 239 Marks the removal of ARCHOS HWCODEC and CHARCELL */
 
@@ -1082,6 +1084,9 @@ struct plugin_api {
      * (ACTIVITY_RADIOLIST, %cs); both update the status bar */
     void (*push_current_activity)(enum current_activity screen);
     void (*pop_current_activity)(void);
+    /* Cover Flow: the committed database its album index belongs to */
+    void (*tagcache_get_db_id)(int32_t *commitid, int32_t *entries,
+                               int32_t *datasize);
 #endif
 };
 
