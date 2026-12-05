@@ -11,7 +11,7 @@ Glossy Slate is a theme for the iPod Classic (6th generation) together with the 
 > target `ipod6g` only. Use at your own risk and keep a backup of your
 > iPod's contents.
 
-<table>
+<table width="100%">
   <tr>
     <td align="center" width="33%"><img src="GlossySlate/screenshots/main_menu_mini_player.png" alt="Main menu with the mini player" width="240"></td>
     <td align="center" width="33%"><img src="GlossySlate/screenshots/now_playing.png" alt="Now playing" width="240"></td>
@@ -28,21 +28,43 @@ All screenshots show fictitious music. They are in `GlossySlate/screenshots/`; t
 
 ## What is in this repository
 
-| Path | Content |
-| --- | --- |
-| `GlossySlate/.rockbox/` | The theme: status bar skin, now playing skin, bitmaps, fonts, theme config |
-| `GlossySlate/tools/` | The tools that generate the theme's skins, bitmaps and fonts, and the previews |
-| `GlossySlate/screenshots/` | The screenshots of this page |
-| `GlossySlate/DESIGN.md`, `ROCKBOX-CHANGES.md` | Design specification and what the theme needs from the firmware |
-| `apps/`, `firmware/`, `lib/`, … | Rockbox with the changes of this fork |
-| `docs/ipod6g-*.md` | Developer notes on every change of the fork if you want to adjust the firmware further for your needs|
+<table width="100%">
+  <tr>
+    <th width="50%">Path</th>
+    <th width="50%">Content</th>
+  </tr>
+  <tr>
+    <td><code>GlossySlate/.rockbox/</code></td>
+    <td>The theme: status bar skin, now playing skin, bitmaps, fonts, theme config</td>
+  </tr>
+  <tr>
+    <td><code>GlossySlate/tools/</code></td>
+    <td>The tools that generate the theme's skins, bitmaps and fonts, and the previews</td>
+  </tr>
+  <tr>
+    <td><code>GlossySlate/screenshots/</code></td>
+    <td>The screenshots of this page</td>
+  </tr>
+  <tr>
+    <td><code>GlossySlate/DESIGN.md</code>, <code>ROCKBOX-CHANGES.md</code></td>
+    <td>Design specification and what the theme needs from the firmware</td>
+  </tr>
+  <tr>
+    <td><code>apps/</code>, <code>firmware/</code>, <code>lib/</code>, …</td>
+    <td>Rockbox with the changes of this fork</td>
+  </tr>
+  <tr>
+    <td><code>docs/ipod6g-*.md</code></td>
+    <td>Developer notes on every change of the fork if you want to adjust the firmware further for your needs</td>
+  </tr>
+</table>
 
 The fork is based on Rockbox commit `41a3e60b9c`. All changes for the iPod are guarded by `IPOD_6G` in the source.
 
 ## Features
 
 ### Two-column menus
-<table>
+<table width="100%">
   <tr>
     <td align="center" width="33%"><img src="GlossySlate/screenshots/main_menu_podcasts.png" alt="Main menu with Podcasts selected" width="240"></td>
     <td align="center" width="33%"><img src="GlossySlate/screenshots/main_menu_nothing_playing.png" alt="Main menu when nothing is playing" width="240"></td>
@@ -51,14 +73,14 @@ The fork is based on Rockbox commit `41a3e60b9c`. All changes for the iPod are g
   <tr>
     <td align="center">The sidebar shows the symbol and the count of the selected entry (here: 3 podcasts)</td>
     <td align="center">When nothing is playing, "Resume Playback" shows the note and "Nothing playing"</td>
-    <td align="center">"Time &amp; Date" shows a calendar card with today's date</td>
+    <td align="center">"Time & Date" shows a calendar card with today's date</td>
   </tr>
 </table>
 
 The theme shows a list on the left, a sidebar on the right with a symbol and the title. In the main menu there is also a count for the selected entry (albums, podcasts, audiobooks, playlists, bookmarks, recordings, shortcuts).
 
 ### List arrows and in-line values
-<table>
+<table width="100%">
   <tr>
     <td align="center" width="50%"><img src="GlossySlate/screenshots/playback_settings.png" alt="Playback settings" width="240"></td>
     <td align="center" width="50%"><img src="GlossySlate/screenshots/database.png" alt="Database" width="240"></td>
@@ -83,7 +105,7 @@ Glossy Slate also supports night mode - a warmer picture for the evening. You ca
 Like with the original iPod firmware you can use the 'Menu' button as the back button if you like. You can choose it like stock Rockbox or like the original iPod firmware in *Settings >General Settings > System > Back Button*. If you set it up like in the original firmware the track buttons then no longer go back or confirm. The hold button function is unchanged though. Holding the 'Menu' button opens the quick menu.
 
 ### Tilted album cover with reflection
-<table>
+<table width="100%">
   <tr>
     <td align="center" width="100%"><img src="GlossySlate/screenshots/now_playing.png" alt="Now playing" width="240"></td>
   </tr>
@@ -95,7 +117,7 @@ Like with the original iPod firmware you can use the 'Menu' button as the back b
 The now playing screen and the now playing sidebar in the main menu show a tilted album cover with a reflection underneath. Optionally you can choose rounded corners for the album cover in *Settings > Theme Settings > Album Art Corners*.
 
 ### Lock screen, quick menu and USB screen
-<table>
+<table width="100%">
   <tr>
     <td align="center" width="33%"><img src="GlossySlate/screenshots/lock_screen.png" alt="Lock screen" width="240"></td>
     <td align="center" width="33%"><img src="GlossySlate/screenshots/quick_menu.png" alt="Quick menu" width="240"></td>
@@ -124,9 +146,9 @@ The episodes of a podcast and the parts of an audiobook have a fixed header with
 With *Settings > Playback Settings > Cuesheet Support* on, the chapters of M4B audiobooks and of MP3 podcasts with chapters work like a cuesheet: Next and Previous skip between them, the now playing screen shows the chapter's name and the progress bar marks the chapters.
 
 ### Heard status
-<table>
+<table width="100%">
   <tr>
-    <td align="center" width="50%"><img src="GlossySlate/screenshots/podcast_episodes.png" alt="Episodes of a podcast" width="240"></td>
+    <td align="center" width="100%"><img src="GlossySlate/screenshots/podcast_episodes.png" alt="Episodes of a podcast" width="240"></td>
   </tr>
   <tr>
     <td align="center">Episodes of a podcast: the blue dot marks episodes not yet heard, the speaker the one playing</td>
@@ -139,9 +161,9 @@ A blue dot marks podcast episodes and audiobook chapters not yet played for 15 s
 When you stop (not pause) a podcast or audiobook an automatic bookmark will be created. It will create only one bookmark per podcast or audiobook. When you start an episode or chapter it will continue from the set bookmark. Alternatively you can click "Resume" and it will also continue playing from the set bookmark.
 
 ### Album list with covers
-<table>
+<table width="100%">
   <tr>
-    <td align="center" width="50%"><img src="GlossySlate/screenshots/album_list.png" alt="Album list" width="240"></td>
+    <td align="center" width="100%"><img src="GlossySlate/screenshots/album_list.png" alt="Album list" width="240"></td>
   </tr>
   <tr>
     <td align="center">Album list with covers, the entry "[Shuffle]" and the default cover for albums without a picture</td>
@@ -154,10 +176,10 @@ The album cover is displayed inn the list view of albums, podcasts or audiobooks
 Turning the wheel fast in a list of the database (artists, albums, podcasts, audiobooks …) shows a square popup with the initial of the selected entry, as on the original iPod. From then on the popup stays and the wheel goes through the letters, while the list behind it jumps to the first entry of each letter. 2 seconds after the last turn the popup disappears. Cover Flow does the same with the covers (by artist or album name, as the albums are sorted).
 
 ### Cover Flow after the original iPod
-<table>
+<table width="100%">
   <tr>
-    <td align="center" width="33%"><img src="GlossySlate/screenshots/cover_flow.png" alt="Cover Flow" width="240"></td>
-    <td align="center" width="100%"><img src="GlossySlate/screenshots/cover_flow_tracks.png" alt="Cover Flow with the track list on the back of the cover" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/cover_flow.png" alt="Cover Flow" width="240"></td>
+    <td align="center" width="50%"><img src="GlossySlate/screenshots/cover_flow_tracks.png" alt="Cover Flow with the track list on the back of the cover" width="240"></td>
   </tr>
   <tr>
     <td align="center"><b>Cover Flow</b> after the original iPod</td>
@@ -178,6 +200,7 @@ The buttons of a wired headset with Apple's three-button remote work as on the o
 - one click on the center button plays or pauses
 - two clicks skip to the next track
 - three clicks to the previous one
+
 The volume buttons change the volume and repeat when held. A single click waits a moment, so that double and triple clicks can be told apart. The remote does not switch the display on, and plugging in the headphones never starts playback by itself. It is on by default and can be switched off in *Settings > Playback Settings > Headset Remote Control*. Works on the iPod Classic from 2008 (120 GB) and 2009 (160 GB) - the 2007 models (80 and 160 GB) lack the controller in the headphone jack.
 
 ### Boot screen
